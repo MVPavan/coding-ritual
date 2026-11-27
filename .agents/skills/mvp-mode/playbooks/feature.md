@@ -6,7 +6,7 @@ steps:
     when: always
     calls: [{to: "skill:how"}]
   - id: feature#2
-    when: the change crosses a function boundary, two shapes pass the two-shape test, or a person asked for a council
+    when: the change crosses a function boundary, two shapes pass the two-shape test, the person named a shape, or a person asked for a council
     calls: [{to: "skill:model-council", when: "a person asked for a council; its branch delivers the sketch"}, {to: "skill:codebase-design", when: "no council was asked for; with two shapes it compares them by design-it-twice and recommends one"}]
   - id: feature#3
     when: always
@@ -34,6 +34,7 @@ steps:
 For new behaviour to design and build, with no settled plan to execute. A plan or
 roadmap phase to run is `implement`. A build whose units or questions are unsettled
 goes to the plan playbook first, as does settled work that needs a plan written.
+A new flag, option or code path is new behaviour, whatever its size.
 
 **The gate:** the lead settles the design and reviews the result, whoever writes the
 code. This playbook does not call `implement`, so a Feature build keeps no run
@@ -57,8 +58,9 @@ small waives nothing.
 
 1. **Explain.** Invoke `how` on the affected subsystem.
 2. **Design.** A person's request for a council comes first, whatever the shapes: its rows
-   below decide. With none, one clear shape across a function boundary: invoke
-   `codebase-design` for a sketch, with no comparison. Anything else: this table decides.
+   below decide. With none, a shape the person names takes its row. Otherwise, one clear shape across a function boundary: invoke
+   `codebase-design` for a sketch, with no comparison. One shape inside one function:
+   `skip: no boundary crossed`. Anything else: this table decides.
 
    | What happens | Feature does | Reply says |
    |---|---|---|
@@ -67,7 +69,8 @@ small waives nothing.
    | The council ends with no artifact | Go to step 7 and stop, candidates kept, no solo sketch in their place. A person's next message resumes here | why it ended, candidates' paths |
    | A council asked for after the build | Back to this step with the council; later steps rerun as needed | that the built work may be redone |
    | The person names a shape | That shape, sketched; on to step 3 | "your pick; no council" |
-3. **Checkpoint.** Write four todo items, each with its answer. An item that does not
+3. **Checkpoint.** Write four checkpoint items, each with its answer, in the todo list
+   when there is one, otherwise in your message. An item that does not
    apply stays, as `n/a: <reason>`.
    - **Blocking first:** what must run before any parallel work.
    - **Independent work:** which files, services or layers can proceed at once, and
@@ -82,7 +85,8 @@ small waives nothing.
    choices inside one function, returns to step 2 and does not choose alone. When step
    2 sketched, build against that sketch as the contract: surface any departure, and
    revise the sketch first when the code must diverge. Port a fix to shared code to
-   every consumer and verify each one. When step 2 ran, invoke `review` on the result.
+   every consumer and verify each one. When step 2 ran, invoke `review` on the result
+   against the sketch: departures from it, and cases the brief's success criteria miss.
 5. **Verify.** Run the change on the surface where it will be used. An inconclusive
    result, or a pass on another surface, is not a pass. A failure returns to step 4.
    When the matching surface is unavailable or the result stays inconclusive, say so

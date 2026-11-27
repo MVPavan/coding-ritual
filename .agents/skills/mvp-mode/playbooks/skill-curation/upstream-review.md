@@ -6,7 +6,10 @@ re-decides an earlier take or decline. Other kinds (agents, commands, hooks)
 keep one ruling per capability. Traits and their rules:
 `harness_lifecycle/registry/README.md` §4a; the stages and status: §5c; the ruling rules: §5b.
 
-1. **What needs analysis.** Run `/harness-scan <harness>`: drift and `gap`.
+1. **What needs analysis.** Run `python3 harness_lifecycle/scan.py drift reference_harnesses/<harness>`
+   and `uv run python harness_lifecycle/registry/registry.py gap <harness>` (what `/harness-scan` runs).
+   Add `--no-fetch` to `drift` when offline or when network access is outside the
+   request, and report drift against the locally available upstream ref.
    With the owner's authorization, move the pin and regenerate the catalog
    (`scan.py catalog`). `registry.py status <harness>` then shows each skill's
    stage: *not analysed* (new) or *needs re-analysis* (its folder's

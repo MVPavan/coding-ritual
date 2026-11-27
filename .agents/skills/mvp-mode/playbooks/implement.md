@@ -1,5 +1,5 @@
 ---
-trigger: "Settled, tracked work to build: a bead with acceptance, a standalone plan, a roadmap phase, all remaining phases, or a spec whose tickets are in Beads with blocking edges."
+trigger: "Settled work to build: a bead with acceptance, a standalone plan, a roadmap phase, all remaining phases, or a spec whose tickets are in Beads with blocking edges."
 traits: [stop-on-failure]
 steps:
   - id: implement#1
@@ -49,7 +49,7 @@ steps:
 
 # Implement
 
-For settled, tracked work to build: a bead with acceptance, a standalone plan, a
+For settled work to build: a bead with acceptance, a standalone plan, a
 roadmap phase, all remaining phases, or a spec whose tickets are in Beads with
 blocking edges. Work with no settled plan is the feature, refactoring or bug-fix
 playbook. Unsettled units or questions, or a plan still to write, return to
@@ -59,13 +59,15 @@ Execute authorized work through acceptance, verification and recovery. Beads own
 durable task state; a plan document is not a prerequisite for a clear task.
 
 **The gates:** Carry authorization through necessary fixes; a review finding cannot authorize
-scope expansion. Follow the delegation policy in `AGENTS.md`.
-Risk labels: `small` is bounded, low-risk work; `standard` is a bounded behavior
-change; `deep` is cross-cutting, high-risk, or materially unresolved work.
-Small work stays inline. Standard work may stay inline or use one bounded worker
-when beneficial. Deep work needs risk-appropriate independent review; separate
-spec and quality reviewers only when the task requires them or the risks justify
-both. Use configured models/effort; if dispatch is unavailable, continue useful
+scope expansion. Follow the router's delegation rule.
+Risk labels: take the label the plan or bead gives. With none: `deep` when the
+change crosses a trust boundary, migrates data, changes a public interface or
+spans several modules; `small` when it changes no behavior or one local code
+path; otherwise `standard`.
+Keep work inline only when the router's exceptions allow it; use a bounded worker
+for independent standard work the router sends out. Deep work needs
+risk-appropriate independent review; separate spec and quality reviewers only
+when the task requires them or the risks justify both. Use configured models/effort; if dispatch is unavailable, continue useful
 local work and state any required review that remains unperformed.
 
 If the governing plan changes or code invalidates the chosen approach, reconcile
@@ -82,11 +84,17 @@ pre-existing edits are not automatically part of the task.
 | Request | Scope |
 |---|---|
 | Explicit run-all-remaining-phases request or `/implement all phases` | Workstream; step 8 reads `implement/workstream-mode.md` |
+| Spec with no tickets or no blocking edges | `to-roadmap` (several phases) or `to-plan` then `tracker` (one phase) |
 | Implement a spec as a whole, its tickets in Beads with blocking edges | Spec; steps 3 and 9 read `implement/spec-run.md`. An explicit workstream request, a named phase or a bounded task keeps its own scope. A spec seeded as a workstream (epics anchored on a roadmap) runs under the Workstream or Phase scope: say which request is due and ask nothing else. A spec whose tickets are one epic with stages and edges runs here if its work is significant, else as Task in the current checkout |
 | Execute a named roadmap phase | Phase |
 | Task, standalone plan, or single-phase epic | Task, in the current checkout with no worktree |
 | A bead with acceptance and no plan | Task; the bead is the packet |
 | Material scope/behavior unresolved | Resolve that gap through `settle-open-questions`; nothing else starts (Not started, scope unresolved) |
+
+A plan with no beads runs from the plan itself. Claim and close only beads that
+exist. When its units will span sessions, step 2 seeds them through `tracker`
+first, and an unapproved plan stops at Not started, scope unresolved, routed to
+the plan playbook. Otherwise the reply's evidence stands in for a close reason.
 
 A step whose scope does not apply stays in the list as `skip: <reason>`.
 
@@ -116,12 +124,15 @@ for its aggregate verification and close. Children open but none ready: stop and
 report which waits on what. Units that will span sessions but have no beads get
 them from `tracker` first.
 
-1. Read the request, existing plan if any, and Beads description/acceptance.
-   Claim the exact task with `--actor "<coding-agent>:<unique-id>"`.
-2. Implement in dependency order, within owned paths. Use test-first or
-   characterization when risk calls for it; apply security to material boundary
-   changes. When a failure's cause is unclear, use `systematic-debugging` and fix
-   only a cause it confirms: prove the fix with a regression check when one is
+1. Read the request and the plan or bead packet (description/acceptance).
+   Claim the exact task, only when it has a bead, with
+   `--actor "<coding-agent>:<unique-id>"`.
+2. Implement in dependency order, within owned paths. Invoke `tdd` when risk
+   calls for it: in test-first mode, show the intended failure before the change
+   and a pass after; in characterization mode, capture a passing baseline before
+   editing. Invoke `security` for a material boundary change. When a
+   failure's cause is unclear, use `systematic-debugging` and fix only a cause
+   it confirms: prove the fix with a regression check when one is
    feasible, rerun the original failing scenario, log each attempt (hypothesis,
    change, result), and after two failed fixes stop and return the log to the
    task owner. Hardening other boundaries the defect exposes is the bug-fix
@@ -134,8 +145,9 @@ them from `tracker` first.
    valid evidence while its code, inputs and environment remain applicable.
    Small work needs no mandatory reviewer pair. Independent review is driven by
    explicit requirements or unresolved risk, not the act of closing a task.
-5. Close with evidence and material limitations in `--reason`; report the result.
-   Create durable follow-up work for discoveries outside scope, linked to origin.
+5. When the task has a bead, close it with evidence and material limitations in
+   `--reason`; report the result. Create durable follow-up work for discoveries
+   outside scope, linked to origin when one exists.
 
 For a one-phase epic, map plan tasks to its stage IDs (bound by `tracker`), run its
 acceptance, then close it by `tracker`'s close gate with that evidence.
@@ -174,7 +186,12 @@ names the loop's own numbered steps.
    Match deep-phase `Stage:` plan tasks to stage IDs and dependency order first;
    correct missing or unmatched mappings. A stage with unit beads (any children,
    open or closed: `bd list --parent <stage> --all --json`) takes step 4; any
-   other takes step 5.
+   other takes step 5. When this project has no `workflow_interpreter` (the
+   command is not importable), there is no contractor: release the phase claim if
+   held, run each ready stage through the Task loop, verify and close it, and
+   render and refresh the export where authorized. Skip the trace, the contractor
+   handoff and steps 5-6 (`skip: no contractor`). With no ready stage, go to
+   step 7 if all stages are closed; otherwise report the blockers.
 4. **Stage with unit beads:** never call the contractor for it. First read its
    trace, read-only: step 5's command with `--trace`. Proceed only on `state`
    `result` with `relation` and `relation_error` null. `blocked`, `refused` or
@@ -185,7 +202,9 @@ names the loop's own numbered steps.
    release the phase claim with a resume note, run the stage through the Task loop
    (its child rule drains the units), verify the stage's aggregate acceptance and
    close it. Render through `tracker` where authorized and refresh the Beads
-   export: every write comes before the handoff. Then hand off: invoke `land`
+   export: every write comes before the handoff. Then hand off: check that the
+   invocation's authority covers this handoff commit and stop with the handoff
+   below if it does not; invoke `land`
    (commit authority checked by `land`, `land/SKILL.md:49`) for the stage's
    verified owned changes and tracked bookkeeping
    (the Beads export and rendered tracking too) and return to step 3, confirming
@@ -201,7 +220,9 @@ names the loop's own numbered steps.
    export, a plan from `to-plan`, corrected mappings, a newly minted
    `.wf/repo-id`), hand them off first in step 4's order: render where
    authorized and refresh the export, then `land` them by path. Without commit
-   authority, preserve the work and stop with step 4's handoff.
+   authority, preserve the work and stop with step 4's handoff. Before the call,
+   check that the invocation's authority covers the contractor landing this
+   stage; stop with step 4's handoff if it does not.
    `uv run python -m workflow_interpreter.foreman --config <foreman-config.toml> contract <epic_id> <stage_id>`.
    The contractor claims atomically and owns execution through closure; do not
    claim or close the stage separately.
@@ -226,6 +247,8 @@ names the loop's own numbered steps.
 ## 7. Child workflows
 
 The `docs/usage/` documents named here are this project's; read them when present.
+With no `workflow_interpreter` (step 6's no-contractor case), this step is
+`skip: no contractor`.
 
 For parallel independent graphs, the orchestrator chooses inputs, models and
 an admitted coordination owner; the foreman makes one declared decision per
@@ -244,7 +267,8 @@ Workstream scope only: an explicit request to run the remaining phases or
 `/implement all phases`. Read `implement/workstream-mode.md` and follow its
 preflight, walk and recovery; each phase runs through step 6. Render tracking at
 each phase exit through `tracker`. Make the per-phase commit through `land`, and
-only when the invocation covers it; when it does not, or the user said not to
+only when the invocation covers it (`implement/workstream-mode.md` walk step 4
+says what does); when it does not, or the user said not to
 commit, stop at that phase's end with the handoff (Stopped, no commit authority).
 
 ## 9. Spec finish
@@ -257,10 +281,10 @@ own actions, since `land` makes no merge.
 
 On every exit, finished or stopped. Close finished beads with evidence and
 material limitations in `--reason`; create follow-up work for discoveries outside
-scope, linked to origin (`discovered-from`). Unclaim the rest, each with a resume
-line. Persist the workspace ledger (`progress.md`: review rounds, evidence,
-snapshot labels, finding dispositions) so a later session resumes from it. On
-Spec scope, report the worktree path and the run record's path as the recovery
+scope, linked to origin (`discovered-from`) when an origin bead exists. Unclaim
+the rest, each with a resume line. Persist the workspace ledger (`progress.md`:
+review rounds, evidence, snapshot labels, finding dispositions) so a later
+session resumes from it. On Spec scope, report the worktree path and the run record's path as the recovery
 pointer.
 
 ## 11. Land
@@ -272,8 +296,9 @@ unverified work and, without commit authority, returns a commit plan.
 
 ## Reply
 
-- **Finished:** the scope, the beads closed with their evidence, the checks run,
-  and `land`'s commits or plan, or its refusal and the gap it named.
+- **Finished:** the scope, the beads closed with their evidence (with no bead,
+  each verified plan unit and its acceptance evidence), the checks run, and
+  `land`'s commits or plan, or its refusal and the gap it named.
 - **Stopped, blocked:** what waits on what: open children with none ready, or
   unfinished work with no eligible phase and its blocking dependencies.
 - **Changed, verification incomplete:** a required check or independent review

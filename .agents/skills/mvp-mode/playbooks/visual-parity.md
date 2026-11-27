@@ -76,7 +76,9 @@ with no user interface has no use for this playbook.
    against its baseline on the surface the baseline was taken on. On a failing
    diff, find what the changed pixels come from, invoking
    `systematic-debugging` when the delta does not show it, fix the migration
-   and diff again until it passes.
+   and diff again until it passes. If there is no supported correction, or two
+   fixes leave the delta outside the predicate, go to step 5 and reply
+   Stopped, partial proof.
    Parallel work, one owner per component in its own worktree, runs only when
    the owner asks for it: hand it out through `delegation`, and apply
    `principle-separate-before-serializing-shared-state` so no two owners write

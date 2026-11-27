@@ -20,36 +20,51 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
 
 ## Pick
 
-- The user named a playbook: run it. Otherwise run the one whose line below
-  fits the task and say which; if none fits, say so and work without one.
+- Run the playbook the user named, or else the one whose line below fits the
+  task, and name it in your first message; if none fits, say so and work
+  without one.
 - Apply each principle whose situation holds.
-- Choose the narrowest fitting skill or command; clear bounded work often
-  needs no unit beyond `AGENTS.md`.
+- Choose the narrowest fitting skill or command. Work needs no unit beyond
+  `AGENTS.md` only when it changes no behaviour (a typo, a rename, a config
+  value) or is a single lookup (Skills by situation, below). A new flag,
+  option or code path is new behaviour and needs its playbook, whatever its
+  size.
 - For a skill, use the lines below or the skills' own descriptions. When still
   unsure, or asked what exists, read `references/catalog.md`.
-- Invoke a model-invocable skill through the platform's skill mechanism, never
-  by reading its file, so it survives compaction and its settings apply.
+- Invoke a model-invocable skill through the platform's skill mechanism (the
+  skill tool or slash name; on a runtime where that mechanism is opening the
+  listed `SKILL.md`, do that), not as an ad hoc file read, so it survives
+  compaction and its settings apply.
   Manual (slash-only) skills are the user's to start: suggest them.
 - Read a playbook at `playbooks/<name>.md` and a principle at
   `principles/<name>.md`, both in this folder. A unit citing `principle-<name>`
-  means `principles/<name>.md`.
+  means `principles/<name>.md`. They are not skills: if a skill call for one
+  is refused, read the file.
 - At top level, delegate by default: hand independent work to a subagent and
   keep your own context for coordination, integration and verification. Work
   locally only when that has a clear advantage: a handful of tool calls, a
   lookup whose target you know, or work that needs this conversation's context
   or the exact text you will edit.
 - Inside a delegated task, route to skills and principles only and never start
-  a playbook: the parent runs it, and your brief is its step; delegate further
-  only when your brief allows it.
+  a playbook: the parent runs it, and your brief is its step.
 
 ## Running a playbook
 
 - Copy its steps into the todo list first, before any task-specific todos.
-- A step that will not run stays in the list as `skip: <reason>`.
-- Run each unit a step calls whole: never skip or override its core.
+  With no todo tool, write the numbered step list in your first message and
+  mark each step done or `skip: <reason>` as you go.
+- A step that will not run stays in the list as `skip: <reason>`. The reason
+  is a skip condition the playbook itself states; size or simplicity counts
+  only where the playbook names it.
+- Make each call a step names, and run that unit whole: never skip or
+  override its core. Where the step names the behaviour, you may do it by
+  hand instead, keeping all of it, with the proof in the reply; that is not
+  a skip.
 - Every exit, finished or stopped early, runs the playbook's closeout, then
-  gives the reply its contract names for that exit.
-- The run ends at that reply; the next task picks again.
+  gives the reply its contract names for that exit. That reply opens with the
+  playbook's name and lists each `skip:` step with its reason.
+- The run ends at that reply; the next task picks again, except where a
+  playbook's exit says to continue.
 
 ## Playbooks
 
@@ -61,10 +76,10 @@ One line per playbook: `` - `playbooks/<name>.md`: <the request it fits> ``.
 - `playbooks/bug-fix.md`: a reported defect, failing check or flaky test to fix with proof.
 - `playbooks/eval.md`: an instruction or routing variant to try on fresh Claude Code sessions and judge from what they did, not a reference capability to weigh for adoption.
 - `playbooks/feature.md`: new behaviour to design and build, with no settled plan to execute; a build whose units or questions are unsettled goes to plan first, as does settled work that needs a plan written.
-- `playbooks/figure-it-out.md`: a large migration, an ambitious multi-part change or long work a person will review after stepping away, which the person asks you to work out and carry through yourself and no narrower playbook fits: design its steps, then run them; getting work ready without building it is plan, settled tracked work is implement, and driving one checkable condition by repeated attempts is autonomous-run.
+- `playbooks/figure-it-out.md`: a request to work out and carry through yourself, while the person is present, an ambitious multi-part change or long migration that no narrower playbook fits: design its steps, then run them; stated unattended work (overnight, while away) is autonomous-run when one checkable condition ends it, otherwise plan, then autopilot-full once the beads are settled and handed over; getting work ready without building it is plan, settled work to build is implement, and driving one checkable condition by repeated attempts is autonomous-run.
 - `playbooks/hillclimb.md`: sustained improvement of one measurable metric from one repeatable command against a stop predicate, attended, or unattended when the request says so (overnight, while away), with no settled plan to execute; one fix is perf-issue, a plan to run is implement, a variant judged on fresh sessions is eval, and a recurring, scheduled loop across sessions, one pull request per run, is control-loop.
-- `playbooks/implement.md`: settled, tracked work to build: a bead with acceptance, a standalone plan, a roadmap phase, all remaining phases, or a spec whose tickets are in Beads with blocking edges; work with no settled plan is feature, refactoring or bug-fix, settled beads handed over to build unattended to pull requests are autopilot-full, planning it is plan, and resuming another session's work starts at session-pickup.
-- `playbooks/investigation.md`: a question about how anything in this project works (code, documents, decisions, configuration, tracker records), why it is the way it is, what was decided about it, or which design to pick once its scope and criteria are settled, answered from its source and history; a choice whose scope or criteria are still open is settle-open-questions; not a failure, a measurement or a captured artifact.
+- `playbooks/implement.md`: settled work to build (a request to run or build from a named plan, phase, bead or spec counts as settled unless it says otherwise): a bead with acceptance, a standalone plan, a roadmap phase, all remaining phases, or a spec whose tickets are in Beads with blocking edges; work with no settled plan is feature, refactoring or bug-fix, settled beads handed over to build unattended to pull requests are autopilot-full, planning it is plan, and resuming another session's work starts at session-pickup.
+- `playbooks/investigation.md`: a question about how anything in this project works (code, documents, decisions, configuration, tracker records), why it is the way it is, what was decided about it, or which design to pick once its scope and criteria are settled, answered from its source and history; a single lookup needs no playbook and why something is slow with no fix asked is `performance-optimization` (Skills by situation, below); a choice whose scope or criteria are still open is settle-open-questions; not a failure, a measurement or a captured artifact.
 - `playbooks/pause-safely.md`: an explicit request to stop now so a later session can resume ("stop for today", "save this for later"); "keep going" is no pause, finished work to commit is land, and an idea to keep is a deferred bead.
 - `playbooks/perf-issue.md`: a measured or reported slowness or resource cost to fix once against a target, with no settled plan; a failure or a regression whose cause is unknown is bug-fix, and repeated climbing of one metric is hillclimb.
 - `playbooks/plan.md`: a request to get work ready to build without building it: plan a change or feature, settle its open questions first, split an approved spec into phases, or plan one phase, one change or a batch of units, ending in approved, tracked planning documents; a request for only a spec is to-spec and for only decisions is settle-open-questions, settled tracked work to run is implement, and a build that needs no plan is feature.
@@ -104,7 +119,11 @@ Only where a description alone would miss or collide.
 
 | Situation | Route |
 |---|---|
-| A single lookup in the code | Answer from the source; an external codebase: `/codebase-research` |
+| A single lookup: one named file or symbol, answered from its current text in one pass | Answer from the source, and mark any reason the code or a comment does not state as unverified; a reason that needs history, or an answer drawn from several files, is investigation. An external codebase: answer a quick question from its source; a durable report is `/codebase-research`, which the person starts |
+| A critical look at a file, diff or document ("anything wrong with it?") | `review`; merging an open pull request is shipping |
+| Why something is slow, with no fix asked | `performance-optimization`, to locate the cost; a fix is perf-issue |
+| Open scope ("what should we even build?") | `settle-open-questions`; planning the build is plan |
+| Commit what's done | `land`, which returns a commit plan for verified work when no commit is authorised; to commit verified work and stop for the rest, `land` first, then pause-safely (while work is still running, pause-safely's safe stop comes before any commit) |
 | Interview that should also record terms and decisions | `/grill-with-docs`, only when asked; otherwise `grilling` |
 | Decisions that depend on each other across sessions | `/wayfinder` |
 | Survey an area for architecture improvements | `/improve-codebase-architecture` |

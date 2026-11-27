@@ -32,9 +32,22 @@ entry and no named model: ask the owner, never pick one yourself.
 
 A reviewer or critic should come from a different model family than the
 implementer whose work it judges. When the roster or a request puts them in the
-same family, ask the owner to approve that explicitly before dispatching.
+same family and the owner has not already approved it, ask the owner to approve
+that explicitly before dispatching.
+
+Nobody can answer (an unattended run, or a brief that forbids asking), or the
+owner declines: dispatch nothing for that role and tell the caller
+`not dispatched: <role>, <why>`. The caller's own exit for missing review
+applies; if it has none, its result is reported as not reviewed. Never take the
+role yourself on work you wrote.
 
 ## Dispatch
+
+Paths to `scripts/` and `roster.example.toml` are relative to this skill's folder
+(`.agents/skills/delegation/` here). Council members, advisors, chairs and judges go
+out on the explorer contract, with the council brief's report format in place of
+its return order; a pick-and-graft member's brief also permits writing its
+candidate in its assigned location.
 
 1. Read the role's contract, its roster entry and `vendors/<vendor>/dispatch.md`.
 2. Check the model and settings against the vendor's current list as its file
@@ -81,7 +94,8 @@ same family, ask the owner to approve that explicitly before dispatching.
    check could not attribute such a change.
 
 If your harness has its own subagent tool that can run the roster's model with
-its settings, you may use it instead; it needs no vendor file.
+its settings, you may use it instead, under that harness's own rules on foreground
+and background; it needs no vendor file.
 
 ## Vendors
 

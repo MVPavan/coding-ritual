@@ -5,4 +5,4 @@ repo-owned and never ships.
 
 ## Playbooks
 
-- `playbooks/skill-curation.md`: adding, placing, reviewing, comparing, updating or retiring a skill of this repository, or reviewing an upstream harness release.
+- `playbooks/skill-curation.md`: adding, placing, reviewing for a merge, split or retirement, comparing, updating or retiring a skill of this repository, or reviewing an upstream harness release. A wording change that changes no trait, placement or trigger is `authoring-for-agents` with the checks in `.repo-context/verification.md` (and `registry.py build` for the hash entries); a critique of one skill's text is `review`.

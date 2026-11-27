@@ -6,6 +6,9 @@ Deliver correct work with the smallest necessary change, done right the first ti
 
 - Carry authorization through implementation, verification, and necessary fixes.
   Review and analysis requests authorize inspection and reporting only.
+  "Change nothing" and "inspection only" mean project files and `bd` writes,
+  not the private state a read-only command updates by itself, such as `bd`'s
+  database under `.beads/`; tracked exports stay project files.
 - Decide routine details independently; ask when ambiguity materially affects
   correctness, scope, or authority. Continue independent work meanwhile.
 - Publishing, deployment, messages, destructive actions, and scope expansion
@@ -73,8 +76,8 @@ Deliver correct work with the smallest necessary change, done right the first ti
   repetition is safe. Do not bypass permissions, hooks, sandboxes, or required gates.
 - Preserve unrelated changes. Stage explicit paths; no `git add .`, `git add -A`,
   `--no-verify`, force-push, `reset --hard`, `clean`, `restore`, or `checkout`
-  rewrites without explicit approval. Commit/push only when authorized; amend
-  only when requested.
+  rewrites without explicit approval, except where a playbook's grant names the
+  act. Commit/push only when authorized; amend only when requested.
 - Establish the intended base branch before merging and verify the merged result.
   On failure, preserve the work. Show what would be lost and obtain explicit
   confirmation before destroying unmerged work.
@@ -106,8 +109,8 @@ At the start of every task, invoke the `mvp-mode` skill: it routes the task
 to a playbook, principle or skill.
 
 Read `.repo-context/repo-map.md` and `.repo-context/docs-index.md` once unless
-already supplied. The index is a routing map, not a reading list. For resumed
-work, also recover the active Bead and handoff.
+already supplied. The index is a routing map, not a reading list. Work resumed
+from a prior session starts at the session-pickup playbook (router).
 
 ### When needed
 
@@ -115,8 +118,8 @@ work, also recover the active Bead and handoff.
 - Handing work to another agent or model: the `delegation` skill.
 - Domain/repo terminology: `.repo-context/GLOSSARY.md`. Architecture/contracts: relevant `docs/adr/`
   and `.repo-context/invariants.md`.
-- Phase/workstream execution: the implement playbook (through `mvp-mode`) and
-  relevant `docs/workstreams/<name>/roadmap.md`. Generated tracking mirrors are read-only.
+- Phase/workstream execution: relevant `docs/workstreams/<name>/roadmap.md`.
+  Generated tracking mirrors are read-only.
 - Other project references: follow the task-specific triggers in
   `.repo-context/docs-index.md`; verification is routed above.
 
@@ -124,8 +127,6 @@ work, also recover the active Bead and handoff.
 
 Do not bulk-read project files, skills, learnings, historical reports, unrelated
 workstreams, or external references. Search for relevant sections when needed.
-Read shared repository guidance from `.repo-context/`.
-Keep conditional references as plain paths, not automatic imports.
 
 ## Track durable work
 

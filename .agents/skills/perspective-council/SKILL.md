@@ -1,6 +1,6 @@
 ---
 name: perspective-council
-description: Use only when the user explicitly requests a perspective council or war room. Answer ordinary decisions and critique requests without a council.
+description: Use only when the user explicitly requests a perspective council or war room. Answer ordinary decisions and critique requests without a council. A council of named models with a judge is `model-council`.
 ---
 
 # Perspective Council

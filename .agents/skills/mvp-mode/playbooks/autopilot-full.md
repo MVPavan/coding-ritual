@@ -6,7 +6,7 @@ steps:
     when: always, before any branch, commit or bead write
     actions: [{trait: settled-bead-intake}, {trait: blocked-bead-waits}, {trait: owner-sets-concurrency}, {trait: active-run-marker}]
     calls: [{to: "skill:beads", when: before the run's first bead write}]
-    loads: [{path: autopilot-full/run_marker.py, when: "acquire, last in intake"}]
+    loads: [{path: autopilot-full/run_marker.py, when: "acquire, at the end of intake and before any bead write"}]
   - id: autopilot-full#2
     when: each feature that goes ahead, before its first edit
     actions: [{trait: fresh-trunk-branch-per-feature}, {trait: push-after-each-task}]
@@ -89,7 +89,9 @@ line.
 
 1. **Intake.** List every bead handed over (an epic: its direct features),
    then take only those with acceptance and no open material question. Invoke
-   `beads` before the first bead write. A bead with an open question gets the
+   `beads` before the first bead write. Intake writes nothing before the
+   marker: collect the `human` labels and comments below while reading, and
+   apply them once the marker is taken. A bead with an open question gets the
    `human` label and a comment naming it, and is skipped. A bead blocked by
    one still open, a feature of this run included, waits; the run builds the
    others. A feature delivered by pull request closes once that merges, so the
@@ -109,12 +111,20 @@ line.
    a time; the owner's go sets the concurrency, because usage headroom is the
    owner's call, never guessed. With no stated choice, run one at a time. The
    owner may lower it mid-run: running work finishes its current task, then
-   the rest go one at a time. Last, take the run marker:
-   `python3 autopilot-full/run_marker.py acquire` (beside this file), run in
-   the repository. It creates `autopilot-run` in the common git dir only when
-   none exists and prints this run's id; note the id on the first bead. Exit
-   4, a marker exists: another run is active or a crashed one left it, so stop
-   and ask the owner, starting nothing.
+   the rest go one at a time. Check the forge first: resolve
+   `git remote get-url --push origin` to its host and repository, then check
+   access to that repository (for example `gh repo view <owner/repo>`). No
+   remote or no access: Not started, no forge access. Record in the run notes
+   the resolved absolute paths of this playbook's `autopilot-full/run_marker.py`
+   and `autopilot-full/commit_gate.py` (`playbooks/autopilot-full/` in the
+   mvp-mode skill), and use those paths in each call and worker brief, never a
+   shell variable. Then take the run marker: `python3 <run_marker.py path>
+   acquire`, run in the repository. It creates `autopilot-run` in the common
+   git dir only when none exists and prints this run's id. Only exit 0 with a
+   printed id proceeds: note the id on the first bead, then apply the collected
+   annotations. Exit 4, a marker exists: another run is active or a crashed one
+   left it, so stop and ask the owner, starting nothing. Any other result: Not
+   started, naming the message.
 2. **Branch per feature, off trunk, never stacked.** Just before a feature's
    branch, worker and claim, rerun step 1's blocker rule on its current edges
    and close reasons: it waits or is held as there. Fetch trunk and make the
@@ -147,8 +157,8 @@ line.
    step 4, then `land`.
 4. **Commit gate, at every commit point:** a build commit (step 3), a trunk
    merge (step 6) and babysit's publish (step 7). Stage the commit's paths,
-   then run `python3 autopilot-full/commit_gate.py` (beside this file) from
-   the worktree. It reads the gate file the project supplies,
+   then run `python3 <commit_gate.py path>` from the worktree. It
+   reads the gate file the project supplies,
    `.repo-context/commit-gate.toml` (if present), as the commit holds it, prints the range
    it judges as a `git diff` command, and runs staged-file checks first, then
    whole-project checks, cheapest first, stopping at the first failure.
@@ -161,10 +171,13 @@ line.
    the commit would not, or the gate file differs from the staged one; stage
    them into this commit when they are this task's (a gate-file change that
    loosens it is held), otherwise stop the feature and name them. Exit 3, no
-   gate file: stop at this first commit, draft the file from the project's
-   verification guide (every check a script can judge as a command, the rest
-   as manual entries) and wait for the owner's approval. A worker's brief
-   carries this step.
+   gate file: every feature stops at its first commit. The coordinator drafts
+   the file once, in one worktree, from the project's verification guide
+   (every check a script can judge as a command, the rest as manual entries);
+   the reply names its path, and the run waits for the owner's approval. Exit
+   2, the gate file or the call is invalid: stop the feature and name the
+   gate's message; a gate-file fix is the owner's, as for exit 3. A worker's
+   brief carries this step and the gate's path as that worker can reach it.
 5. **Friction stop.** A pattern that shows the feature's sketch is wrong
    stops that feature: the same workaround recurring, special-case branches
    piling up, type escapes, repeated deviations from the sketch. One isolated
@@ -200,7 +213,10 @@ line.
    and post the verdict the way Shipping records one (its key `verdict
    <pr>@<tree sha>#<n>`, the head SHA, the base tree, the reviewer's role and
    model family, the result), on the pull request and on the bead, invoking
-   `unslop` on its prose first. Each later head needs a verdict for its own
+   `unslop` on its prose first. No reviewer from another family can be
+   dispatched, as `delegation` says: post no verdict; the feature stops at its
+   open pull request, listed under Partly finished as waiting on a reviewer.
+   Never review your own feature. Each later head needs a verdict for its own
    tree: a trunk merge, a conflict fix or a minor fix gets one re-check by the
    same kind of reviewer; a wording-only change gets a re-check that only
    confirms the diff since the verdict's tree touches prose alone, recorded
@@ -232,7 +248,7 @@ line.
     back as merged during the run, cleanup goes through the worktree-cleanup
     playbook; discarding unmerged work stays held for the owner. Release the
     claims this run took, leave a resume line on each unfinished bead, and
-    release the run marker last, `python3 autopilot-full/run_marker.py
+    release the run marker last, `python3 <run_marker.py path>
     release <run id>`: it removes the marker only while it holds this run's
     id. A run that did not take the marker releases nothing.
 
@@ -250,11 +266,12 @@ else the actual reason (no acceptance, open question, claimed, deferred).
   started): the above for each feature that reached merge-ready, and for each
   other feature where it stopped and why: a held write waiting for the owner,
   a friction stop, an open question, a foreign or rejected push, a gate that
-  would not pass, a missing gate file, nothing to ship (trunk already holds
-  the feature), a pull request on the wrong base.
+  would not pass, a missing or invalid gate file, no reviewer from another
+  family, nothing to ship (trunk already holds the feature), a pull request
+  on the wrong base.
 - **Stopped by the owner:** where each feature stands (branch, last pushed
   SHA, pull request), what was in flight, the claims still held, and that
   nothing resumes by itself.
 - **Not started:** no bead was settled, no feature started because every
-  settled bead waits or is held (at step 1 or 2), or a run marker already
-  existed; what each bead needs.
+  settled bead waits or is held (at step 1 or 2), no forge access, or a run
+  marker already existed or could not be taken; what each bead needs.

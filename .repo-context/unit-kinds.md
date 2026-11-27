@@ -117,8 +117,9 @@ material moves to references. [data: H1 holds via standalone use]
   separate decision. Its size counts against the same per-session budget as
   `AGENTS.md`. [ruling: sticky; mechanism open, R7 the lead]
 - R6. The router names a skill; the model invokes it through the platform
-  (the skill tool or its slash name), not by reading the file, so the skill
-  survives compaction and its frontmatter applies. Router-only units
+  (the skill tool or its slash name; where the platform's mechanism is
+  opening the listed `SKILL.md`, that), not by an ad hoc file read, so the
+  skill survives compaction and its frontmatter applies. Router-only units
   (principles, playbooks) are read by path. [proposed]
 - R7. The router itself is model-invocable, so any agent with the skill
   list can find it. One `AGENTS.md` line telling agents to invoke it at the
@@ -182,8 +183,9 @@ material moves to references. [data: H1 holds via standalone use]
   Declared by location and the router's list, not by missing frontmatter.
   [ruling: option D]
 - B2. Ordered steps; each has a condition (when it runs or is skipped), its
-  own actions and its calls. At run time the steps become todos; a skipped
-  step records why. [data: pstack]
+  own actions and its calls. At run time the steps become todos, or the
+  written step list when no todo tool exists; a skipped step records why.
+  [data: pstack]
 - B3. Calls units whole (H9): never skips or overrides a callee's core. If a
   step needs X without step N, make N a branch of X or split X. Folding a
   callee's output into the reply is allowed when all its required content
@@ -294,7 +296,7 @@ material moves to references. [data: H1 holds via standalone use]
 | 2026-10-31 | `mvp-mode` | R2 | It also holds the shared rules for running a playbook (B2, B3, B5, B7, R8): every playbook needs them and the router is their only always-loaded home | R2 amended: revision 1 omitted the shared rules that ruling D already put in the router; a drafting error, not a deviation |
 | 2026-10-31 | `skill-router` | R1 | Kept as a manual-only pointer to `mvp-mode`: the registry's lineage and history views match a skill's exact name and do not follow the recorded `merge` | Open: remove the pointer when the views follow merges |
 | 2026-11-01 | `harness_lifecycle/playbook.md` | B1, R3 | A playbook by behaviour, but root-only lifecycle method: moving it breaks about a dozen live references and sealed citations, and routing it from the shipped router leaks a root-only line into the plugin. AGENTS.md routes lifecycle work to it (owner ruling 2026-11-01, pstack report decision 15 (a)) | B1 and R3 closed 2026-11-12 (plan 65, `cr-r2pa.3.1`): moved to `.claude/skills/mvp-mode/playbooks/skill-curation.md` and listed in the router. Shipping half closed 2026-11-25 (`cr-r2pa.3.5`, plan B U8): the router line moved to the workshop's own `mvp-mode/routes.md`, and `.repo-context/harness-settings.txt` lists that file, the playbook and its folder as `repo-owned`, so they leave the plugin by that list instead of by dropping or stripping them |
-| 2026-11-01 | `bug-fix` playbook, step 3 | B3 | The S8 rerun called `test-driven-development` in 1 of 3 fix runs; the other two ran the test-first cycle by hand and kept the red-before-green proof (owner ruling 2026-11-01) | Open: the Pocock traits landed in batch 1 (`per-seam-note`, `one-test-per-cycle`, `behaviour-test-names`, `prove-the-red`) and bring no new evidence, since `prove-the-red` adds cost only on a forced failure. `skill:pstack/skills/tdd` stays unanalysed. Stays open until the S8 F3 prompts are rerun, which needs `cr-r2pa.2.12` passed and the owner's go-ahead |
+| 2026-11-01 | `bug-fix` playbook, step 3 | B3 | The S8 rerun called `test-driven-development` in 1 of 3 fix runs; the other two ran the test-first cycle by hand and kept the red-before-green proof (owner ruling 2026-11-01) | Open: the Pocock traits landed in batch 1 (`per-seam-note`, `one-test-per-cycle`, `behaviour-test-names`, `prove-the-red`) and bring no new evidence, since `prove-the-red` adds cost only on a forced failure. `skill:pstack/skills/tdd` stays unanalysed. Stays open until the S8 F3 prompts are rerun, which needs `cr-r2pa.2.12` passed and the owner's go-ahead. Accepted 2026-11-27 (owner ruling B4, `cr-r2pa.3.4`): the routing trials called `tdd` in 0 of 8 F3 runs and red-before-green held in most; the router and step 3 now allow a step that names its behaviour to be done by hand with the proof in the reply |
 | 2026-11-01 | `codebase-design` | S2 | The sketch is a second deliverable from a skill already logged as mixed role, and playbooks call its branch where S2 speaks of a branch the user opts into. A separate skill would split one design vocabulary across two units (owner ruling 5, 2026-11-01) | Closed: S2 amended by owner ruling 2026-11-02 (E4), so a branch a calling playbook opts into may add its own deliverable; `performance-optimization`'s located cost falls under the same wording and needs no row |
 | 2026-11-01 | `implement-against-sketch` (Feature, Refactoring, `bug-fix`) | St4 | The same own action sits in three playbooks on purpose: owner ruling 5 keeps it out of `codebase-design`, and a skill holding it would rebuild the implement branch the ruling removed, so each build step states it | Accepted, no skill. Perf issue is the fourth caller, with the same wording and form, so the condition did not fire: revisit if a later caller changes the wording or needs a different form |
 | 2026-11-01 | `build-closeout` (Feature, Refactoring) | St4, B4 | Each playbook's closeout stays with its own exits and reply contract, and a skill of three short duties would be ceremony | Accepted, no skill. Perf issue is the third, so the condition fired: stays, since a closeout belongs to its playbook's exits and reply (B7) and its text is three duties. Hillclimb and Runtime forensics take the variants `climb-closeout` and `live-forensics-closeout`, whose duties differ. Revisit when a fourth playbook takes this closeout |

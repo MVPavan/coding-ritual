@@ -32,7 +32,10 @@ steps:
 For a request to keep working by yourself until a stated, checkable condition holds, with no
 settled plan. One metric from one command is the hillclimb playbook. A reported defect or failing
 test is bug-fix, even overnight. A plan or roadmap is `implement`, new behaviour is feature, a
-focused redesign is refactoring, "stop for today" is pause-safely. A person's next message wins.
+focused redesign is refactoring, "stop for today" is pause-safely. Settled beads to build unattended
+into pull requests are autopilot-full. A multi-part change to work out and carry through while the
+person is present is figure-it-out when no narrower playbook fits; stated unattended with no one
+checkable condition, it is plan, then autopilot-full once the beads are settled and handed over. A person's next message wins.
 
 **The gates:** A run is unattended only when the request's own words say so: overnight, while I'm away, off to bed, unattended, come back by yourself, or the like. Otherwise it is attended, whatever its length.
 The reply names the words it took. Never relax the predicate. A small task skips no step here.
@@ -62,7 +65,8 @@ named; over 24 hours only in the request's words. With a card open, a command's 
    - Before filing a `discovered-from` bead, search the tracker for the same discovery and add to an
      open bead instead of filing it twice.
 2. **Where it runs, then the trail.** On every path, name one artifact directory outside the tree;
-   the trail and each saved patch go there.
+   the trail and each saved patch go there. A gitignored path such as the main checkout's
+   `scratchpad/` counts, since ignored files are not part of the tree.
    - **Stated unattended:** one detached worktree from `HEAD`, local commands with absolute paths, no
      delegated writer, nothing written to the main tree. Uncommitted work in the checkout is not in
      the folder, and the reply says so. Prove the environment: name what the command needs, establish
@@ -72,7 +76,8 @@ named; over 24 hours only in the request's words. With a card open, a command's 
      established or does not respond: Not started, environment. A recipe file in the artifact
      directory holds the predicate, the environment, the trail and the base tree. A run that truly
      needs the real checkout is Not started, needs the real checkout: it can run attended.
-   - **Attended:** in place, under the stop below.
+   - **Attended:** in place. If the predicate is still unmet, an unexplained change stops the run
+     (What counts as changed, below).
    - **Then the trail:** invoke `decision-trail` with extra columns `seq, predicate, branch, head,
      tree`; this one whole call stays open through step 6, with a baseline row before the first edit
      whose `evidence` names each of the project's own checks that already fails, and a bead note

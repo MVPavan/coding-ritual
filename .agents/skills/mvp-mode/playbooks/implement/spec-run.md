@@ -1,14 +1,7 @@
 # Spec scope — a spec's tickets on one integration branch
 
-Enter only for a request to implement a spec as a whole whose tickets already
-exist in Beads with blocking edges. An explicit workstream request, a named
-phase or a bounded task keeps its own scope. A spec seeded as a workstream
-(epics anchored on a roadmap) runs under the Workstream or Phase scope: say
-which request is due (run all remaining phases, or a named phase) and ask
-nothing else. A spec whose tickets are one epic with stages and edges runs
-here if its work is significant (step 3), else as task scope in the current
-checkout with no worktree. No tickets yet, or none with edges, is `to-roadmap`
-(several phases) or `to-plan` then `tracker` (one phase).
+Entry: `implement.md` section 1 decides this scope, including the route for a
+spec with no tickets or no blocking edges.
 
 ## Setup
 

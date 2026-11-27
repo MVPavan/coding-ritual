@@ -1,6 +1,6 @@
 ---
 name: harness-skill-compare
-description: Use for a substantive comparison of skill triggers, behavior or curation choices. Scale narrow overlap questions to the relevant branches.
+description: Use for a substantive comparison of skill triggers, behavior or curation choices; evaluating one upstream capability for a recommendation is harness-evaluate. Scale narrow overlap questions to the relevant branches.
 ---
 
 # Harness Skill Compare
@@ -13,8 +13,7 @@ and scripts, distinguishing inspected code from executed behavior.
 Consult `harness_lifecycle/registry/` for classification and prior decisions:
 `INDEX.md` for coordinates, `skill-records/` for our skills' lineage, history and
 earlier reviews, `references/<harness>.md` for rulings on reference capabilities.
-Use configured bounded delegation only when helpful; no mandatory subagent-choice
-question applies.
+Use configured bounded delegation only when helpful.
 
 For a durable comparison that decides a merge, upgrade or rebuild of one of our
 skills, write a skill review: `harness_lifecycle/registry/reviews/<yyyy-mm-dd>-skill-<our-skill>.md`
@@ -34,5 +33,5 @@ skills, write a skill review: `harness_lifecycle/registry/reviews/<yyyy-mm-dd>-s
 A narrow answer stays in chat and creates no file. State coverage and unverified
 behavior; description text alone does not prove actual invocation frequency.
 
-Comparison is read-only on the compared skills. Rulings belong to authorized
-harness-evaluate work, which cites the review in each event's `evidence`.
+Comparison is read-only on the compared skills. Rulings belong to the skill-curation
+playbook, which cites the review in each event's `evidence`.

@@ -33,6 +33,10 @@ from a live process is not this playbook either.
 **The gates:** the artifact is a fixed dataset, so read and query it; never
 re-run the scenario to get a different one, and never change the artifact. The
 deliverable is a diagnosis; change no code, and add no instrumentation.
+Numbers come only from the supplied capture or supplied pair: name the source
+capture for each and its sample count where the capture has one, and name any
+vetting that would need new runs as the next request, never run here.
+`principle-explain-the-number`'s run rules do not apply to a fixed artifact.
 
 1. **Load.** Identify the format and open it with a tool made for it. When
    parsing it would flood this session's context, hand the parse to a subagent

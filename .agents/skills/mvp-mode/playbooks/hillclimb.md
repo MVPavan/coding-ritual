@@ -17,7 +17,7 @@ steps:
   - id: hillclimb#4
     when: once per attempt, entered from hillclimb#3, hillclimb#5 or hillclimb#6
     actions: [{trait: read-trail-first}, {trait: bounded-background-wait}, {trait: row-then-checkpoint}, {trait: keep-or-undo-rule}, {trait: attempt-snapshot-undo}]   # row-then-checkpoint writes its checkpoint only when stated unattended; attempt-snapshot-undo a variant of revert-ineffective-experiments
-    calls: [{to: "skill:delegation", when: an attended climb and the router's delegation rule sends the attempt to a subagent; one factor per brief; told not to stage}]
+    calls: [{to: "skill:delegation", when: an attended climb not isolated and the router's delegation rule sends the attempt to a subagent; one factor per brief; told not to stage}]
   - id: hillclimb#5
     when: after each attempt; in this order, predicate met, a limit hit, or no cheap untried idea left goes to hillclimb#7; several rejects in a row go to hillclimb#6; anything else returns to hillclimb#4
     actions: [{trait: predicate-held-stop}, {trait: limit-bounded-hold}]   # the first with no card, the second with one
@@ -38,17 +38,18 @@ steps:
 For sustained improvement of one measurable metric from one repeatable command against
 a stop predicate, attended or stated unattended, with no settled plan. One fix is the
 perf-issue playbook, a plan to run is `implement`, and a variant judged on fresh sessions is
-the eval playbook.
+the eval playbook. A checkable condition with no metric is the autonomous-run playbook, and a
+request for a recurring, scheduled loop across sessions, one pull request per run, is
+`control-loop`.
 
-**The gates:** A run is unattended only when the request's own words say so: overnight, while I'm away, off to bed, unattended, come back by yourself, or the like. Otherwise it is attended, whatever its length. One change, one measurement, then keep or undo: never stack untested changes. The loop commits nothing, with or without commit authority.
+**The gates:** A run is unattended only when the request's own words say so: overnight, while I'm away, off to bed, unattended, come back by yourself, or the like. Otherwise it is attended, whatever its length. One change, one measurement, then keep or undo: never stack untested changes. Every gate runs at any size, with or without a limit. The loop commits nothing, with or without commit authority.
 
 Waiting on a command: run it in the background with a finite lifetime and take the platform's completion notice, or wait in the foreground. If the runtime gives neither for what must be waited on, take the stopped-waiting exit.
 
 **Limits.** An attended climb with no limit keeps this loop: no card, no card operation. With a
-limit ("for an hour") it has a card and only `check` and `admit`; every gate runs at any size, and
-it does not count as away. Limits bound starting work, not running work or money: overnight 8
-hours, other unattended 4 hours, an attended climb's named limit, 4 hours if it names only attempts,
-30 attempts unless named, over 24 hours only in the request's words.
+limit ("for an hour") it has a card and only `check` and `admit`, and it does not count as away.
+Limits bound starting work, not running work or money: overnight 8 hours, other unattended 4
+hours, an attended climb's named limit, 4 hours if it names only attempts, 30 attempts unless named, over 24 hours only in the request's words.
 
 **Stated unattended**, read `hillclimb/unattended.md` before step 2 and again after a compaction: it
 holds isolation, the environment proof, the recipe and checkpoint, recovery, the closing return and
@@ -63,8 +64,8 @@ recovery: touch nothing, and reply Stopped, undo unavailable or an unmeant path,
 With no card yet there is no marker, and on a Not started exit, closeout's steps needing a card,
 checkpoint or artifact directory are skipped, not failed.
 
-1. **Ground.** Invoke `how` on the target. Name the workload dimensions that can
-   move the result and pick a case that reproduces the complaint. When none does, repair
+1. **Ground.** Invoke `how` on the code the command exercises. Name the workload dimensions
+   that can move the result and pick a case that reproduces the complaint. When none does, repair
    the case here, at most two tries, then stop with what was tried. Invoke
    `performance-optimization`; this one whole call stays open through step 5, its steps
    1-3 run across steps 1 and 2, and its steps 4 and 5 run in step 4. Settle one metric,
@@ -88,8 +89,11 @@ checkpoint or artifact directory are skipped, not failed.
    `.gitattributes`; a refusal is a stop. A harness rebuilds and never trusts ignored build output.
    When no existing command emits the metric, invoke `build-a-lever`. Show that contrasting
    workloads separate as expected, vet the harness as the skill's vetting branch says, then freeze
-   it: one command, no further change. Record the baseline and show the regression gate green; a red
-   gate stops here.
+   it: one command, no further change. Record the baseline and show the regression gate green. A
+   gate red before any change stops here with its failing tests named
+   (`principle-sequence-verifiable-units` classes them as pre-existing) and the reply "Stopped,
+   red gate", unless the person names a narrower gate that passes and keeps the required checks;
+   that gate is then the gate for every attempt.
 3. **Open the trail.** Invoke `decision-trail` with extra columns `seq, before, after, delta, tests,
    tree, index, value`, filled attended too; `value` is the selected tree's, `after` the
    candidate's. This one whole call stays open through step 7. Name a trail path in the artifact
@@ -97,9 +101,10 @@ checkpoint or artifact directory are skipped, not failed.
    the change, why the hypothesis, evidence the patch, and result `kept`, `kept, simplification` or
    `undone`.
 4. **Attempt.** Read the trail first and retry nothing it already rejected. Choose one change by the
-   skill's step 4. When attended, by the router's delegation rule, hand it over through
-   `delegation`, one factor per brief, told not to stage. When a card is open, `admit` immediately
-   before the attempt; a command's lifetime comes from its seconds left, and cut short it gives no
+   skill's step 4. When attended and not isolated, by the router's delegation rule, hand it over
+   through `delegation`, one factor per brief, told not to stage; an isolated climb runs its
+   attempts locally, with absolute paths, as `hillclimb/unattended.md` says. When a card is open,
+   `admit` immediately before the attempt; a command's lifetime comes from its seconds left, and cut short it gives no
    measurement, so the attempt is incomplete. Around the edit: `attempt.py snapshot`, edit,
    `snapshot` again, `attempt.py patch <start> <end> <a.patch>`. List its paths with `git apply
    --numstat <a.patch>`: a path you did not mean to change is a stop, before keeping or undoing,
@@ -165,6 +170,8 @@ completes the reply.
   the timer and what it survived, whether the review ran, and any interrupted patch with its paths.
 - **Stopped, limit:** the finished reply that fits, plus which limit, and what was undone or still runs.
 - **Stopped, trail and checkpoint disagree:** both, nothing touched, no result claimed.
+- **Stopped, red gate:** the gate command, its failing tests named as pre-existing, and that a
+  narrower gate the person names that passes lets the climb start.
 - **Stopped, waiting:** what is outstanding, where its evidence will appear, that nothing will resume
   by itself, and how to continue.
 - **Not started, refused; Not started, environment; Not started, unattended:** what is missing, and

@@ -4,8 +4,9 @@
    and what it should have done.
 2. Find the owning skill by its coordinate (`placing.md`). Fix it there, not in a
    neighbour.
-3. Pick the form that fixes the failure (`authoring-for-agents`, "Match the
-   form to the failure").
+3. Pick the form that fixes the failure: `authoring-for-agents`, "Choose the
+   surface", the paragraph "Fix a repeated mistake at the highest level that
+   works".
 4. Re-run the task, or a fresh-context test of it, and keep both results as
    the `update` event's evidence.
 5. Update the skill's traits in `harness_lifecycle/registry/traits/ours.yaml` and its

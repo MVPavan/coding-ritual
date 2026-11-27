@@ -1,10 +1,5 @@
 # Task engine — delegated work and review
 
-Use when delegation or review coordination adds value. Risk labels do not force
-extra agents. Follow the available interface and configuration from the shared
-delegation policy; the coordinator may implement or fix locally when that is
-more efficient and ownership is clear.
-
 ## Workspace and ledger
 
 Keep briefs, reports, review packages and snapshots under
@@ -104,17 +99,7 @@ every round, never only after exhausting the budget.
 
 ## Final review
 
-Inspect the integrated authorized scope, acceptance and verification evidence.
-Reuse adequate reviews of unchanged parts. For small work this is a local check;
-for deep work obtain the required independent coverage without automatically
-adding both a code reviewer and a second critic.
-
-When another package is needed, include owned paths even for the final package.
-Triage deferred findings explicitly. Fix confirmed in-scope issues and recheck the
-affected surface. Close only when acceptance holds and material unresolved issues
-are reported accurately; carry accepted limitations into the Beads close reason.
-
-Simplify only when a concrete change improves this task without altering required
-behavior. Understand load-bearing reasons first, preserve side effects and safety,
-and validate afterward. Changed tests need assessment; their mere presence does
-not prove a refactor changed behavior.
+Reuse reviews of unchanged parts. For deep work, obtain the required independent
+coverage, not automatically both a code reviewer and a second critic. A final
+package, when one is needed, still takes the owned paths. Carry accepted
+limitations into the Beads close reason.

@@ -29,7 +29,7 @@ steps:
   - id: babysit#8
     when: every exit
     actions: [{trait: babysit-closeout}]
-    calls: [{to: "skill:tracker", when: "in drive, the run read a pull request back as merged"}]
+    calls: [{to: "skill:tracker", when: "in drive, when Beads is in use, the run read a pull request back as merged"}]
 ---
 
 # Babysit
@@ -45,9 +45,10 @@ one ends. Commits from a working tree are `land`, and a pull request's body is
 - **Mode.** Declare one before the first read. `drive` (the default; "babysit
   this", "get it green") works to merge-ready. `background` reads and
   classifies for work still being built, and changes nothing on the forge.
-  `threads-only` answers review threads and touches nothing else. `check` is
-  one read-only status pass ("is it green?"). A small or documentation-only
-  pull request gets `check` unless `threads-only` is asked for.
+  `threads-only` answers review threads, pushing only the fixes they need,
+  and touches nothing else. `check` is one read-only status pass ("is it
+  green?"). Use `check` for a documentation-only pull request when the
+  request does not ask to drive it, watch it or answer threads.
 - **Frontier.** Work only the lowest unmerged pull request of the stack. Read
   and batch the threads above it, but fix nothing up there while it would
   restart the frontier's checks.
@@ -80,8 +81,11 @@ one ends. Commits from a working tree are `land`, and a pull request's body is
    request finds the same bead and it does not change when the bottom lands.
    A run that would change anything takes that claim first and keeps it as
    the frontier advances; when it finds no bead, or another actor holds the
-   claim, it stops and says so. `check` claims nothing. Limit: run one
-   babysitter or shipper per stack; the claim guards the common case.
+   claim, it stops and says so. Where Beads is not in use (`bd where` fails),
+   that stop does not apply: it takes no claim, says so, and states the limit,
+   that one babysitter or shipper per stack is then the person's to ensure.
+   `check` claims nothing. Limit: run one babysitter or shipper per stack; the
+   claim guards the common case.
 3. **Read the frontier.** It is ready only when every item below reads
    positively; anything unknown or unavailable counts as not ready:
    - open, and `isDraft` false (`gh pr view <pr> --json
@@ -136,11 +140,13 @@ one ends. Commits from a working tree are `land`, and a pull request's body is
 7. **Wait.** Waiting on a command: run it in the background with a finite
    lifetime and take the platform's completion notice, or wait in the
    foreground. If the runtime gives neither for what must be waited on, take
-   the stopped-waiting exit. Wait on running checks with `gh pr checks <pr>
-   --watch`; wait for a review, a thread or a merge with a background wait of
-   a fixed interval. With a `wake` card open, bound every wait, the checks
-   watch included, by the seconds left that `wake` reports, and go to step 8
-   when they run out. On every notice or timeout, read the forge afresh and
+   the stopped-waiting exit. For any pull-request wait (checks, reviews,
+   threads, merge), use the host's pull-request watch when it has one,
+   following the host's rules; use `gh pr checks <pr> --watch` or a
+   fixed-interval background wait only where the host allows them. With a
+   `wake` card open, bound every wait, the checks watch included, by the seconds
+   left that `wake` reports, and go to step 8 when they run out. On every notice
+   or timeout, read the forge afresh and
    return to step 3. Three outcomes:
    - the frontier is ready: the Merge-ready exit;
    - the frontier merged and pull requests remain: the next one is the
@@ -150,12 +156,13 @@ one ends. Commits from a working tree are `land`, and a pull request's body is
    A question from the person mid-run is answered and the run goes on. A
    pending approval from a person is something to wait for; there is nothing
    to fix.
-8. **Close out**, on every exit. In `drive`, for each pull request this run
-   read back as merged, invoke `tracker` to close its bead on that merge
+8. **Close out**, on every exit. In `drive`, when Beads is in use, for each
+   pull request this run read back as merged, invoke `tracker` to close its bead on that merge
    evidence; only a bead it closed is then mirrored, by itself (`tracker`'s
    single-bead outbound), and a bead left open runs nothing. Outside `drive`,
-   report the merge and leave the bead open. Release the claim only when this
-   run took it and is not handing the watch on. Sweep the run's thread decisions once:
+   report the merge and leave the bead open. Where Beads is not in use, report
+   the merge only. Release the claim only when this run took it and is not
+   handing the watch on. Sweep the run's thread decisions once:
    a dismissal pattern likely to recur is proposed as a lesson where
    `AGENTS.md` sends lessons, never kept privately. With a `wake` card open,
    close it and cancel its timer, as `wake` says; the reply gives the result.
@@ -181,6 +188,7 @@ Name each pull request by its full web address
   owner) and which branch needs it.
 - **Status (`check`):** the readiness items per pull request, with nothing
   changed and no claim taken.
-- **Stopped:** why (no bead, the claim held elsewhere, a `wake` refusal, an
-  explicit stop, the stopped-waiting exit), what was pushed and replied so
-  far, and what is outstanding; nothing resumes by itself.
+- **Stopped:** why (no bead, the claim held elsewhere, `gh` missing or not
+  signed in, a `wake` refusal, an explicit stop, the stopped-waiting exit),
+  what was pushed and replied so far, and what is outstanding; nothing resumes
+  by itself.
