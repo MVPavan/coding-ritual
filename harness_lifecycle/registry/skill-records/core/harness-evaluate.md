@@ -10,7 +10,7 @@ status: active
 ---
 # harness-evaluate
 
-Use when evaluating a reference-harness capability for adoption, rejection, deferral, or synchronization. Inspection alone does not authorize adoption.
+Use when evaluating one reference-harness capability and recommending adoption, rejection, deferral or synchronization, with no ruling wanted; recording a ruling, adopting, or reviewing an upstream release is the skill-curation playbook. Inspection alone authorizes no adoption.
 
 **Boundary:** Decides one reference capability (adopt, reject, defer, sync); finding candidates is harness-scan, and a deep side-by-side analysis is harness-skill-compare.
 
@@ -31,6 +31,7 @@ No adopted lineage recorded.
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:037): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-20` **update** (2026-11-20-lifecycle-bug-fixes-r2:001): Critic round 1, findings 1 and 2: the adoption order now takes the curation playbook branch for its kind. A trait adopt goes owner ruling, pending adopt, build…
 - `2026-11-20` **update** (2026-11-20-lifecycle-bug-fixes:002): Harness review defect: it said to record adopt only after the adopted state exists, against the curation playbook ruling-first gate. It now follows the playboo…
 - `2026-11-12` **update** (2026-11-12-skill-curation-playbook:004): Plan 65 D5: its pointer to the curation method follows the move of harness_lifecycle/playbook.md to .claude/skills/mvp-mode/playbooks/skill-curation.md and its…

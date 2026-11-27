@@ -10,7 +10,7 @@ status: active
 ---
 # settle-open-questions
 
-Use when material scope or behavior decisions are still open and need settling, or the user requests a brainstorm. Skip a single factual lookup or one routine detail, which need no run; writing settled decisions up as a spec is to-spec; settling them on the way to a plan is the plan playbook, which calls this.
+Use when what to build or which way to go is still open ("what should we even build?", "which approach?"), when material scope or behavior choices need settling first, or when the user asks for a brainstorm. Skip a single factual lookup or one routine detail, which need no run; writing settled decisions up as a spec is to-spec; settling them on the way to a plan is the plan playbook, which calls this.
 
 **Boundary:** Settles open scope or behaviour questions by who can answer them (this project's code, outside sources through research, a run through prototype, a routine pick, the owner last) and writes a checked record of the answers; a single lookup or routine detail needs no run, writing settled decisions up as a durable spec is to-spec, an explicitly requested interview that challenges the owner's own plan is grilling, and decisions charted across sessions are wayfinder.
 
@@ -76,6 +76,7 @@ Use when material scope or behavior decisions are still open and need settling, 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:060): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-17` **rename** (2026-11-17-settle-open-questions:001): Owner ruling of 2026-11-17 (conversation), bead cr-r2pa.4. The skill discovery is renamed settle-open-questions: it settles the open questions of one admitted …
 - `2026-11-12` **update** (2026-11-12-discovery-high-check:001): Bead cr-oiyn, plan 58 (scratchpad/mvp-stack/58/plan.md), from Sol critic-57c F1: five fresh trials graded answers assembled from several lines high after three…
 - `2026-11-12` **update** (2026-11-12-overlap-owners:005): Overlap audit #8 (inline diagrams) and #7 (HTML contract): discovery keeps when to draw during design and reads show-me's forms and rules for how, so it no lon…

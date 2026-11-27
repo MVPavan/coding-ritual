@@ -10,7 +10,7 @@ status: active
 ---
 # improve-codebase-architecture
 
-Find evidence-backed architecture improvements within a named area or requested codebase survey.
+Survey a named area or codebase for evidence-backed architecture improvements and recommend them, changing nothing; one interface or module decision is codebase-design.
 
 <!-- registry:generated traits -->
 - `scope-by-evidence`: Scope the audit to a named module or pain point, otherwise to the hot spots in recent change history. (Also weighs actual maintenance and test friction when choosing areas.)
@@ -42,6 +42,7 @@ Find evidence-backed architecture improvements within a named area or requested 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:042): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-18` **reject** (2026-11-18-deferred-design:069): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Opposite stance: ours runs an intervie…
 - `2026-11-18` **reject** (2026-11-18-deferred-design:068): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. The dependency classification itself i…
 - `2026-11-18` **reject** (2026-11-18-deferred-design:067): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Ours draws a visual only when it clari…

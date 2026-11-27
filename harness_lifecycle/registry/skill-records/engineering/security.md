@@ -10,7 +10,7 @@ status: active
 ---
 # security
 
-Use for material changes to trust boundaries, sensitive data, permissions, dependency execution, or untrusted inputs, and for requested security reviews.
+Use for material changes to trust boundaries, sensitive data, permissions, dependency execution, or untrusted inputs, and for requested security reviews; a general code or diff review is `review`, which takes this lens when the change crosses a trust boundary.
 
 <!-- registry:generated traits -->
 - `scope-threat`: Name the changed entrypoints, assets, identities and consequences, tracing untrusted input to consequential sinks including model outputs used as commands, paths, queries or markup.
@@ -31,6 +31,7 @@ Use for material changes to trust boundaries, sensitive data, permissions, depen
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:059): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-08-12` **adopt** (2026-10-14-migration:098): Closes the 2026-07-15 deferral, whose 'optional production-readiness plugin' never existed (comparison: post-implementation-passes/). Adopted as the security s…
 <!-- /registry:generated history -->
 

@@ -1,0 +1,99 @@
+harness: mattpocock_skills
+from_sha: null
+to_sha: 5beb35b
+supersedes:
+- harness_lifecycle/registry/reviews/2026-10-30-upstream-mattpocock_skills-5beb35b.yaml
+analysis_critic:
+  by: coordinator under owner ruling B5 2026-11-27 (bead cr-r2pa.3.4; no separate critic round)
+  date: '2026-11-27'
+  verdict: pass
+comparison_critic:
+  by: coordinator under owner ruling B5 2026-11-27 (bead cr-r2pa.3.4; no separate critic round)
+  date: '2026-11-27'
+  verdict: pass
+themes: 'Reconsiders one row of the sealed report `2026-10-30-upstream-mattpocock_skills-5beb35b.yaml`,
+
+  `writing-for-agents#human-facing-description`, deferred by `2026-11-04-pocock-pass:040`
+
+  to the revision pass (cr-r2pa.3.4) to rule whether manual skills get an S5 carve-out.
+
+
+  ## B5. Manual-skill descriptions (owner ruling B5 (b), 2026-11-27)
+
+
+  No S5 carve-out. The model never sees a manual skill''s description in the skill
+
+  list, and the generated catalog the router reads now prints the whole description
+
+  (`.claude/scripts/skill-catalog.py:371-395`, regenerated
+
+  `.agents/skills/mvp-mode/references/catalog.md`), so manual skills keep full S5
+
+  descriptions; the descriptions that named no situation or skip were fixed instead.
+
+  The trait is moot and is rejected.
+
+  '
+skills:
+  skill:skills/productivity/writing-for-agents:
+    upstream_tree_hash: e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca
+    accepted: 5beb35b
+    compared_with: authoring-for-agents
+    pairing:
+      overlap:
+        authoring-for-agents: 21
+        control-loop: 1
+        create-formal-verification-skill: 2
+        create-verification-skill: 3
+        doc:AGENTS.md: 1
+        maintain-formal-verification-skill: 1
+        maintain-verification-skill: 1
+        principle-minimize-reader-load: 1
+        principle-subtract-before-you-add: 1
+        principle-type-system-discipline: 1
+      placement_match:
+      - authoring-for-agents
+      - harness-evaluate
+      - harness-scan
+      - harness-skill-compare
+      - harness-status
+      - migrate-claude-to-codex
+      suggested: authoring-for-agents
+      purpose_match: authoring-for-agents
+      purpose: Upstream writing-for-agents is the reference for writing anything an agent consumes, used
+        when creating or editing skills or AGENTS.md. Our authoring-for-agents is the same reference for
+        the same edits.
+      flag: null
+      reason: null
+    analysis:
+      blind: []
+      mapping: []
+    traits:
+      human-facing-description:
+        scope: reconsider
+        change: []
+        fact: absent
+        provider: null
+        candidates: []
+        via: null
+        also_in: {}
+        ours:
+        - .repo-context/unit-kinds.md:162-163
+        - .claude/scripts/skill-catalog.py:371-395
+        - .agents/skills/mvp-mode/references/catalog.md:24-57
+        - .claude/skills/authoring-for-agents/references/skill-anatomy.md:9-17
+        recommendation: reject
+        delivery: null
+        target: null
+        modification: null
+        rewording: null
+        revisit_when: null
+        policy: null
+        guide: null
+        reason: 'Owner ruling B5 (b) 2026-11-27, revision pass, bead cr-r2pa.3.4: no S5 carve-out for
+          manual skills. The model never sees a manual skill''s description in the skill list, and the
+          generated catalog the router reads now prints the whole description (.claude/scripts/skill-catalog.py:371-395;
+          .agents/skills/mvp-mode/references/catalog.md:24-57), so manual skills keep full S5 descriptions
+          (.repo-context/unit-kinds.md:162-163); the descriptions that named no situation or skip were
+          fixed instead. A user-facing one-line summary would drop the boundary the router reads, so the
+          trait is moot. Supersedes the deferral 2026-11-04-pocock-pass:040.'

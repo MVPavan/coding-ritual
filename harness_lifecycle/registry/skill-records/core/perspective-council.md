@@ -10,7 +10,7 @@ status: active
 ---
 # perspective-council
 
-Use only when the user explicitly requests a perspective council or war room. Answer ordinary decisions and critique requests without a council.
+Use only when the user explicitly requests a perspective council or war room. Answer ordinary decisions and critique requests without a council. A council of named models with a judge is `model-council`.
 
 **Boundary:** Runs an explicitly requested council of perspectives or roles (a war room); a council of named models with a judge is model-council.
 
@@ -31,7 +31,7 @@ No adopted lineage recorded.
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
-No ledger history recorded.
+- `2026-11-27` **update** (2026-11-27-prose-pass:051): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 <!-- /registry:generated history -->
 
 <!-- registry:generated reviews -->

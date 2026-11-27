@@ -6,7 +6,7 @@ Catalog: `aeac41d4d005999432bb7312f7ff06383a91d59d`, 44 capabilities.
 
 | Their capability | Status | Stage | Into ours | Traits | Last ruled at | Changed upstream since? |
 |---|---|---|---|---|---|---|
-| `agent:agents/code-reviewer` | adopt | changed since | agent:code-reviewer |  | 2026-10-14-migration | yes |
+| `agent:agents/code-reviewer` | adopt | decided | review |  | 2026-11-27-prose-pass | no |
 | `agent:agents/security-auditor` | defer | decided |  |  | 2026-10-14-migration | no |
 | `agent:agents/test-engineer` | reject | changed since |  |  | 2026-10-14-migration | yes |
 | `agent:agents/web-performance-auditor` | defer | decided |  |  | 2026-11-22-rejects-review | no |

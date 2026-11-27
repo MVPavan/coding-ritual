@@ -10,7 +10,7 @@ status: active
 ---
 # resolving-merge-conflicts
 
-Use when a git merge, rebase, or cherry-pick is already in a conflicted state and the conflicts need resolving. Trigger on merge-conflict / rebase-conflict phrases.
+Use when a git merge, rebase or cherry-pick has already stopped on conflicts. A merge not yet started or not conflicted is not this skill.
 
 **Boundary:** Resolves a merge, rebase or cherry-pick already in conflict and finishes that operation; turning ordinary verified changes into commits is land.
 
@@ -29,6 +29,7 @@ Use when a git merge, rebase, or cherry-pick is already in a conflicted state an
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:057): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-08-14` **adopt** (2026-10-14-migration:138): Adopted nearly whole as a model-invocable skill — deviation from the comparison's rule-page recommendation, recorded per critic finding 8. Steps R1-R6 kept; 'i…
 <!-- /registry:generated history -->
 

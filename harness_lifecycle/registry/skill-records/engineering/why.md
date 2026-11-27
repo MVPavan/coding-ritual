@@ -10,7 +10,7 @@ status: active
 ---
 # why
 
-Use to answer why something in this project is the way it is (code, a document, a decision, config, a tracker record): what was decided about it, what motivated it, or which change brought a regression and for what reason, from the project's own record, cited at the strength the evidence has. How it works now is how; evidence from outside the project is research; a failure whose cause is unknown is systematic-debugging. At top level, a question that should end in that answer is the investigation playbook.
+Use to answer why something in this project is the way it is (code, a document, a decision, config, a tracker record): what was decided about it, what motivated it, or which change brought a regression and for what reason when the record can show it, from the project's own record, cited at the strength the evidence has. How it works now is how; evidence from outside the project is research; a failure whose cause is unknown, or finding the change by running code (bisecting, rerunning tests), is systematic-debugging. At top level, a question that should end in that answer is the investigation playbook. A single lookup (one named file or symbol, answered from its current text in one pass) needs neither: answer from the source, and mark any reason the code or a comment does not state as unverified; a reason that needs history, or an answer drawn from several files, is investigation.
 
 **Boundary:** One cited, read-only answer about why something in this project is the way it is, or what was decided about it, from the project's own record (git, Beads, decision records, docs). How it works now is how, evidence from outside the project is research, past agent sessions are recall, an unexplained failure is systematic-debugging, and a saved answer is the investigation playbook.
 
@@ -137,6 +137,7 @@ Use to answer why something in this project is the way it is (code, a document, 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:075): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-25` **update** (2026-11-25-repo-routes:005): Bead cr-e0a, unit U8: the references to the workshop-only .repo-context/evidence-sources.md are marked (if present), matching the skill's missing-file branch. …
 - `2026-11-23` **adopt** (2026-11-23-adoptions-batch-1:031): Owner ruling 2026-11-22 (conversation), rejections re-review, bead cr-r2pa.3.3; delivered by cr-r2pa.3.11. The Team chat section now says a flippant remark bef…
 - `2026-11-23` **adopt** (2026-11-23-adoptions-batch-1:030): Owner ruling 2026-11-22 (conversation), rejections re-review, bead cr-r2pa.3.3; delivered by cr-r2pa.3.11. The Document store section now records each document…

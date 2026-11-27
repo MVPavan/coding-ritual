@@ -3968,7 +3968,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `criterion-before-isolation`: Sharpen a vague completion criterion before considering hiding the later steps. — adopt → authoring-for-agents#criterion-before-isolation
 - `triad-collapse`: Hunt restated triads and long gestures and collapse each into a single leading word. — reject
 - `model-facing-description`: Write a model-invoked skill's description as a model-facing pointer listing its trigger branches. — adopt → authoring-for-agents#activation-boundary
-- `human-facing-description`: Write a user-invoked skill's description as a one-line human summary with triggers stripped. — defer
+- `human-facing-description`: Write a user-invoked skill's description as a one-line human summary with triggers stripped. — reject
 - `external-shared-reference`: Put reference shared by user-invoked skills in a plain external file rather than a skill. — adopt → authoring-for-agents#surface-choice
 - `observed-rushing-context-isolation`: Hide post-completion steps only after sharpening the completion criterion has failed and rushing is observed, and only across a real context boundary such as a handoff or subagent. — adopt → authoring-for-agents#observed-rushing-context-isolation
 - `empirical-instruction-default-check`: Settle whether an instruction changes behaviour from the model's default by running the document, not by debate. — adopt → authoring-for-agents#verification
@@ -6692,7 +6692,7 @@ Require a person's approval for each exception to a check.
 
 #### `human-facing-description`
 Write a user-invoked skill's description as a one-line human summary with triggers stripped.
-- `mattpocock_skills:skill:skills/productivity/writing-for-agents` — defer
+- `mattpocock_skills:skill:skills/productivity/writing-for-agents` — reject
 
 #### `illustrative-worked-example`
 Ship one fully worked example of the artifact a skill builds, marked as showing its shape and not as a template for its specifics.

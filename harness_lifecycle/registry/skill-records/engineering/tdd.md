@@ -10,7 +10,7 @@ status: active
 ---
 # tdd
 
-Use for risky behavior changes, regression proof, legacy characterization, or substantive test design. Trivial test renames do not require a test-first workflow.
+Use to prove a fix with a test that fails first, to pin existing behaviour before changing it, or to design substantive tests; a playbook step that calls it names the mode, and that call stands. A rename or a typo needs only a focused check.
 
 **Boundary:** Runs the test-first cycle for risky behaviour changes, regression proof and characterization; ordering multi-step work and commits into checked units is principle-sequence-verifiable-units.
 
@@ -88,6 +88,7 @@ Use for risky behavior changes, regression proof, legacy characterization, or su
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:064): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-18` **reject** (2026-11-18-deferred-design:029): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Ours already prefers real components w…
 - `2026-11-18` **reject** (2026-11-18-deferred-design:028): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Ours asks each test to name a plausibl…
 - `2026-11-18` **reject** (2026-11-18-deferred-design:027): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. ROUTED: AGENTS.md routes domain termin…

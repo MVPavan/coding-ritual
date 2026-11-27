@@ -10,7 +10,7 @@ status: active
 ---
 # codebase-research
 
-Graduated research on an external codebase — survey its capabilities, map its architecture, or trace one mechanism — into durable reports under docs/research/codebases/. Descriptive rather than a refactor proposal; improvement proposals use improve-codebase-architecture, explaining how this repository's own code works is how, and why it has its shape is why.
+Graduated research on an external codebase — survey its capabilities, map its architecture, or trace one mechanism — into durable reports under docs/research/codebases/. Descriptive rather than a refactor proposal; improvement proposals use improve-codebase-architecture, explaining how this repository's own code works is how, and why it has its shape is why. The person starts it with /codebase-research; a quick question about an external codebase needs no report and is answered from its source.
 
 **Boundary:** Durable, manually invoked reports on an external codebase; how this repository's own code works is how and why it has its shape is why, outside sources for a decision are research, and improvement proposals are improve-codebase-architecture.
 
@@ -35,6 +35,7 @@ No adopted lineage recorded.
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:027): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-10` **update** (2026-11-10-renames-splits:129): Owner rulings C of 2026-11-05, I1 and I4 of 2026-11-06 and K of 2026-11-10 (scratchpad/mvp-stack/13/owner-rulings-2026-11-05.md), plan 14a U6. Description: how…
 - `2026-11-01` **update** (2026-11-01-batch-1:235): Plan N8 and ruling 4: this skill is for external codebases only. The description drops its local-code claim and the workflow drops the branch answering bounded…
 <!-- /registry:generated history -->

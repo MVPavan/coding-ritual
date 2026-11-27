@@ -10,7 +10,7 @@ status: active
 ---
 # harness-skill-compare
 
-Use for a substantive comparison of skill triggers, behavior or curation choices. Scale narrow overlap questions to the relevant branches.
+Use for a substantive comparison of skill triggers, behavior or curation choices; evaluating one upstream capability for a recommendation is harness-evaluate. Scale narrow overlap questions to the relevant branches.
 
 **Boundary:** Compares skills' triggers, behaviour and curation choices in depth as evidence; it records no decision (harness-evaluate) and scans no harness (harness-scan).
 
@@ -30,7 +30,7 @@ No adopted lineage recorded.
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
-No ledger history recorded.
+- `2026-11-27` **update** (2026-11-27-prose-pass:038): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 <!-- /registry:generated history -->
 
 <!-- registry:generated reviews -->

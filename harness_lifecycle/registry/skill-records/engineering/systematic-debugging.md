@@ -10,7 +10,7 @@ status: active
 ---
 # systematic-debugging
 
-Use to find the cause of a failure when it is unclear, after a fix did not hold, or for a flaky or production-only failure; it reports a diagnosis and changes no production code. To fix a reported bug end to end, run the bug-fix playbook instead; it calls this skill.
+Use to find the cause of a failure: a flaky or intermittent test, a production-only failure, a fix that did not hold, or any failure a deterministic command's output does not explain. It returns a diagnosis and changes no production code. The bug-fix playbook's diagnose step calls it; a whole bug fix is that playbook.
 
 **Boundary:** Finds the cause of an unclear failure, a failed fix or flaky behaviour; slowness or resource use against a target is performance-optimization; a live capture a caller asks for, or where a resource goes with no failure, is performance-optimization's diagnosis-only branch.
 
@@ -69,6 +69,7 @@ Use to find the cause of a failure when it is unclear, after a fix did not hold,
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:063): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-23` **adopt** (2026-11-23-adoptions-batch-1:019): Owner ruling 2026-11-22 (conversation), rejections re-review, bead cr-r2pa.3.3; delivered by cr-r2pa.3.15. systematic-debugging gives reproduction a budget, th…
 - `2026-11-23` **update** (2026-11-23-adoptions-batch-1:006): Delivers cr-r2pa.3.15 (owner ruling 2026-11-22, rejections re-review, bead cr-r2pa.3.3). Reproduction gets a budget (the caller's, or one stated before the fir…
 - `2026-11-22` **adopt** (2026-11-22-rejects-review:009) *(superseded)*: Owner ruling 2026-11-22 (conversation), rejections re-review, bead cr-r2pa.3.3. Adopted, pending cr-r2pa.3.15: a reproduction attempt gets a budget, and at its…

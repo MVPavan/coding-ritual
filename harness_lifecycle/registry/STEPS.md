@@ -32,7 +32,7 @@ Playbook traits: `autopilot-delivery-grant`, `gate-loosening-held`, `never-force
 
 | Step | When | Traits | Calls | Loads |
 |---|---|---|---|---|
-| `autopilot-full#1` | always, before any branch, commit or bead write | `settled-bead-intake`, `blocked-bead-waits`, `owner-sets-concurrency`, `active-run-marker` | `skill:beads` (when: before the run's first bead write) | `.claude/skills/mvp-mode/playbooks/autopilot-full/run_marker.py` (when: acquire, last in intake) |
+| `autopilot-full#1` | always, before any branch, commit or bead write | `settled-bead-intake`, `blocked-bead-waits`, `owner-sets-concurrency`, `active-run-marker` | `skill:beads` (when: before the run's first bead write) | `.claude/skills/mvp-mode/playbooks/autopilot-full/run_marker.py` (when: acquire, at the end of intake and before any bead write) |
 | `autopilot-full#2` | each feature that goes ahead, before its first edit | `fresh-trunk-branch-per-feature`, `push-after-each-task` | `skill:delegation` (when: features run in parallel: one worker per feature, in its own worktree) |  |
 | `autopilot-full#3` | each feature, once its branch exists | `task-loop`, `unit-bead-execution`, `confirmed-cause-fix`, `regression-proof-and-rerun`, `attempt-log`, `two-failure-stop`, `finding-adjudication`, `no-reused-implementer`, `run-owned-review-loop` | `skill:tdd` (when: risk calls for test-first or characterization); `skill:security` (when: a material boundary change); `skill:systematic-debugging` (when: a failure's cause is unclear); `skill:delegation` (when: a unit goes to a worker: a newly started implementer per bead); `skill:land` (when: each build commit, after step 4's gate) |  |
 | `autopilot-full#4` | before every commit a feature makes, at every commit point (a build commit, a trunk merge, babysit's publish), a worker's included | `commit-time-checks`, `cheap-checks-first`, `committed-tree-check`, `unscripted-checks-noted`, `gate-file-first` | `skill:land` (when: the gate passed on a build commit or babysit's publish; a trunk merge commits by step 6's git commit --no-edit, never land) | `.claude/skills/mvp-mode/playbooks/autopilot-full/commit_gate.py` |
@@ -61,13 +61,13 @@ Playbook traits: `declared-watch-mode`, `merge-frontier-only`, `stack-topology-f
 | `babysit#5` | the frontier has a failing check, in drive or background | `ci-classified-before-rerun`, `full-workflow-rerun-grant` | `skill:systematic-debugging` (when: the failure is in the diff's own code and its cause is unclear); `skill:tdd` (when: in drive, that failure needs a fix and a regression check is feasible) |  |
 | `babysit#6` | in drive or threads-only, a fix is verified or any thread disposition is ready to publish | `edit-pass-before-posting`, `reply-from-file`, `thread-replies-confirmed` | `skill:land` (when: a fix is verified); `skill:unslop` (when: on each drafted reply, before it is posted) |  |
 | `babysit#7` | drive or background, until the frontier is ready, the stack is complete, the run waits on a person, or the person stops it | `bounded-background-wait`, `event-wait-with-fresh-read` |  |  |
-| `babysit#8` | every exit | `babysit-closeout` | `skill:tracker` (when: in drive, the run read a pull request back as merged) |  |
+| `babysit#8` | every exit | `babysit-closeout` | `skill:tracker` (when: in drive, when Beads is in use, the run read a pull request back as merged) |  |
 
 ## bug-fix
 
 `.claude/skills/mvp-mode/playbooks/bug-fix.md`
 
-Trigger: A reported defect, failing check or flaky test to diagnose and fix with proof.
+Trigger: A reported defect (a slowdown since a known-good point included), failing check or flaky test to diagnose and fix with proof.
 
 Playbook traits: `confirmed-cause-gate`, `stated-unattended-gate`, `unattended-not-started`
 
@@ -76,9 +76,9 @@ Playbook traits: `confirmed-cause-gate`, `stated-unattended-gate`, `unattended-n
 | `bug-fix#1` | a deterministic failing command, run as reported, shows the failure and its output points at the cause; never a flaky failure, nor a cause found by reading code or rerunning in a loop | `obvious-cause-skip` |  |  |
 | `bug-fix#2` | bug-fix#1 did not skip it | `long-hunt-test`, `bounded-background-wait` | `skill:how` (when: the failing subsystem is unfamiliar); `skill:why` (when: the failure may be a regression); `skill:systematic-debugging` |  |
 | `bug-fix#3` | the cause is confirmed | `existing-check-as-proof`, `report-missing-proof`, `missing-seam-finding`, `scoped-instance-fix`, `implement-against-sketch` | `skill:codebase-design` (when: the fix crosses a function boundary); `skill:tdd` (when: step 1's failing check does not already fail for the reported reason and a durable regression check is feasible) | `.claude/skills/mvp-mode/playbooks/bug-fix/timing-flakes.md` (when: the cause is a timing flake) |
-| `bug-fix#4` | bug-fix#3 changed code | `rerun-original-repro` |  |  |
+| `bug-fix#4` | bug-fix#3 changed code | `rerun-original-repro`, `bounded-background-wait` |  |  |
 | `bug-fix#5` | around bug-fix#3 and bug-fix#4 | `attempt-log`, `revert-ineffective-experiments`, `two-failure-stop` |  |  |
-| `bug-fix#6` | the confirmed defect reveals another boundary problem | `defense-in-depth-hardening` |  | `.claude/skills/mvp-mode/playbooks/bug-fix/hardening.md` |
+| `bug-fix#6` | bug-fix#4 passed and the confirmed cause was invalid data or wrong state that crossed several layers | `defense-in-depth-hardening` |  | `.claude/skills/mvp-mode/playbooks/bug-fix/hardening.md` |
 | `bug-fix#7` | every exit | `closeout`, `preserve-reproducers`, `always-on-signal`, `post-fix-prevention` | `skill:build-a-lever` (when: the person approves a proposed type or check); `skill:authoring-for-agents` (when: the person approves a proposed instruction) |  |
 | `bug-fix#8` | the Fixed exit, after bug-fix#7 |  | `skill:land` |  |
 
@@ -97,7 +97,7 @@ Playbook traits: `candidate-blinding`, `judge-blinding`
 | `eval#3` | the sandbox template is ready | `organic-prompt` |  |  |
 | `eval#4` | the prompt is written | `top-level-candidate-runs`, `candidate-run-boundary` |  | `.claude/skills/mvp-mode/playbooks/eval/run.sh` |
 | `eval#5` | every planned run has ended | `one-judge-one-scale` | `skill:delegation` |  |
-| `eval#6` | the candidates ran on Claude Code | `chain-from-tool-events` |  | `.claude/skills/mvp-mode/playbooks/eval/classify.py` |
+| `eval#6` | the candidates ran on Claude Code and the run continued past eval#5 | `chain-from-tool-events` |  | `.claude/skills/mvp-mode/playbooks/eval/classify.py` |
 | `eval#7` | the judge has reported | `read-every-output` |  |  |
 | `eval#8` | every exit | `eval-closeout` |  |  |
 
@@ -112,7 +112,7 @@ Playbook traits: `lead-owns-design`, `contested-design-gate`
 | Step | When | Traits | Calls | Loads |
 |---|---|---|---|---|
 | `feature#1` | always |  | `skill:how` |  |
-| `feature#2` | the change crosses a function boundary, two shapes pass the two-shape test, or a person asked for a council |  | `skill:model-council` (when: a person asked for a council; its branch delivers the sketch); `skill:codebase-design` (when: no council was asked for; with two shapes it compares them by design-it-twice and recommends one) |  |
+| `feature#2` | the change crosses a function boundary, two shapes pass the two-shape test, the person named a shape, or a person asked for a council |  | `skill:model-council` (when: a person asked for a council; its branch delivers the sketch); `skill:codebase-design` (when: no council was asked for; with two shapes it compares them by design-it-twice and recommends one) |  |
 | `feature#3` | always | `throughput-checkpoint` |  |  |
 | `feature#4` | always | `build-brief-shape`, `implement-against-sketch`, `shared-fix-ported` | `skill:delegation` (when: the router's delegation rule sends the code-writing to a subagent); `skill:review` (when: feature#2 ran) |  |
 | `feature#5` | feature#4 changed code | `matching-surface-verify` |  |  |
@@ -124,7 +124,7 @@ Playbook traits: `lead-owns-design`, `contested-design-gate`
 
 `.claude/skills/mvp-mode/playbooks/figure-it-out.md`
 
-Trigger: A large migration, an ambitious multi-part change or long work a person reviews after stepping away, to work out and carry through, that no narrower playbook fits.
+Trigger: A multi-part change the person asks you to work out and carry through yourself while they are present, that no narrower playbook fits; stated unattended work is autonomous-run when one checkable condition ends it, otherwise plan, then autopilot-full once the beads are settled and handed over.
 
 Playbook traits: `design-workflow-before-code`
 
@@ -136,6 +136,7 @@ Playbook traits: `design-workflow-before-code`
 | `figure-it-out#4` | the design is written; this one whole call stays open through figure-it-out#6 | `rolling-log-rows` | `skill:decision-trail` |  |
 | `figure-it-out#5` | once per designed unit, in the designed order | `one-checkpoint-unless-told-not-to`, `hypothesis-per-unit`, `smallest-evidenced-change`, `keep-or-revert-on-predicate`, `verified-unit-sequence`, `too-easy-pass-suspicion`, `judge-paired-with-delegation`, `bounded-gate-gaming-retry`, `fix-wrong-gate-separately`, `three-value-verdict`, `no-hidden-negatives` | `skill:delegation` (when: a unit goes to a worker); `skill:review` (when: a delegated unit's judge is a critic) |  |
 | `figure-it-out#6` | every exit | `whole-result-on-real-product`, `designed-run-reply-fields` |  |  |
+| `figure-it-out#7` | a Finished exit with this run's changes uncommitted, after figure-it-out#6's audit and review |  | `skill:land` |  |
 
 ## hillclimb
 
@@ -150,7 +151,7 @@ Playbook traits: `stated-unattended-gate`, `one-change-one-measurement`
 | `hillclimb#1` | always | `repro-before-climb`, `stop-predicate-with-floor`, `unattended-target-from-request`, `run-limits-first` | `skill:how`; `skill:performance-optimization` (when: this one whole call stays open through hillclimb#5; the predicate is its stop condition) |  |
 | `hillclimb#2` | hillclimb#1 fixed the metric and predicate | `attempt-isolation-gate`, `climb-checkpoint`, `worktree-environment-proof`, `bounded-background-wait`, `sensitivity-proof-then-freeze`, `gate-green-baseline` | `skill:wake` (when: the request is stated unattended or names a limit; this one whole call stays open through hillclimb#7); `skill:build-a-lever` (when: no existing command emits the metric) | `.claude/skills/mvp-mode/playbooks/hillclimb/attempt.py`; `.claude/skills/mvp-mode/playbooks/hillclimb/unattended.md` (when: the run is stated unattended) |
 | `hillclimb#3` | the harness is frozen |  | `skill:decision-trail` (when: extra columns seq, before, after, delta, tests, tree, index, value; this one whole call stays open through hillclimb#7) |  |
-| `hillclimb#4` | once per attempt, entered from hillclimb#3, hillclimb#5 or hillclimb#6 | `read-trail-first`, `bounded-background-wait`, `row-then-checkpoint`, `keep-or-undo-rule`, `attempt-snapshot-undo` | `skill:delegation` (when: an attended climb and the router's delegation rule sends the attempt to a subagent; one factor per brief; told not to stage) |  |
+| `hillclimb#4` | once per attempt, entered from hillclimb#3, hillclimb#5 or hillclimb#6 | `read-trail-first`, `bounded-background-wait`, `row-then-checkpoint`, `keep-or-undo-rule`, `attempt-snapshot-undo` | `skill:delegation` (when: an attended climb not isolated and the router's delegation rule sends the attempt to a subagent; one factor per brief; told not to stage) |  |
 | `hillclimb#5` | after each attempt; in this order, predicate met, a limit hit, or no cheap untried idea left goes to hillclimb#7; several rejects in a row go to hillclimb#6; anything else returns to hillclimb#4 | `predicate-held-stop`, `limit-bounded-hold` |  |  |
 | `hillclimb#6` | hillclimb#5 found several rejects in a row with the predicate unmet; returns to hillclimb#4 | `plateau-pivot` |  |  |
 | `hillclimb#7` | every exit, including a closing return from the timer | `climb-closeout`, `climb-closing-settle`, `unattended-climb-closeout` |  | `.claude/skills/mvp-mode/playbooks/hillclimb/unattended.md` (when: the run is stated unattended) |
@@ -160,7 +161,7 @@ Playbook traits: `stated-unattended-gate`, `one-change-one-measurement`
 
 `.claude/skills/mvp-mode/playbooks/implement.md`
 
-Trigger: Settled, tracked work to build: a bead with acceptance, a standalone plan, a roadmap phase, all remaining phases, or a spec whose tickets are in Beads with blocking edges.
+Trigger: Settled work to build: a bead with acceptance, a standalone plan, a roadmap phase, all remaining phases, or a spec whose tickets are in Beads with blocking edges.
 
 Playbook traits: `stop-on-failure`
 
@@ -182,7 +183,7 @@ Playbook traits: `stop-on-failure`
 
 `.claude/skills/mvp-mode/playbooks/investigation.md`
 
-Trigger: A question about how anything in this project works, why it is the way it is, what was decided about it, or which design to pick.
+Trigger: A question about how anything in this project works, why it is the way it is, what was decided about it, or which design to pick once its scope and criteria are settled.
 
 Playbook traits: `read-only-answer-gate`
 
@@ -204,7 +205,7 @@ Playbook traits: `explicit-pause-only`, `no-irreversible-pause`
 |---|---|---|---|---|
 | `pause-safely#1` | always | `safe-boundary-stop` |  |  |
 | `pause-safely#2` | a playbook run is open and pause-safely#1 reached a stop | `running-playbook-exit` |  |  |
-| `pause-safely#3` | this run left uncommitted edits, commit authority covers them, and nothing bars a commit | `authorized-wip-commit` |  |  |
+| `pause-safely#3` | this run left uncommitted edits, commit authority covers them, and nothing bars a commit | `authorized-wip-commit` | `skill:land` (when: the request asked for commits and land has not already run for this request) |  |
 | `pause-safely#4` | there is work to resume | `resume-note-tree-state`, `checkpoint-by-work-identity`, `frozen-tree-checkpoint` |  |  |
 | `pause-safely#5` | every exit | `pause-closeout` |  |  |
 
@@ -221,7 +222,7 @@ Playbook traits: `measurement-tied-fix-gate`
 | `perf-issue#1` | always |  | `skill:performance-optimization` (when: this one whole call stays open through perf-issue#4; its steps 1-3 and vetting run here) |  |
 | `perf-issue#2` | the vetted baseline misses the target |  | `skill:how` (when: the located cost's code is unfamiliar) |  |
 | `perf-issue#3` | the vetted baseline misses the target; this is the skill's step 4, one candidate at a time | `implement-against-sketch` | `skill:codebase-design` (when: the change crosses a function boundary); `skill:delegation` (when: the router's delegation rule sends the code-writing to a subagent; one brief per factor); `skill:review` (when: a sketch ran) |  |
-| `perf-issue#4` | perf-issue#3 attempted a change to code, configuration or runtime settings; this is the skill's step 5, and a candidate that misses returns to perf-issue#3 | `paired-artifact-diff` | `skill:delegation` (when: parsing the artifacts would flood this session's context) |  |
+| `perf-issue#4` | perf-issue#3 attempted a change to code, configuration or runtime settings; this is the skill's step 5; until the target is met on the retained state, the next candidate (a within-noise one reversed) returns to perf-issue#3; with no valid matching-surface comparison, perf-issue#5 | `paired-artifact-diff` | `skill:delegation` (when: parsing the artifacts would flood this session's context) |  |
 | `perf-issue#5` | every exit | `build-closeout` |  |  |
 | `perf-issue#6` | finished, with a comparison past noise on the matching surface, after perf-issue#5 | `measurement-in-commit-body` | `skill:land` |  |
 
@@ -242,7 +243,7 @@ Playbook traits: `planning-run-gate`
 | `plan#5` | plan#4 needs a spec: a durable spec was asked for, or several phases have no approved multi-phase spec |  | `skill:to-spec` |  |
 | `plan#6` | plan#4 chose several phases, and the spec is approved |  | `skill:to-roadmap` (when: whole: its own approval of the structure, then its tracker seed) |  |
 | `plan#7` | plan#4 chose one piece: one phase, one change, or a batch of units |  | `skill:to-plan` (when: its Skeleton branch when the units run box by box with evidence per unit, otherwise Elaborate; this one whole call stays open through plan#9) |  |
-| `plan#8` | the roadmap or plan is approved (a recorded approval counts) and nothing has recorded it in Beads yet |  | `skill:tracker` |  |
+| `plan#8` | the roadmap or plan is approved (a recorded approval counts, as does a build grant plan#7 decided covers it) and nothing has recorded it in Beads yet |  | `skill:tracker` |  |
 | `plan#9` | plan#5, plan#6 or plan#7 wrote a document, a draft spec awaiting approval included |  | `skill:unslop` (when: on the sections a person reads, leaving task fields, stage acceptance and requirement lines as they are) |  |
 | `plan#10` | every exit | `planning-run-closeout` |  |  |
 | `plan#11` | after plan#10, when this run wrote tracking files and the owner's commit authority covers them |  | `skill:land` (when: the tracker's export and renders only) |  |
@@ -310,24 +311,24 @@ Playbook traits: `shipping-merge-grant`, `contiguous-verified-run`, `hands-off-w
 | `shipping#2` | a pull request has an earlier verdict | `verdict-reuse-on-tree`, `owner-accepted-named-risk` |  |  |
 | `shipping#3` | each unmerged pull request from the bottom with no verdict shipping#2 could reuse | `independent-user-run-verdict`, `edit-pass-before-posting`, `verdict-on-pr-and-bead` | `skill:delegation` (when: the reviewer role, briefed to run the change as a user would, against its base); `skill:unslop` (when: on the verdict record's prose, before it is first posted) |  |
 | `shipping#4` | the verified run holds at least one pull request | `verdict-receipts-before-merge`, `rollback-plan-before-risky-merge`, `edit-pass-before-posting`, `trunk-ancestor-before-merge`, `direct-merge-mutation-at-verified-head`, `bottom-up-merge-read-back`, `pinned-lease-child-move`, `bounded-background-wait`, `event-wait-with-fresh-read` | `skill:unslop` (when: on a missing receipt's prose, before it is posted from the record) |  |
-| `shipping#5` | every exit | `merge-evidence-bead-close` | `skill:tracker` (when: a pull request was read back as merged) |  |
+| `shipping#5` | every exit | `merge-evidence-bead-close` | `skill:tracker` (when: a pull request was read back as merged and Beads is in use) |  |
 
 ## skill-curation
 
 `.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
-Trigger: Adding, placing, reviewing, comparing, updating or retiring a skill of this repository, or reviewing an upstream harness release.
+Trigger: Adding, placing, reviewing for a merge, split or retirement, comparing, updating or retiring a skill of this repository, or reviewing an upstream harness release. A wording change that changes no trait, placement or trigger is authoring-for-agents with the checks in .repo-context/verification.md (and registry.py build for the hash entries); a critique of one skill's text is review.
 
 Playbook traits: `curation-role-separation`
 
 | Step | When | Traits | Calls | Loads |
 |---|---|---|---|---|
 | `skill-curation#1` | always | `curation-intake-bead` |  |  |
-| `skill-curation#2` | always; read only the references the applicable branches need | `artifact-owned-placement`, `placement-vs-description`, `blind-extract-then-map`, `skill-entries-with-change`, `upstream-review-on-pin-move`, `append-only-trait-analysis`, `report-pairing-coverage`, `row-recommendation-rules`, `prompting-guide-check`, `failure-first-update`, `withdraw-on-local-update` | `skill:harness-scan` (when: an upstream release); `skill:harness-skill-compare` (when: Compare, Merge or split, or two skills in one sub-stage); `skill:harness-evaluate` (when: Add with an upstream source, or a new non-skill capability in an upstream release); `skill:authoring-for-agents` (when: an update from our own failure: picking the form of the fix) | `.claude/skills/mvp-mode/playbooks/skill-curation/placing.md` (when: Place, Add, or finding the owning skill of a failure); `.claude/skills/mvp-mode/playbooks/skill-curation/upstream-review.md` (when: an upstream release; for Place or Add, only its step 2 (extract blind, then map)); `.claude/skills/mvp-mode/playbooks/skill-curation/skill-review.md` (when: Compare, Merge or split, or placing.md step 4 finding two skills in one sub-stage); `.claude/skills/mvp-mode/playbooks/skill-curation/candidate-evaluation.md` (when: Add with an upstream source, or a new non-skill capability in an upstream release); `.claude/skills/mvp-mode/playbooks/skill-curation/failure-update.md` (when: an update from our own failure) |
+| `skill-curation#2` | always; read only the references the applicable branches need | `artifact-owned-placement`, `placement-vs-description`, `blind-extract-then-map`, `skill-entries-with-change`, `upstream-review-on-pin-move`, `append-only-trait-analysis`, `report-pairing-coverage`, `row-recommendation-rules`, `prompting-guide-check`, `failure-first-update`, `withdraw-on-local-update` | `skill:harness-skill-compare` (when: Compare, Merge or split, or two skills in one sub-stage); `skill:harness-evaluate` (when: Add with an upstream source, or a new non-skill capability in an upstream release); `skill:authoring-for-agents` (when: an update from our own failure: picking the form of the fix) | `.claude/skills/mvp-mode/playbooks/skill-curation/placing.md` (when: Place, Add, or finding the owning skill of a failure); `.claude/skills/mvp-mode/playbooks/skill-curation/upstream-review.md` (when: an upstream release; for Place or Add, only its step 2 (extract blind, then map)); `.claude/skills/mvp-mode/playbooks/skill-curation/skill-review.md` (when: Compare, Merge or split, or placing.md step 4 finding two skills in one sub-stage); `.claude/skills/mvp-mode/playbooks/skill-curation/candidate-evaluation.md` (when: Add with an upstream source, or a new non-skill capability in an upstream release); `.claude/skills/mvp-mode/playbooks/skill-curation/failure-update.md` (when: an update from our own failure) |
 | `skill-curation#3` | the evidence is ready | `ruling-before-change`, `record-command`, `per-trait-ruling`, `mechanism-rule-policy-entry` |  |  |
 | `skill-curation#4` | the owner's ruling calls for a change, recorded first unless it is a whole-capability adoption | `isolated-skill-build`, `skill-entries-with-change`, `rewrite-borrowed-ideas`, `writing-idea-destination`, `merge-split-reference-fix`, `retire-stub-one-release`, `pending-adoption-completion` | `skill:authoring-for-agents` |  |
 | `skill-curation#5` | skill-curation#4 changed something | `skill-catalog-check`, `curation-verify` | `skill:authoring-for-agents` needs `verification` |  |
-| `skill-curation#6` | skill-curation#5 passed, each part only with the owner's approval for this change | `authority-separation`, `curation-delivery-order` | `skill:land`; `skill:harness-publish` (when: the owner approves the publish) |  |
+| `skill-curation#6` | skill-curation#5 passed, each part only with the owner's approval for this change; after skill-curation#5 passes, call land for its commit plan even when commits await approval | `authority-separation`, `curation-delivery-order` | `skill:land` |  |
 | `skill-curation#7` | every exit | `curation-closeout` |  |  |
 
 ## trace-forensics
@@ -389,7 +390,7 @@ Traits and calls used by two or more playbooks. Repeating a step is fine; the sa
 | Item | Playbooks |
 |---|---|
 | `attempt-log` | autopilot-full: `autopilot-full#3`; bug-fix: `bug-fix#5`; implement: `implement#4` |
-| `bounded-background-wait` | autonomous-run: `autonomous-run#4`; babysit: `babysit#7`; bug-fix: `bug-fix#2`; hillclimb: `hillclimb#2`, `hillclimb#4`; shipping: `shipping#4` |
+| `bounded-background-wait` | autonomous-run: `autonomous-run#4`; babysit: `babysit#7`; bug-fix: `bug-fix#2`, `bug-fix#4`; hillclimb: `hillclimb#2`, `hillclimb#4`; shipping: `shipping#4` |
 | `build-closeout` | feature: `feature#7`; perf-issue: `perf-issue#5`; refactoring: `refactoring#7` |
 | `confirmed-cause-fix` | autopilot-full: `autopilot-full#3`; implement: `implement#4` |
 | `edit-pass-before-posting` | babysit: `babysit#6`; shipping: `shipping#3`, `shipping#4` |
@@ -428,7 +429,7 @@ Traits and calls used by two or more playbooks. Repeating a step is fine; the sa
 | `skill:decision-trail` | autonomous-run: `autonomous-run#2`; figure-it-out: `figure-it-out#4`; hillclimb: `hillclimb#3` |
 | `skill:delegation` | autonomous-run: `autonomous-run#4`; autopilot-full: `autopilot-full#2`, `autopilot-full#3`, `autopilot-full#7`; eval: `eval#5`; feature: `feature#4`; figure-it-out: `figure-it-out#5`; hillclimb: `hillclimb#4`; implement: `implement#4`; perf-issue: `perf-issue#3`, `perf-issue#4`; plan: `plan#2`; refactoring: `refactoring#4`; runtime-forensics: `runtime-forensics#1`; session-pickup: `session-pickup#1`; shipping: `shipping#3`; trace-forensics: `trace-forensics#1`; visual-parity: `visual-parity#3` |
 | `skill:how` | bug-fix: `bug-fix#2`; feature: `feature#1`; hillclimb: `hillclimb#1`; investigation: `investigation#1`; perf-issue: `perf-issue#2`; refactoring: `refactoring#1` |
-| `skill:land` | autonomous-run: `autonomous-run#7`; autopilot-full: `autopilot-full#3`, `autopilot-full#4`; babysit: `babysit#6`; bug-fix: `bug-fix#8`; feature: `feature#8`; hillclimb: `hillclimb#8`; implement: `implement#4`, `implement#6`, `implement#8`, `implement#11`; perf-issue: `perf-issue#6`; plan: `plan#11`; refactoring: `refactoring#8`; skill-curation: `skill-curation#6`; visual-parity: `visual-parity#4` |
+| `skill:land` | autonomous-run: `autonomous-run#7`; autopilot-full: `autopilot-full#3`, `autopilot-full#4`; babysit: `babysit#6`; bug-fix: `bug-fix#8`; feature: `feature#8`; figure-it-out: `figure-it-out#7`; hillclimb: `hillclimb#8`; implement: `implement#4`, `implement#6`, `implement#8`, `implement#11`; pause-safely: `pause-safely#3`; perf-issue: `perf-issue#6`; plan: `plan#11`; refactoring: `refactoring#8`; skill-curation: `skill-curation#6`; visual-parity: `visual-parity#4` |
 | `skill:performance-optimization` | hillclimb: `hillclimb#1`; perf-issue: `perf-issue#1`; runtime-forensics: `runtime-forensics#1` |
 | `skill:pr` | autopilot-full: `autopilot-full#6`; visual-parity: `visual-parity#4` |
 | `skill:review` | babysit: `babysit#4`; feature: `feature#4`; figure-it-out: `figure-it-out#5`; implement: `implement#5`; perf-issue: `perf-issue#3` |

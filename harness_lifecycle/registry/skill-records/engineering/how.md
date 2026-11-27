@@ -10,7 +10,7 @@ status: active
 ---
 # how
 
-Use to explain how something in this project works now (code, a script, config, a documented process or record format), with citations, or which option fits it once the scope is settled: before changing it, at a playbook step's call, or inside a delegated task. Why it has its shape or what motivated a change is why. At top level, a question that should end in that answer is the investigation playbook; a single lookup needs neither; an external codebase is codebase-research.
+Use to explain how something in this project works now (code, a script, config, a documented process or record format), with citations, or which option fits it once the scope is settled: before changing it, at a playbook step's call, or inside a delegated task. Why it has its shape or what motivated a change is why. At top level, a question that should end in that answer is the investigation playbook. A single lookup (one named file or symbol, answered from its current text in one pass) needs neither: answer from the source, and mark any reason the code or a comment does not state as unverified; a reason that needs history, or an answer drawn from several files, is investigation. An external codebase: answer a quick question from its source directly; a durable report is /codebase-research, which the person starts.
 
 **Boundary:** One cited, read-only answer about how something in this project works now, or which option fits once scope is settled. Why it has its shape is why, a report on an external codebase is codebase-research, a saved answer is the investigation playbook, outside sources are research, an unexplained failure is systematic-debugging, open scope is settle-open-questions, and a wanted change goes back through the router.
 
@@ -37,6 +37,7 @@ Use to explain how something in this project works now (code, a script, config, 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:039): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-23` **adopt** (2026-11-23-adoptions-batch-1:033): Owner ruling 2026-11-22 (conversation), rejections re-review, bead cr-r2pa.3.3; delivered by cr-r2pa.3.12. When how splits a wide question into angles through …
 - `2026-11-23` **adopt** (2026-11-23-adoptions-batch-1:032): Owner ruling 2026-11-22 (conversation), rejections re-review, bead cr-r2pa.3.3; delivered by cr-r2pa.3.12. how's Read section now settles a doubtful size call:…
 - `2026-11-23` **update** (2026-11-23-adoptions-batch-1:003): Delivers cr-r2pa.3.12 (owner ruling 2026-11-22, rejections re-review, bead cr-r2pa.3.3). how tells each angle helper its angle and that its peers cover the res…

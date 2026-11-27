@@ -10,7 +10,7 @@ status: active
 ---
 # interrogate
 
-Use when asked to break, attack or tear apart a change or design, or when a playbook names it: adversaries attack it and only findings a run proves survive. An ordinary or critical look is `review`; questioning the author is `grilling`; finding the cause of a known failure is `systematic-debugging`.
+Use when asked to break, attack or tear apart a change or design, or when a playbook names it: adversaries attack it and only findings a run proves survive. An ordinary or critical look, or an assessment of what a change could break, is `review`; questioning the author is `grilling`; finding the cause of a known failure is `systematic-debugging`.
 
 **Boundary:** Reports only what a run proved, where review judges by reading and reports every finding. grilling questions a person and runs nothing. prototype answers an open question before a choice, while this attacks a chosen change or design, and an adversary may build a throwaway probe without running that skill. systematic-debugging starts from a known failure and finds its cause, while this looks for failures and stops at the repro, and an unexplained finding goes back to the caller. model-council has members and a judge reach one answer or artifact, while this has no judge and no pick, and keeps every verified finding.
 
@@ -72,6 +72,7 @@ Use when asked to break, attack or tear apart a change or design, or when a play
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:043): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-03` **update** (2026-11-03-batch-3:154): Final critic: both scripts ran index-writing Git commands in the source without disabling hooks, so a source hook could change the work they observe. Every Git…
 - `2026-11-03` **adopt** (2026-11-03-batch-3:108): Completes pending 2026-11-03-batch-3:082: dropped-finding-accounting is written at .claude/skills/interrogate/SKILL.md:83, read against its definition (T5).
 - `2026-11-03` **adopt** (2026-11-03-batch-3:107): Completes pending 2026-11-03-batch-3:081: adversary-attribution is written at .claude/skills/interrogate/SKILL.md:81, read against its definition (T5).

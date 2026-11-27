@@ -3,7 +3,7 @@
 # tree_hash is the skill folder's (or the file's) hash when the list was written.
 
 ours:authoring-for-agents:
-  tree_hash: "385f7c1c02fbd303585c1afec56365286afdff217337b592d6776ac779c6379b"
+  tree_hash: "8d6dfb0a114f1438cb2da10294e76d1171e3571b927f0d07b10ff5f87265e88d"
   traits: [surface-choice, activation-boundary, inline-vs-disclose, outputs-and-authority, one-effective-instruction, context-pointers, two-loads, completion-criteria-clarity, precision-and-discretion, single-source-of-truth, environment-as-cache, decision-relevance-pruning, no-op-deletion, unsupported-claim-removal, skill-packaging, invocation-mode, invocation-sidecar-sync, compatibility-alias, verification, mechanical-vs-judgement, extend-existing-docs-first, check-pointer-not-restatement, judgement-lesson-failure-example, build-check-over-rule, co-location, completion-criteria-demand, one-trigger-per-branch, pointer-identity-trim, relevance-check, sharpen-before-inline, split-by-invocation, fix-at-highest-level, check-error-names-replacement, ratchet-on-common-patterns, check-proved-on-real-mistake, criterion-before-isolation, observed-rushing-context-isolation]
   notes:
     split-by-invocation: "Delivers sealed row 2026-10-30-mattpocock_skills-5beb35b:539: a distinct trigger, where the definition says a distinct leading word; T5."
@@ -14,46 +14,46 @@ ours:authoring-for-agents:
     inline-vs-disclose: "An unconditional read saves no context."
     check-proved-on-real-mistake: "Delivers sealed row 2026-11-06-batch-p1:160: a real past mistake when one exists, otherwise a planted violation, saying which, where the definition requires a real one; T5."
 ours:beads:
-  tree_hash: "63147ae923dc14797ed36b830b4ba883358f56616e8bca6177ff98432ab191ca"
+  tree_hash: "763ff52ca26df7b2c77a63e5ad89e25478f7920f5bad5178e6d84a0c0be09f4c"
   traits: [bead-type-taxonomy, field-roles, wait-as-edge, actor-identity, resume-line, session-close, session-recovery, knowledge-in-files, beads-setup, status-model, triage-routing, durable-unit-scope, review-as-task, destructive-command-guard, repeated-procedures, dolt-sync]
 ours:settle-open-questions:
-  tree_hash: "34c2a82e18bc84e27cb9193d5966ccca9c22d2169dbbaf2149071ec711e099fe"
+  tree_hash: "0a645f4e67527b9fd341b3dc1db0dfbba22ac16458af90cf4d461397fb9f4549"
   traits: [match-interaction-to-ambiguity, scoped-context-read, reuse-before-new, decision-frame, answerer-triage, options-with-tradeoffs, question-batching, recommended-answer, yes-accepts-recommendation, round-format, answer-before-next-round, settled-stop, self-serve-facts, approval-interpretation, observable-outcomes, structured-divergence, exploration-lenses, assumption-audit, mvp-scope, judgment-frameworks, decision-sequences, visuals-into-spec, html-mockup-on-request, sourced-status-record, area-topic-filing, generated-record-index, structure-question-visual]
   notes:
     recommended-answer: "Labels the recommendation's assumptions."
     round-format: "Delivers report D's row (pending 2026-11-11-discovery:001) as one fixed block per question, in our own layout with no emoji."
     self-serve-facts: "Through the answerer triage: code is read, outside facts go to research, a run to prototype."
 ours:build-a-lever:
-  tree_hash: "079ed02fc6e83b85d4a8c9168e9968beb6f891465558be20f4625348f53c9ac8"
+  tree_hash: "57f688b22fdf1fafc0c4afba8f3bbadd36d7c65c5559f770d1d23e1725a1fe4b"
   traits: [hand-first-recipe, minimal-tool, rerun-safe-tool, proposed-artifact-commit, same-command-local-and-ci, inline-exception-with-reason, expiring-exceptions, human-approved-exceptions]
 ours:check-invariants:
-  tree_hash: "323f807bdd498bdc3e560d5c7fd83faa8384181506bfc61e6474a64c6227b2ab"
+  tree_hash: "55a8e56c77605cf3c0710d0ee71315d988ed052190f598884a0314db17dd8cad"
   traits: [read-overlay, explicit-commands-only, pass-fail-report, skip-aspirational, repo-relative-paths]
 ours:codebase-design:
-  tree_hash: "b281a7ce7fdca217d6aea3e1281f26a373f05a40556c6e4f428e2e0d72e359cc"
+  tree_hash: "044c8e12858508aa55cafd932d2cb544eadbb17da850b907866e6d0190a9d7f4"
   traits: [module-vocabulary, project-term-allowance, interface-is-everything, depth-as-leverage, policy-at-edge, deletion-test, inject-dependencies, return-not-mutate, single-adapter-justified, internal-seams, dependency-categories, design-it-twice, design-proposal-contents, interface-design-recommendation, design-axes-comparison, grounded-sketch, ownership-change-rationale, caller-usage-first, stub-body-sketch, design-red-flag-screen, shallow-module-signs, leaked-decision-flag, pass-through-flag, split-ownership-flag, one-way-per-task, unreachable-internals, derived-or-checked-lists, next-agent-test, sketch-rationale]
   notes:
     inject-dependencies: "Where it clarifies behaviour, not as a blanket rule."
     return-not-mutate: "Pure calculations where they clarify behaviour, isolating legitimate side effects."
     dependency-categories: "Categories suggest options, never automatic permission to merge modules."
 ours:codebase-research:
-  tree_hash: "6595c0821f6abc6312767f342ae56b03602b266dfef234fbc6b42ffd6fc61203"
+  tree_hash: "2b6d84d51ec41995668a507cbcb5710edf3cbd481eb1504134d7861d0d1974bb"
   traits: [three-modes, levels-vs-dive, scope-authorization, evidence-flags, reachability-ladder, oversell-finding, claim-honesty, snapshot-header, registry-index, trust-boundary, execution-authorization, artifact-contracts, verify-before-report]
 ours:decision-trail:
-  tree_hash: "59a06d52dee4578dc93ddc23e834d1c61cffbde047d2713f759aa82dd9d9843e"
+  tree_hash: "09bcad03db992415dd55c052e9fcb50ddfadd8ab7fc6b1a4b169935e77f3c92b"
   traits: [single-tsv-decision-log, evidence-pointer-cell, trail-six-columns, caller-trail-columns, plain-row-wording, named-cell-row-helper, decision-points-only, row-per-iteration, creates-log-parent, locked-single-header, append-mode-writes, automatic-utc-stamp, cell-whitespace-strip, numeric-safe-formula-quote, run-boundary, start-row-triggers, start-row-contents, trail-location-rule, proposed-trail-commit, append-only-supersede, end-of-run-audit, no-cross-project-transcript-search, audit-own-stretches, verified-record-row-walk, evidence-resolves-check, unlogged-fork-gap, audit-supersedes-in-place-of-editing, foreign-row-on-own-evidence, same-family-or-unreviewed, evidence-pointer-review, attention-scan-not-redo, trail-review-flags, attention-with-coverage, script-evidence-preference]
 ours:delegation:
-  tree_hash: "93f07f22e8538443c0d78534cafcc7dc7e1fc7d7294954ba5335bd5563803686"
+  tree_hash: "f690b5245a0dbf790bb234a50b147c18196c64617c36b462a9de3e80bd23b823"
   traits: [role-contracts, no-onward-delegation, preserve-role-prompt, owner-roster, cross-family-review, vendor-model-list, model-list-freshness, validate-selection, vendor-owned-dispatch, capable-native-subagent, effective-run-record, enforced-read-only, session-resume-followup, codex-direct, closed-stdin, result-error-check, background-dispatch-for-dialogue, brief-names-done-evidence, shared-delegate-contract, read-worker-output, stalled-worker-by-output, retry-by-cause, fresh-context-subagent, unenforced-read-only-brief-and-status-check, self-contained-subagent-brief, goal-in-every-brief, pass-issues-blocked-verdict]
   notes:
     validate-selection: "Against each vendor's own list; a model or setting it does not list stops the dispatch."
     pass-issues-blocked-verdict: "The reviewer role ends with PASS, PASS+NOTES or FAIL and its evidence, the set Shipping's gate uses."
     fresh-context-subagent: "Delivers sealed rows 2026-11-09-pocock-4ae2317:156, :158, :160, :163, :165, :167, :170 and :179: a fresh window for each new worker, and a fork when the calling workflow asks for one, where the definition says every subagent; T5."
 ours:design-evolve:
-  tree_hash: "65c51587d97ed3bdcbc3d614f3e7cdf377b089c4cb116709c5a747cff2f1d079"
+  tree_hash: "bd469656591869e9455b86e46614eb96d4fec587575dc5d09d3287bce86dab67"
   traits: [integration-not-redesign, resolve-scope, classify-maturity, evidence-before-edit, start-from-source, no-gap-filling, version-rekey, consistency-check, concept-map, layout-mirror, preserve-structure, report-provenance]
 ours:domain-modeling:
-  tree_hash: "443672cc8b21b22eb39b3a2b2168c3fd98ac6038bdd6951e49dc4cd292d9b663"
+  tree_hash: "ee3173f6e6847641565adcd5f1ccd36a7beabf488353626a141f35d32134b89f"
   traits: [active-discipline, declared-glossary-location, lazy-glossary-and-adr, challenge-glossary, sharpen-fuzzy, concrete-scenarios, cross-reference-code, update-inline, authorized-model-writes, glossary-is-glossary, glossary-entry-template, canonical-term-and-aliases, tight-concept-definitions, context-specific-terms, context-map-artifact, context-map-lookup, topic-context-resolution, adr-three-gate, minimal-decision-record, sequential-record-numbering, optional-record-sections, adr-what-qualifies, adr-match-convention, adr-supersede-lifecycle, adr-code-gotcha-link, scoped-decision-records, avoid-ruled-out-synonyms, missing-term-as-signal]
   notes:
     glossary-entry-template: "Lays the file out as a title and a one-or-two-sentence description, then each term in bold followed by its definition and an Avoid line."
@@ -61,10 +61,10 @@ ours:domain-modeling:
     avoid-ruled-out-synonyms: "Carried by the glossary itself: the template header in GLOSSARY-FORMAT.md, so each glossary made from it tells its readers to avoid the words its terms list under Avoid."
     missing-term-as-signal: "Carried by the glossary template header beside avoid-ruled-out-synonyms."
 ours:how:
-  tree_hash: "99ecc72ab1d81c5e2782dbbcbf5e65eb3ac9ac9a383bdadd103dcf69c6c99d60"
+  tree_hash: "0aa2412864c4fb00257bbd4d4de185ed8ea77b8f588374e82517f38fd73d6b2e"
   traits: [read-only-explanation, immaterial-ambiguity-reading, angles-when-wide, reconcile-by-reading, explanation-sections, cited-flow-walkthrough, recommendation-with-tradeoffs, assigned-slice-depth, doubt-takes-simple-path]
 ours:why:
-  tree_hash: "d50b9c080d41cd05890953dc3828d0a62d833c90eaa95c1071871b6c28250bfa"
+  tree_hash: "290fe624f3622ffe632553f01bc4524cb6ddbe41388b2d26e2f8b99775f27e92"
   traits: [read-only-explanation, immaterial-ambiguity-reading, gather-without-concluding, code-anchor-first, named-record-first, target-derived-search-terms, local-evidence-sources, pickaxe-history-search, full-record-reading, record-lineage-walk, recency-bias-check, embedded-hypothesis-check, confidence-tiers, adjacent-citation-gate, code-not-intent-evidence, no-retrofitted-rationale, consistency-is-not-intent, absence-is-not-evidence, contradiction-shown, competing-hypotheses-section, searched-and-unknown, unreachable-data-is-gap, sources-consulted-line, constraints-before-change, pr-discussion-pull, incident-source-playbook, warehouse-evidence-inventory, typed-models-over-raw, probe-schema-before-query, schema-drift-check, refresh-lag-fallback, timeline-against-ship-date, constant-origin-signal, warehouse-motive-signals, warehouse-finding-record, telemetry-evidence-inventory, owning-service-first, curated-views-before-raw, span-and-trace-inspection, narrow-log-lookups, telemetry-motive-signals, telemetry-finding-record, ticket-search-procedure, document-store-search-procedure, error-trace-relevance, error-finding-record, chat-search-procedure, exact-quote-evidence, counterfactual-strength-test, correlation-needs-neighbor-check, interest-is-not-cause, generated-analysis-is-inference, document-motive-signals, document-external-metadata, casual-remark-not-a-decision]
 ours:grilling:
   tree_hash: "16f23805b2223452ee570aef5a4b36d06dcf7467794eac8c51d047631f184e78"
@@ -76,7 +76,7 @@ ours:grilling:
     exhaustive-completion: "An option, not the default: after the settled stop, grilling offers to visit every remaining branch and does so only if the user says yes."
     questionnaire-artifact: "Saved to the interview folder (docs/interviews/ unless the project names another) with a dated, slug and kind name, not the current directory; the closing summary is saved there too."
 ours:harness-evaluate:
-  tree_hash: "34949a55f193a6b5b6245e0df298991cddc1a3b34e98d4e496edc65eed5170a3"
+  tree_hash: "81d53772845f95d6a4a170a1b4afba021c04d623fa8589ddcb5eea4a99721758"
   traits: [read-first, decision-dimensions, disposition-choice, recommendation-vs-record, record-command, edit-canonical-source, template-adoption-gate, material-risk-review, adopt-after-state-exists]
 ours:harness-publish:
   tree_hash: "a6c5bac26b2f94b7a8f50b40c3ca9e7ca43c6912e3b2633f2fd44f11ae0452a3"
@@ -85,7 +85,7 @@ ours:harness-scan:
   tree_hash: "4f9ea1d107731642b20f793149a36c23cb3a4cda3b010b15eda781ce532659e6"
   traits: [resolve-target, drift-scan, gap-report, material-report, pin-move-catalog-refresh, beads-followup, pin-preserving-fetch, reject-valid]
 ours:harness-skill-compare:
-  tree_hash: "6f4f9a2f6872ab67ed29fe061de8caf4bc0fd0c18c7926a253a35f74dfaab7a2"
+  tree_hash: "b3ea53430d866eef560de1d7510acbf87b736cf919e637ac696a61fc73dee83d"
   traits: [scale-to-question, inspected-vs-executed, registry-consult, skill-review-file, component-inventory, presence-matrix, verdict, narrow-stays-in-chat]
 ours:harness-status:
   tree_hash: "77e9f20b0a2443d569cfa50586bceab09811a71fbfc9a37670fcd283ace354cf"
@@ -93,37 +93,37 @@ ours:harness-status:
   notes:
     drift-scan: "Run for every submodule under the reference harnesses directory."
 ours:html-artifact:
-  tree_hash: "1c4c952e6555f09f0e4f54275d42feb19856c315ba0b0e52251ac86493d2eee9"
+  tree_hash: "aa7ccba8a8393ea0112a4402ceeed0d388a88b2bdd01c687d97fffedd99bbd8c"
   traits: [self-contained-contract, accessibility-contract, progressive-enhancement, honest-content, preset-report, preset-dashboard, preset-explainer, preset-editor, tokens-first-style, component-vocabulary, svg-figure-grammar, svg-complexity-budget, svg-accessibility, honest-data-encoding, deliver-verify]
 ours:brief-me:
-  tree_hash: "b08f805f5dc53e61a6ca924c15f229e77ecb1194c15f632e8d5a0c986a5f1c40"
+  tree_hash: "1e8d927ce392e856470d00161b420204d356b3b975c00419d8b04e505a6411e6"
   traits: [next-action-first, numbered-steps, single-next-action, tangent-suppression, state-restatement, concrete-time-estimates, visible-progress, matter-of-fact-errors, capped-lists, no-preamble, explain-on-request, debug-spiral-reset, repitch-trigger, controlled-language, domain-vocabulary, pre-send-check, repitch-explains-project-terms]
 ours:improve-codebase-architecture:
-  tree_hash: "616472db7e4fff6ae7d259fa5e7dc4c7cd3c05222a2a33072db1f18b3bae0042"
+  tree_hash: "3d9447aa16e2898d256f97328ba9cbbf08996dfaa9ae9d1e7e9e5e20430cd812"
   traits: [scope-by-evidence, friction-signals, candidate-comparison, optional-report, adr-conflict-callout, review-no-auto-followup, respect-area-adrs, top-candidate-recommendation, concrete-benefit-claims, domain-vocabulary, read-domain-docs-first, rejection-decision-record]
   notes:
     domain-vocabulary: "On improve-codebase-architecture, delivers sealed row 2026-10-30-mattpocock_skills-5beb35b:027: each candidate and its friction, where the definition says everything written; T5."
     scope-by-evidence: "Also weighs actual maintenance and test friction when choosing areas."
 ours:interrogate:
-  tree_hash: "72064dbfac785c4eb95f4b8307bb41ea2ae35d517276acccfb37448a59e4b934"
+  tree_hash: "c9752dba32aa6082c2e831c5e922bd496f377fdfd724fa83df97d96c286ce40e"
   traits: [break-it-mandate, run-proven-finding, named-scope-first, intent-restated-first, intent-from-stated-sources, ask-or-not-run-on-intent, own-output-location, dropout-proceeds-noted, verified-snapshot-copy, adversaries-by-model-or-angle, run-against-real-code, design-proof-by-probe, repros-stay-in-copy, finding-repro-report, no-findings-valid, coordinator-replays-finding, reproduced-and-breaks-intent, three-replay-outcomes, merge-by-root-cause, union-of-verified-findings, output-opens-with-intent, output-finding-fields, adversary-attribution, dropped-finding-accounting, checkout-change-check, unresolved-outranks-verdict, no-self-adversary]
 ours:land:
-  tree_hash: "b440a07e143375a487076626d00cae2de6ba79310b62035e24f6089a3ca9a1e1"
+  tree_hash: "3d7ea297bf4e91edb194e4fa3f6640f129a8dd10559f491c0d1ac4cf37c0ce0d"
   traits: [verified-work-only, own-path-partition, conventional-commit-title, commit-body-adds, commit-plan-without-authority]
 ours:migrate-claude-to-codex:
   tree_hash: "820c67c5738946bebed31292e9892e9de40b27058fd2bf0aa5eab22b021c47a7"
   traits: [dry-run-default, skill-symlinking, destination-protection, command-conversion, agent-conversion, hook-conversion, config-scaffold, shared-policy-untouched, structural-verify, non-destructive, test-before-reliance]
 ours:model-council:
-  tree_hash: "924c702a75b471cbfa3a3aed97e1860adb5a41740233bb0c192b705b9bd49876"
+  tree_hash: "7e09622ab4bdd721e25f04ab45bab506b9df9f8b8df51bcfd75693ea32479be4"
   traits: [member-resolution, runtime-capability-check, neutral-framing, member-isolation, report-preservation, independent-synthesis, consolidated-delivery, identity-recording, failed-member-recovery, no-silent-substitution, artifact-named-up-front, task-rubric-criteria, rubric-withheld-from-candidates, own-output-location, rationale-names-rejected, dropout-proceeds-noted, read-only-judge, judge-other-family-or-stated, rubric-given-to-judge, path-labelled-candidates, judge-criterion-scores, judge-recommends-base, full-read-before-pick, picker-criterion-scores, pick-compared-with-judge, disagreement-rereads-rationales, base-chosen-for-extensibility, near-tie-smaller-surface, loser-graft-pass, sparse-grafts, hand-folded-grafts, converged-shape-no-graft, divergence-reframes-once, graft-change-rerun, verify-miss-returns-once, single-synthesized-artifact, synthesis-decision-record, note-judge-status, note-convergence-dropouts, note-verification-result, no-judge-no-pick, sketch-by-parallel-runners]
 ours:mvp-mode:
-  tree_hash: "1967604700f9e4712c36279d4d7b01e64d5716f0a387875b600f605642fb5d2c"
+  tree_hash: "47e77b5d550a210d30f74ddeaeffffc8a3767d2b0d84623f7d98004e77bfe345"
   traits: [unit-kind-lines, playbook-pick, need-to-skill-routing, overlap-arbitration, layered-catalog, platform-skill-invocation, no-playbook-in-delegate, delegate-independent-by-default, no-onward-delegation, playbook-steps-as-todos, recorded-step-skip, whole-callee, playbook-exit, legacy-entrypoint-flagging, catalog-trust-boundary]
 ours:performance-optimization:
-  tree_hash: "8e393535c7e06691afca39ef9df84040ce4752a29a8cc58610b8522ce951c4da"
+  tree_hash: "51fa72a156f815f7a9fd45f68b8ca7f2332a9b9fe809dff11aede9b61d1e2096"
   traits: [define-metric, baseline, representative-baseline, locate-cost, one-factor, like-for-like-comparison, noise-inconclusive, benefit-justifies-complexity, revert-ineffective-experiments, attempt-ledger, regression-guard, measurement-recipes, frontend-performance, ordered-cost-mantras, caller-stop-condition, mechanism-named-hypothesis, single-factor-brief, no-ceiling-without-run, caller-measurable-outcome, located-cost-branch, run-evidence-answers, ballpark-path, choice-never-ballpark, shipped-claim-first, script-reading-first, machine-load-check, interleave-unstoppable-load, unreported-profile-run, per-process-cpu-read, runtime-profiler-read, io-wait-read, kernel-time-syscall-count, load-generator-saturation, limiter-before-dismissal, production-parity-sides, config-mismatch-comparison, settings-limiter-untuned, tuned-claim-gate, no-narrowing-for-adoption, capacity-arithmetic, share-bound-on-gain, failure-count, correct-output-check, comparison-run-floor, alternated-sides, median-and-range-report, resolved-no-difference, close-call-statistics, end-to-end-share, work-ran-check, one-verdict-first, measurement-unit, no-limiter-inconclusive, unchecked-run-inconclusive, inconclusive-names-gap, harness-prints-counts, live-capture-consent-boundary]
 ours:perspective-council:
-  tree_hash: "1ade16fe2562860c50de17aaac620ef347acdcb5b798d08ae042210b5a080fda"
+  tree_hash: "34a6f1919f2287ff053316f37c54e5fac4ceb6a4772abd29f559166e0f43288b"
   traits: [declared-scale, opposing-lens-set, neutral-framing, member-isolation, evidence-calibration, anonymized-peer-review, independent-synthesis, no-silent-substitution, transcript-on-request]
   notes:
     independent-synthesis: "The synthesizer is a fresh chair who restores attribution after anonymized peer review and ends with a practical next step."
@@ -137,10 +137,10 @@ ours:principle-exhaust-the-design-space:
   tree_hash: "8b3bdf5cb5c64611b5448e4487eef12a2aa8cdf6b990348af3b7e9d48a505fd5"
   traits: [novel-decision-design-space]
 ours:principle-experience-first:
-  tree_hash: "8bcd8c87f4d1ec3b7c060b5dbff5c26f9b74902c920b58dd04da736dd0e6768a"
+  tree_hash: "5e4448b524c880a4e264601d8a5d6ee56fc3d58b6e3bfcfa312e396f9e94ff94"
   traits: [consumer-as-user, experience-over-convenience, justified-surface, polish-over-breadth, detail-finish]
 ours:principle-explain-the-number:
-  tree_hash: "7d3893755da862380252c8bb0fb7a851c55a63a11dc3c7d1710e9f9a5946e8c8"
+  tree_hash: "55e172329db3b4e75175389dd1361d823c347048bead8ebf9365df6713f2709a"
   traits: [decision-before-measurement, named-limiter, confound-elimination, evidence-with-number, eval-result-scrutiny]
 ours:principle-fix-root-causes:
   tree_hash: "aa654e2d9e831d67034c64e4b6d841c4fd8839f703e0bd7f65a79f7f65649b8a"
@@ -167,7 +167,7 @@ ours:principle-sequence-verifiable-units:
   tree_hash: "4b25efdb965c69e018a82e0f2164ab3824fb647eaa82dff6856cd943bbee6f12"
   traits: [baseline-check-before-change, verified-unit-sequence, small-single-purpose-commits, argument-order-commits, vertical-slices, prefactor-first, scaffold-first, expand-contract, blast-radius-batches]
 ours:principle-subtract-before-you-add:
-  tree_hash: "76cd8d8c91d71be284e0570ffd72b4b747cd88b1fef6fd518c744fee37f7d1d8"
+  tree_hash: "558ef7a7eb2119c0ae84d872174dc9b909cedad54998a578ee7600d3f1d164f6"
   traits: [touched-scope-subtraction, deletion-bias, stub-deletion, single-source-of-truth, cut-before-polish]
 ours:principle-test-behavior-not-implementation:
   tree_hash: "5b010301c8ce2dee9f354b676ff40b6e33d0603ba042162cf1b73b07f1aa6240"
@@ -178,10 +178,10 @@ ours:principle-type-system-discipline:
   notes:
     branded-primitives: "Narrowed by sealed row 2026-11-06-batch-p1:099 (brand-only-on-confusion-risk) and the owner's amendment of 2026-11-12: a value gets its own type only where a raw value of the same primitive could really be passed in its place; T5."
 ours:unslop:
-  tree_hash: "679b179bfd1c9b2f0d76c21d256b76d6925a19cb948dbee7a08c8c3129ba72ef"
+  tree_hash: "5fe016d8a4293d0287696f5e6b7cf4faf622ee6ba5b5342a1428389e56a83c9c"
   traits: [meaning-preserved-edit, confidence-language-kept, ing-phrase-cut, vague-attribution-cut, name-the-mechanism, filler-phrase-cut, chatbot-phrase-cut, sycophancy-cut, generic-conclusion-cut, tell-vocabulary-swap, plain-is-has, plain-word, synonym-cycling-cut, local-metaphor-noun-swap, not-just-but-cut, forced-triplet-cut, false-range-cut, hedge-stack-trim, dense-sentence-split, active-voice, adverb-cut, mannered-prose-cut, over-compression-fix, no-em-dash, mid-sentence-colon-cut, bold-restraint, inline-header-list-convert, sentence-case-headings, no-decorative-emoji, straight-quotes]
 ours:prototype:
-  tree_hash: "4cb41e8670aa7f3eba2d13b59e936cb07fed7f94d018d02b27ba6c94a01f2a0b"
+  tree_hash: "4143685b0b18235ba4478fc956e3e37a5e7b8a263b693cc65d812bffd154ea42"
   traits: [named-question, pick-form, throwaway-marked, trivial-to-run, surface-state, scoped-data, persistence-when-needed, cheap-assertions, logic-pure-module, self-contained-html-demo, demo-states-question, readable-state-panel, demo-state-controls, resettable-demo-scenarios, ui-contextual-preview, variants-when-comparing, structural-variants, variant-switcher, ui-keyboard-safety, ui-accessibility, capture-outcome, separate-promotion, stubbed-mutations, production-hidden-switcher, competing-prototypes, skip-polish, domain-vocabulary, handover-url-keys, always-available-free-play, resettable-guided-scenarios, existing-variant-styling-system, one-switcher-all-variants, variant-recommendation-tradeoffs, build-route-back, unobserved-surface-stated]
   notes:
     skip-polish: "Delivers the row's ruled rewording, which keeps the error handling and safety checks needed to run the experiment and abstractions that help answer the question, where the definition allows neither; logged in unit-kinds under T5."
@@ -196,28 +196,28 @@ ours:prototype:
     self-contained-html-demo: "Offered when a non-developer needs to manipulate states; offline when sharing is the goal."
     resettable-demo-scenarios: "Only the guided scenarios needed to expose the uncertainty."
 ours:research:
-  tree_hash: "7088a38212784b28dde3b4799a0ddc782f2f87c3c50ef5dcdcfbe31467dcc3fc"
+  tree_hash: "3990b9416e4e10dc30d52fdee7963ed59f20a8346d3ebf646fcc288965ad2e97"
   traits: [decision-framing, primary-source-preference, source-version-dating, vendor-claim-testing, source-weighting, evidence-separation, disconfirming-red-team, structured-synthesis, evidence-lenses, evidence-without-verdict, cited-artifact, scaled-report, area-topic-filing, decision-sufficient-stop, sizeable-delegation]
   notes:
     primary-source-preference: "Current primary sources for changing facts and technical behaviour."
 ours:resolving-merge-conflicts:
-  tree_hash: "18e9abe7213d906c177ab91e945bc1c0747776e3a875091dbff5bdc16b26e401"
+  tree_hash: "d480933e53fac2b8cdc0d236c16bd2d5a78adcb21cea28a40efa8953d69d6da8"
   traits: [capture-conflict-set, trace-intent, resolve-preserve-both, resolve-over-abort, run-project-checks, explicit-staging, commit-authority-gate]
 ours:review:
-  tree_hash: "40a72dd4d1a3836491ae1107ff1e35c27a002250b6f42514062cd339114dd511"
+  tree_hash: "75f49cd5ca722bc967966da68e91f31bbe7f7d4acaa3de1389e49fa95ea7b4ee"
   traits: [independent-critic-verdict, severity-and-verdict, scope-establishment, pre-existing-edit-separation, callers-and-evidence, mechanical-gate-precedence, requirements-before-quality, distinct-axis-verdicts, test-quality-judgment, actionable-defects-only, read-only-isolation, verdict-contract, re-review-finding-tracking, document-review, finding-adjudication, fixed-point-preflight, spec-source-discovery, missing-spec-axis-skip, two-axis-review, standards-source-discovery, cited-standard-findings, spec-conformance-findings, breakage-beyond-callers, safety-fact-proved-by-run, evidence-ladder, ladder-as-far-as-cheap, small-real-library-script, failing-loud-proof, whole-change-including-unstated, change-history-pull, single-safety-fact-search, dependency-source-and-pin, timing-and-lifecycle-analysis, non-symbol-coupling-trace, likelihood-and-cost-per-risk, confirmed-and-cleared-split, empty-search-is-finding, handback-what-it-does, handback-safety-fact-with-grade, handback-risk-fields, handback-pre-merge-check, merge-base-default-scope]
   notes:
     severity-and-verdict: "A plan-mandated defect is still reported as major, labelled plan-mandated, for the user to decide."
 ours:security:
-  tree_hash: "35aefa4c235b7a4bfd05114303300b7548913c40aec76a462ea57aefbf131012"
+  tree_hash: "49c00906c0a9a9f36728e2eac9de7d550b2e6c691eb109afd5d2532787c6e6d0"
   traits: [scope-threat, abuse-cases, targeted-control-groups, web-reference, boundary-controls-ref, llm-surface-ref, authority-gate, enforce-in-code, evidence-tests, dependency-triage, boundary-review]
 ours:show-me:
-  tree_hash: "aec4f94d5f60a3470c841aabf79cb05305d48d604274098a894dae71450b89b3"
+  tree_hash: "bfc984c0704310dbb2d4b8d5d68fbfb9ddad07c9d3ec523cb5f7d85e2ea12cf3"
   traits: [minimal-visual-selection, visual-form-catalog, structural-diff, visual-placement, real-code-names, medium-appropriate-form, html-handoff]
   notes:
     minimal-visual-selection: "One form, occasionally two, never a gallery, with a sentence or two of prose each."
 ours:systematic-debugging:
-  tree_hash: "7b1fa333c978ef9c56d9bf6f09879747c3e24c879e203b0ba26570e556cf1e6c"
+  tree_hash: "a4c6c47cbc4169414801158aac36e93ff31e45142b00593e9361b6b2a3d7d904"
   traits: [reproduction-preferred, unproven-without-reproduction, loop-construction, minimize-to-discriminate, flake-reproduction, environmental-cause-unresolved, hypotheses, discriminating-observation, localized-probing, critic-escalation, diagnosis-only, diagnosis-status, caller-deferrable-cleanup, preserve-reproducers, tagged-debug-logs, baseline, credential-env-indirection, falsifiable-hypotheses, one-variable-at-a-time, placeholder-sensitive-data-redaction, signal-lines-only, repro-budget-outcomes]
   notes:
     one-variable-at-a-time: "Delivers sealed row 2026-10-30-mattpocock_skills-5beb35b:222: one change per probe, with the prediction carried by the hypothesis rather than mapped per probe; T5."
@@ -225,7 +225,7 @@ ours:systematic-debugging:
     reproduction-preferred: "Reuses an existing failing test or command first, otherwise builds the smallest useful reproduction."
     repro-budget-outcomes: "The caller's budget or one stated before the first attempt; at its end the diagnosis is Provisional labelled not reproduced, naming the evidence or capability wanted, or blocked on a capability the environment lacks."
 ours:teach:
-  tree_hash: "9c2bfa6a3cebea9c36fe6fa3ddde8965971b18b8d2417a2f62dbb5cbd18f5aea"
+  tree_hash: "104015dcaa4135964440906042bcfadb63e820216aa72d0c0e7c1d93a1cd5206"
   traits: [learning-shape, level-adaptation, what-vs-why, teaching-workspace, authorized-course-location, mission-grounding, glossary-entry-template, canonical-term-and-aliases, tight-concept-definitions, glossary-self-vocabulary, glossary-admission-on-use, learning-records, learning-resource-register, high-trust-resource-filter, resource-gap-register, prune-invalid-resources, lesson-format, reusable-assets, quiz-answer-hygiene, retrieval-practice, scope-discipline, sourced-explanations, mission-interview-first, community-opt-out, learning-record-criteria, field-term-resolution, in-place-definition-revision, mission-document-template, one-mission-per-workspace, one-screen-mission, minimal-learning-record-template, learning-record-supersession, cross-linked-lessons, domain-vocabulary, sequential-record-numbering, optional-record-sections, knowledge-skills-wisdom-frame, mission-shift-handling, spacing, storage-strength, vary-answer-position, what-how-why-account, single-blended-account, lead-with-what-matters, confidence-language-kept, pick-few-takeaways, learner-context-from-conversation, depth-where-asked, orient-then-use-investigation, plain-definition-first, general-tied-to-local-case, build-up-order, problem-and-mechanism-per-part, walkthrough-of-user-action, no-symbol-inventory, no-labels-or-step-words, requested-depth-first-answer, offer-depth-follow-lead, no-teaching-theatre, show-the-real-artifact, figure-when-faster, incremental-diagram-series, plain-colleague-voice, reply-is-the-deliverable, threads-to-chase]
   notes:
     mission-shift-handling: "Delivers sealed row 2026-10-30-mattpocock_skills-5beb35b:503: confirm only an inferred, materially ambiguous shift; the learning record is LEARNING-RECORD-FORMAT.md's own trigger; T5."
@@ -238,7 +238,7 @@ ours:teach:
     learner-context-from-conversation: "Delivers sealed row 2026-11-06-batch-p1:021: reads purpose and knowledge from the conversation and asks only if it is truly unclear, where the definition never asks; T5."
     plain-colleague-voice: "Delivers sealed row 2026-11-06-batch-p1:045: cuts filler and keeps the part that makes it click; confidence hedges stay (row 019), where the definition removes hedging; T5."
 ours:tdd:
-  tree_hash: "cb345eecd659ecb2571c69c18e6a4112aa1905e046932b1d4dd6a3de34a3a2e3"
+  tree_hash: "ec9267bf6b384e60fc412f6d0309f3028f1308be1e79a376f8d3d8bee5000f47"
   traits: [mode-selection, seam-selection, plan-seams-no-approval, red-green, refactor-after-green, mock-boundaries, proof-discipline, meaningful-behaviour-assertion, independent-expectation, no-implementation-coupling, deterministic-state, break-naming-validation, per-seam-note, one-test-per-cycle, behaviour-test-names, prove-the-red, covered-test-removal, optional-regression-test-skip, closest-existing-test-kind, failure-for-the-right-reason, closest-executable-fallback, no-test-over-bad-test, no-tests-bent-or-weakened, focused-regression-test, flaky-test-names-its-signal, focused-first-then-siblings, before-after-proof-report, missing-red-explained]
   notes:
     seam-selection: "The smallest such boundary."
@@ -246,23 +246,23 @@ ours:tdd:
     no-implementation-coupling: "Asserts exact source text only when that text is the contract."
     mock-boundaries: "Fakes and partial mocks are valid at any boundary that preserves the contract."
 ours:to-plan:
-  tree_hash: "f2402c9c8eb2518cd9546b9ed171a80e7a8a057d23fe0317105d737ae36d2b6b"
+  tree_hash: "7177e4b8019a46c6eb3fa54448fa2e31a4cd38a6f72f0997bd49b6734fa0c387"
   traits: [plan-form-by-need, durable-plan-format, plan-evidence-bound, test-first-marking, no-placeholder-plan, plan-self-review, reviewer-rejectable-sizing, no-stale-code-snippets, ground-in-codebase, per-unit-evidence-boxes, named-execution-scope, plan-lint-last]
 ours:to-roadmap:
-  tree_hash: "bdb70b10b00469f1929c5eb16b3d12a538735d55f7adf99e7c70494e81e84a4f"
+  tree_hash: "7246e35d130a7aa933b4afdb53c2f7bf45d722d82925aeafcadee43b3288d54f"
   traits: [decompose-phases, breakdown-approval-before-publish]
 ours:to-spec:
-  tree_hash: "b5c65663574e18bdb07472ddec3fb6a7669586ea38ce21d66e8f398504e883d6"
+  tree_hash: "42ebf031f5606fdb824ce3cd076b244535e31b8f7f213284341ab35707b1f56c"
   traits: [synthesize-settled, spec-template, spec-criteria-and-questions, none-keeps-heading, testing-seam-decision, no-stale-file-paths, no-stale-code-snippets, prototype-snippet, spec-approval-gate, material-risk-review, user-perspective-framing, implementation-decisions-scope, testing-decisions-contents]
 ours:tracker:
-  tree_hash: "a0d96faa81f92416fb9ca7bf3a13bbbab32f5683f64b19d76a8bbf43e66a9072"
+  tree_hash: "0f73dc8ea3b0d26ed2e6c228e7fd3dd3a52726a2490fb2dffadbb92f241f7aa2"
   traits: [phase-epic-contract, phase-epic-lookup, workstream-layout, beads-native-tracking, workstream-extension, dependency-edges, real-id-wiring, one-phase-plan-tracking, flat-operational-tracking, close-gate, workstream-render, session-spanning-unit-beads]
   notes:
     beads-native-tracking: "The roadmap anchor is the --spec-id and the governing spec is --design; the renderer derives the workstream from the anchor, so a plan path never goes in --design."
     close-gate: "Also closes a one-phase epic, whose exit evidence is the epic's acceptance rather than a roadmap exit criterion."
     real-id-wiring: "Creates every bead first, then wires edges and binds a plan's proposed stage names by the returned IDs."
 ours:triage:
-  tree_hash: "13642dd66a92801dde3ba453dac1de48f390049623632d73ed34b6daa6de8a35"
+  tree_hash: "a52bbf2ccda5c6db99ff99e1ab6de135200e84b550303558da81fe258cb01500"
   traits: [attention-buckets, triage-decision, established-notes, triage-resume-notes, redundancy-check, prior-rejection-check, claim-verification, agent-ready-gate, pick-from-summary, durable-rejection-reasons, already-built-close, brief-acceptance-criteria, read-full-source-issue, ready-for-human-rationale, split-pr-read-steps, pr-as-issue, duplicate-search-key-list, issue-template-and-title, external-author-pr-filter]
   notes:
     brief-acceptance-criteria: "Delivers sealed row 2026-10-30-mattpocock_skills-5beb35b:304: independently checkable acceptance on the agent-ready gate, where the definition requires it of every brief, a separate writing rule; T5."
@@ -273,7 +273,7 @@ ours:triage:
     pr-as-issue: "An outside contributor's pull request with no usable reference: a bead created or reused, its issue published and commented on the pull request with the owner's authorization, or a decline with the reason."
     external-author-pr-filter: "Filters the digest's untracked pull request rows by the author association the mirror now records: OWNER, MEMBER or COLLABORATOR rows are our own pull requests and are not decided as issues; a row without one (older than the field) is unknown and decided as an outside author's."
 ours:wayfinder:
-  tree_hash: "9b304f3728e916f1af0643b2336deb986bd0c49ce1ebecc8e4b2d469c7416ca1"
+  tree_hash: "83108189eaaafe07b88c3b620dcd9983e180a0a33420ddb922cad17cdc0334ad"
   traits: [decision-map-epic, plan-not-do, dependency-edges, map-as-index, map-body-sections, reference-by-name, bounded-decision-ticket, coherence-sized-tickets, label-free-typing, ticket-type-set, claim-before-work, destination-first, question-graduation, record-resolution, out-of-scope-close, human-decision-gate, multi-ticket-sessions, prototype-ticket-asset, fog-hygiene, low-res-map-load, breadth-first-charting, invalidated-ticket-reconciliation, prerequisite-task-human-checklist, prerequisite-task-result-facts]
   notes:
     breadth-first-charting: "Delivers sealed row 2026-10-30-mattpocock_skills-5beb35b:149: surfaces the open decisions before resolving any, where the definition charts by questioning and surfaces first steps too; T5."
@@ -283,7 +283,7 @@ ours:wayfinder:
     decision-map-epic: "A Beads epic whose title starts with Map:."
     record-resolution: "Updates invalidated dependencies without deleting history."
 doc:AGENTS.md:
-  tree_hash: "18a53f6f91ce3cfb9f3ffe197ac16b0400d952eceee0f32d1613c4d1f4073de0"
+  tree_hash: "4efa811b9084e8f300fec6db68a22670993edd79ec18ccb97d6b0bc8c080d049"
   traits: [smallest-sufficient-change, implementation-authority-carry, inspection-only-authority, material-ambiguity-ask, work-while-waiting, consequential-action-authorization, approval-persistence, accuracy-over-agreement, no-grade-inflation, certainty-labelling, no-fabrication, scoped-reading, logs-behind-references, untrusted-content-no-authority, primary-evidence-check, volatile-fact-verification, decision-conflict-surfacing, handoff-contents, learnings-capture, memory-on-request, reuse-existing-first, present-requirement-only, no-unrelated-cleanup, owning-layer-fix, caller-impact-check, limitation-with-revisit, proportional-effort, explicit-workflow-adherence, configured-model-use, independence-batching, no-evidence-pivot, no-onward-delegation, worker-brief-contents, preserve-others-edits, no-duplicate-delegated-work, coordinator-ownership, applicable-checks-before-done, risk-proportional-tests, original-failure-check, rerun-on-change-only, final-diff-inspection, final-report-contents, secret-containment, simplification-preserves-safeguards, safe-retry-only, no-guard-bypass, explicit-path-staging, destructive-git-guard, commit-push-authority, merge-base-selection, merged-result-verification, unmerged-work-protection, repo-relative-committed-paths, scratch-artifact-location, read-only-references, minimal-borrowing, plugin-subset-invariant, resume-bead-and-handoff, generated-mirror-read-only, plain-path-references, durable-work-tracking, router-at-task-start, recurring-lesson-to-check, tool-when-it-pays, script-over-fanout, direct-observation, suspect-the-observation, irreversible-writes-wait]
 doc:.repo-context/coding-style.md:
   tree_hash: "69c61c0c79bafd364f463e9a7e38bf023d39bc10223490f94d72523f29cd0868"
@@ -294,10 +294,10 @@ doc:.repo-context/verification.md:
   tree_hash: "69d0c42fe2e2e6f83f5e16dd7ad2f7b301f15d592d8bd57a6fcc3740535c1a69"
   traits: [checks-by-changed-material, docs-only-suite-exemption, claim-evidence-table, partial-verification-report, diff-whitespace-check, doc-link-validation, historical-vs-active-guidance, syntax-checks-by-file-type, shell-lint-when-available, harness-code-suite, registry-check-on-change, tracker-cli-health, tracker-export-current, skill-catalog-check, guard-hook-block-proof, plugin-harness-or-unverified]
 ours:wake:
-  tree_hash: "c3d136c55d32fbb6815bc4c2ecfaae63f1a168c53a58c55ac4ee24b0125d1e00"
+  tree_hash: "22e705930d729fcfde09925f680a3d8679d9313adaf06475346a95474aa19a5f"
   traits: [run-card-limits, one-consuming-admit, one-closing-timer, timer-positive-evidence, timer-identity-check, timer-close-cancels, woken-run-limits]
 ours:control-loop:
-  tree_hash: "f56b0bc54f413b14242860e67b0df578a7e1d45658e86a7fb1f00e0fd66492d7"
+  tree_hash: "7e00c19c395c04f2ac5f5daad8a2a29f60f9c56c355470060a0047992d1dbb2e"
   traits: [control-loop-vocabulary, fused-loop-parts, loop-charter-bead, run-task-bead-per-pr, noted-target-exclusion, one-open-pr-bound, allowlisted-headless-actuator, agent-spend-guard, gated-script-commit, loop-scope-gate, loop-run-grant, gate-loosening-held, local-first-components, repo-survey-before-interview, component-design-interview, set-point-and-scope, sensor-tradeoff-choice, reviewable-increment-controller, golden-patterns-first, agreed-validation-commands, loop-dampener-offer, cadence-by-risk, written-design-before-build, one-home-per-loop-rule, loop-actuator-instructions, no-questions-unattended, fix-or-skip-outcome, pr-body-response-template, steering-file-after-controller, assembled-actuator-prompt, loop-config-validation, overlapping-run-skips, set-point-reached-stop, final-message-extraction, no-change-no-pr, agent-output-kept, one-real-dry-run, local-timer-on-request, tune-controller-from-output, scale-up-once-tuned, completion-criteria-clarity]
   notes:
     gate-loosening-held: "Narrowed to the loop's own gate: clearing a target by silencing the sensor's tool (an ignore entry, a suppression comment, a changed tool configuration) is a loosening; the actuator skips the target and the owner decides (SKILL.md, The grant)."
@@ -309,22 +309,22 @@ ours:sharpen:
   tree_hash: "7108bef3337bcfb5e3c2c560a51cf5f6aca07ee9fe59c5566371c08db5ed6af4"
   traits: [depth-not-scope-rewrite, diagnose-then-rewrite-prompt, expert-gap-question, rawest-source-question, expert-methods-question, outside-correctness-signal, owner-choices-left-open]
 ours:recall:
-  tree_hash: "1cc019925fa18002c8f43188afdbbaab6aa966c2908273bd9b93734719bbc553"
+  tree_hash: "68bbff16d930295b1c9697789cb232665db1669e30a85a4ca8b2941fed625550"
   traits: [current-state-capsule-goal, two-record-context-model, recall-routes-away, skip-mining-with-supplied-state, lock-scope-before-search, seven-day-default-window, active-workspace-only-default, no-silent-narrowing, order-by-real-mtime, grep-then-read-matching-regions, exclude-current-and-noise-chats, uniform-per-chat-schema, finding-cited-by-source-kind, direct-search-for-small-corpus, default-shared-record-sweep, one-helper-per-sizeable-source, retarget-investigator-question, empty-search-is-finding, full-transcript-for-agent-behaviour, brief-grouped-by-thread, brief-section-order, capped-capsule-section, status-tagged-thread-lines-with-abandoned, capped-recurring-problems, single-next-move, adjacent-excluded-unless-blocking, cut-detail-before-threads, reply-is-the-deliverable]
 ours:no-comments:
-  tree_hash: "f0432cc638fff5e8c63596e0f5d93de3c9e2646a58f99c34df565492ad10b886"
+  tree_hash: "caf4d8f42dd2d2ee0e6cfcae7c714f1eebc63a6e95e35bb0901841af06b8b782"
   traits: [merge-base-through-tree-scope, named-scope-first, comment-pass-stays-in-bounds, kept-code-not-guilty, reshape-flags-open-apart-from-comment, suppressions-in-comment-sweep, thin-importance-comment-check, trivial-flag-direct-fix, named-workarounds-removed, cheapest-enforcement-offer, encoding-approval-gate, encode-then-delete, unencoded-constraint-kept-and-reported, comment-sweep-report]
 ours:principle-no-comments:
   tree_hash: "ad98275b7e7e0f99b69ede8b3b48036b2a93f94799ebd3ac5073d1c499d04cbb"
   traits: [exact-proof-settles-a-protected-keep, unsure-comment-kept-and-flagged, safety-suppressions-removed, constraint-comment-class, unchangeable-constraint-kept]
 ours:reflect:
-  tree_hash: "93dd2c2cf448c2f5fd51366a7af1d1818232685d75c3df2eb67253126c1ac663"
+  tree_hash: "79c1c5c6bd3da7e66b28183421f57bd2be0693976f8dcf527dac3099e861154a"
   traits: [sampled-session-retros, failures-first-retro-sample, environment-retro-categories, read-existing-check-first, read-session-sources, severity-ordered-proposals, retro-in-reviewed-session, one-offs-not-lessons, no-cross-project-transcript-search, brief-sent-as-written, findings-in-the-reply, three-way-finding-disposition, approval-before-applying-findings, approved-routing-followed, used-or-missed-unit-scope, closing-summary-parts, durable-principle-lens, brief-only-read-only, finding-with-evidence-and-destination, rule-not-label, skip-drifting-details, concrete-tooling-lens, decision-changing-finding, one-row-per-finding, transcript-location-convention, transcript-located-by-layout-probe, mine-and-group-mistakes, two-occurrence-threshold, most-frequent-classes-first, class-evidence-level-report]
 ours:pr:
-  tree_hash: "7d870404440a0a76e68b6ab977476e0e002e07748f7ab10beaf2ccb4edd84c71"
+  tree_hash: "48b5fd31b554f754d6007123ca571b7e0988f5ecc5fc17ee7ee184db48a86554"
   traits: [pr-body-template, evidence-before-after, lead-number-pr-body, merge-danger, no-preamble, visual-form-catalog, structural-diff, visual-placement, minimal-visual-selection, link-bulk-evidence, count-claims-with-command]
 ours:create-verification-skill:
-  tree_hash: "259422a86c732b16979a83dfe4ee1b26cde8fdf840f1e1b49d4e4eddff62de9d"
+  tree_hash: "5aca86eb88912b3358e5d11ef995bcd192b974ed2f514fa5ea8a0b3419ba63d6"
   traits: [ask-only-unobservable, primary-surface-chosen, documented-run-command-first, run-prerequisite-inventory, existing-harness-then-recipe, install-scope-project-or-user, evidence-inventory, instance-isolation-probe, working-base-first, marked-startup-scaffolding, project-verification-skill, cold-agent-reader, generated-skill-run-once, single-feature-handover-proof, evidence-checked-after-cleanup, cleanup-after-failed-attempt, stand-in-gap-disclosure, check-never-weakened-to-pass, map-defines-completeness, registering-generated-frontmatter, real-code-names, runnable-documented-helpers, launch-ready-means-usable, launch-from-empty-data, launch-with-teardown, short-lived-cli-launch, read-only-doctor, doctor-when-suspicious, drive-only-own-instance, live-service-isolation, target-confirmed-for-surface, stable-handles, named-evidence-destination, real-user-path-proof, action-and-state-capture, side-effects-verified, credentials-never-captured, system-boundary-mocks-only, dry-run-skips-observed, repro-evidence-for-surface, teardown-only-own-instances, cleanup-keeps-evidence, always-cleanup-keeping-user-work, same-surface-agent-repro, drive-shipped-surface, translate-environment-before-blocking, driver-smoke-proof-for-surface, feature-map-entry-required, seeded-feature-map, undriven-feature-marked, map-section-per-reproducible-feature, read-index-first, baseline-preconditions-block, per-run-disposable-data, baseline-start-and-reset, literal-commands, single-control-wrapper, restore-seed-after-mutation, coordinates-from-fresh-screenshot, wait-on-condition-not-sleep, structured-output-for-assertions, ui-proof-screenshot-snapshot-where-offered, identity-screenshot, cli-proof-command-output-exit, change-proven-by-second-read, unreadable-change-unverified, artifact-provenance, rendered-value-asserted, no-result-state-asserted, cancel-path-covered, unreachable-with-route-and-prerequisite, user-view-feature-file, feature-file-template, complete-entry-point-list, user-terms-only-in-map, run-invalidating-gotchas, missing-precondition-in-gotchas, artifact-contracts, generator-started-by-person, verify-generator-description, existing-verify-skill-stops, feature-map-owns-shared-rule, worked-example-feature-map, generated-skill-left-uncommitted, handover-points-to-maintenance, recognised-by-content-shape, generator-edits-own-output-only, generator-reply-fields, destination-protection]
   notes:
     drive-only-own-instance: "Its sealed row lands in SKILL.md; it is written in references/generated-skill.md, the shared generated-skill reference (owner decision 3, 2026-11-14)."
@@ -355,7 +355,7 @@ ours:create-verification-skill:
     artifact-contracts: "Reused for the generated verify skill: its fixed sections Launch, Doctor, Drive, Evidence, Cleanup, Helpers and Use rules, in that order, and a section that does not apply says so in one line (SKILL.md step 3, references/generated-skill.md)."
     destination-protection: "Held by its Scope: a folder it would write that exists without a verify skill's shape stops the run blocked, names the folder and asks the person; it never writes into an occupied folder (plan 82 misfit 6, critic-82b F2, critic-82d N1)."
 ours:maintain-verification-skill:
-  tree_hash: "45354716f952c53618765e22a2303bb966aad6641d3a4bffeee4930566aeedb7"
+  tree_hash: "e522cc6efebe4e5485f6ebd609365a2a95c984e0af1eab38a9f67346402fe187"
   traits: [target-found-by-content, no-target-points-to-create, verification-only-edits, index-hygiene, source-reader-per-sizeable-feature, source-reader-return-shape, source-readers-never-drive, missing-result-not-pass, merge-recipes-few-states, spot-check-cited-drift, churn-sweep-with-source-path, every-feature-source-and-live, coordinator-only-driving, launch-model-from-skill, doctor-at-fixed-points, failed-drive-residue-cleanup, drift-doctor-fix-retry-once, unreachable-with-route-and-prerequisite, map-drift-or-regression, harness-gap-fix, omitted-prerequisite-is-drift, harness-fix-redriven, evidence-checked-after-cleanup, final-teardown-after-last-drive, one-pass-outcome, no-change-outcome-report, one-change-of-proven-fixes, reread-changed-files-whole, check-never-weakened-to-pass, live-service-isolation, dry-run-skips-observed, undriven-feature-marked, change-proven-by-second-read, unreadable-change-unverified, credentials-never-captured, generated-skill-left-uncommitted, generator-started-by-person, installed-recipe-or-blocked, contract-gaps-reported, evidence-hashed-across-teardown, generated-credentials-scanned-before-cleanup, fixed-command-driven-as-written]
   notes:
     source-reader-return-shape: "Its sealed row lands in SKILL.md; it is written in references/source-reader.md, the reader brief SKILL.md step 3 loads, and restated there. The brief also says a citation names the line that holds the claim and a guess is marked as a guess, never cited as drift: this trait's citation requirement with AGENTS.md's certainty policy (certainty-labelling), so neither is a trait of its own (critic-85e)."
@@ -372,7 +372,7 @@ ours:maintain-verification-skill:
     generated-credentials-scanned-before-cleanup: "Ours (owner rulings of 2026-11-15, item 5, bead cr-r2pa.2.28.6; critic-93b F1 and F2): before any cleanup or restart destroys a session's generated credentials, every kept file is searched for each of them through the helper, printing and saving no match; a match or an incomplete scan (a session whose credentials can no longer be checked) ends the pass blocked, the reply naming the file and the kind of match, or the session, never the credential (SKILL.md:124-129). The cleanup and restart points wait for it and the final teardown runs the last session's scan first (SKILL.md:30-32, SKILL.md:86-88, SKILL.md:98-102, SKILL.md:103-106, SKILL.md:161-162)."
     fixed-command-driven-as-written: "Ours (owner rulings of 2026-11-15, item 5, bead cr-r2pa.2.28.6; critic-89b F1): every documented command the pass corrected or added is driven exactly as written before it ships, whether or not the helper changed; only a case left marked not yet driven is exempt (SKILL.md:153-155)."
 ours:statechart:
-  tree_hash: "8e20635e4321756f16c8593738fcafd808938b58c05373c76c11d1d546cdd7bd"
+  tree_hash: "ea58a459e5ab3a74a72998c2aec87503507b5aaf2f122a57edcd48f1f1d083b3"
   traits: [check-and-draw-in-one-command, runtime-missing-stops-with-version, config-and-output-defaults, checker-exit-code-contract, interrupt-leaves-nothing, report-printed-on-success, checker-install-pinned-or-pointed, deterministic-checker-run, sibling-modules-on-path, input-validated-before-check, unnamed-break-is-error, checker-error-excerpt, every-rule-own-verdict, rerun-state-bound, initial-only-property-warning, raw-checker-logs, constraint-boundary-states, fresh-output-published-atomically, pure-view-functions, view-output-validated, one-documented-value-shape, state-shape-selects-chart-form, default-state-labels, shared-label-shared-arrow, phase-groups-and-colors, self-loops-not-drawn, parent-level-arrows, simultaneous-region-change-notes, regions-fidelity-fallback, loop-exit-fidelity-check, break-and-may-break-marks, dead-end-deadlock-marking, chart-state-budget, deadlock-rule-naming, shortest-failing-path, liveness-loop-description, legend-of-marks, representative-state-note, graph-size-summary, empty-model-diagnosis, holds-list, post-violation-states-shown, stable-draw-order, path-and-repeat-classes, safe-label-escaping, concurrent-regions-rendering, portable-mark-styles, model-files-in-ignored-scratch, agreed-rules-as-invariants, named-actions-in-next-state, end-states-marked-not-deadlocks, bounded-state-space, chart-shown-as-code-block, chart-to-decider, one-line-per-failure, per-state-rule-attribution, hidden-steps-constrained, disclose-hidden-steps, state-model-omissions, regeneration-command, counterexample-replayed-on-code, judgment-in-view-file, reader-facing-state-labels, user-event-step-labels, step-condition-in-label, name-hidden-outcome, arrow-reduction-ladder, preserve-bug-states-in-merges, unchecked-rule-remedy, pinned-designated-renderer, image-beside-chart, render-error-fallback, raised-render-limits, chart-theming-rules, embedded-light-dark-stylesheet, checker-install-approved-per-user, check-never-weakened-to-pass, checker-install-signed-and-undoable]
   notes:
     check-and-draw-in-one-command: "Carried by the tool at statechart.py:119-198 (run); named in .claude/skills/statechart/SKILL.md:22-25."
@@ -427,7 +427,7 @@ ours:statechart:
     check-never-weakened-to-pass: "Held (plan 83 §3a, as decision 3 restates it in the verification units): never loosen a rule, the model or its bounds so that a check passes; a break on the current behaviour is the finding (SKILL.md \"Write the spec\")."
     checker-install-signed-and-undoable: "Carried by the tool at statechart_lib/install.py: _stage checks mise, the Temurin archive and the TLC jar against their pinned checksums (_pinned), and mise's signed SHASUMS256.txt and Temurin's .sig against the publisher's key under a pinned fingerprint (_gpg); the TLC jar has no signature and is checked by sha256 and sha1 alone. install writes inventory-before.txt and inventory-after.txt (_inventory) and manifest.json (_Record) and on failure calls _remove; _remove, _remove_java and remove undo only what the manifest records and is still unchanged. Written in references/install.md, the per-user recipe both formal skills use. From the blind check's five install rows (87/blind/rulings.md), basis owner item 2."
 ours:create-formal-verification-skill:
-  tree_hash: "f2684cb1b056208682146b62afecff126a7d8a55680e56cfe7b101e0c0c54fc0"
+  tree_hash: "103805a5386326ae0d87c459774396fcdc9e5a62462c106704f6a29623417429"
   traits: [formal-check-left-as-skill, result-trusted-without-the-language, named-scope-first, harmful-rarely-tested-promise, strongest-target-not-easiest, domain-vocabulary, verification-tool-by-question, generated-input-fallback, installable-tool-preference, generated-check-catches-planted-break, fix-skill-not-scratch-break, verification-handoff-report, adjacent-target-only-if-close, traceable-to-code, atomicity-fidelity, property-fails-on-broken-variant, coverage-and-sync-record, sync-commit-advanced-after-match, plain-property-and-harm, cheap-rerun, verify-skill-capabilities, counterexample-as-code-steps, verified-scope-statement, companion-tool-by-name, existing-formal-skill-stops, generator-started-by-person, generated-skill-left-uncommitted, handover-points-to-maintenance, formal-coverage-data-file, formal-skill-recognised-by-record, single-source-of-truth, checker-install-approved-per-user, check-never-weakened-to-pass, generated-skill-run-once, verification-only-edits, generator-edits-own-output-only, verdict-from-exit-and-messages, cold-agent-reader, real-code-names, registering-generated-frontmatter, pre-existing-edit-separation]
   notes:
     traceable-to-code: "Written in references/model-fidelity.md, decision 4's shared reference, owned here and read by maintain-formal-verification-skill without restating it; that unit's adopt of the same ID is completed in round 2026-11-15-maintain-formal-verification-skill (P2 :457)."
@@ -448,7 +448,7 @@ ours:create-formal-verification-skill:
     pre-existing-edit-separation: "Reused (blind ruling): before the planted edit it records the product checkout's status, diff and the generated skill's hash list as the baseline, never clears the person's changes, and proves the restoration against that baseline."
     sync-commit-advanced-after-match: "Q1 move (owner rulings of 2026-11-15, item 1): references/coverage-record.md Rules lets a maintain pass move sync_commit and covers on a confirmed bug, with the faithful model update, so the verification still matches the code, which then fails there (references/coverage-record.md:51-58; references/formal-verify-skill.md:76-80)."
 ours:maintain-formal-verification-skill:
-  tree_hash: "4e57aea6e17dc561199b27ee56ea4684c5b10f48a3ce3b0c40755e37a54d8d82"
+  tree_hash: "eab382c32b793dcdc52ecbde27d52b968f99139e865c671cd3209a22733165b1"
   traits: [per-check-outcome, per-check-inventory, inferred-sync-commit, baseline-check-before-change, failure-classified-after-rerun, covered-change-sweep, four-way-change-classification, no-effect-judged-by-model, intended-change-needs-evidence, update-from-code-before-rerun, traceable-to-code, atomicity-fidelity, property-change-audit-trail, keep-bounds, property-fails-on-broken-variant, counterexample-replayed-on-code, bug-report-fields, uncommitted-repro-evidence, verify-skill-metadata-refresh, blocked-check-sync-freeze, per-check-report, stale-pass-disclosure, separate-verification-change, verification-only-edits, target-found-by-content, no-target-points-to-create, check-never-weakened-to-pass, generated-skill-run-once, generated-skill-left-uncommitted, generator-started-by-person, installed-recipe-or-blocked, checker-install-approved-per-user, sync-commit-advanced-after-match, pre-existing-edit-separation, coverage-and-sync-record, formal-coverage-data-file, counterexample-as-code-steps, verify-skill-capabilities, verdict-from-exit-and-messages, formal-contract-gaps-reported, fixed-command-driven-as-written]
   notes:
     per-check-outcome: "Q1 move (owner rulings of 2026-11-15, item 1): a faithful update followed by a failing property is \"updated and bug\" (SKILL.md:38); the update is kept and the record moves with it (SKILL.md:166-170), so the skill describes the code it checks and fails there until a fix or an evidenced promise change."

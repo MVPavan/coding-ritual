@@ -10,7 +10,7 @@ status: active
 ---
 # wayfinder
 
-Map and resolve material decision dependencies across a multi-session effort.
+Map a multi-session effort's open decisions as tracked tickets and resolve them one by one. For decisions this session can settle, use settle-open-questions; for a plan, the plan playbook.
 
 **Boundary:** Maps and resolves the material decisions of a multi-session effort and records its map and tickets through tracker; open questions settled within one session are settle-open-questions, and a route already clear is to-plan or implement.
 
@@ -71,6 +71,7 @@ Map and resolve material decision dependencies across a multi-session effort.
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:074): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-17` **reject** (2026-11-17-deferred-discovery:034): Owner ruling 2026-11-17 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. AGENTS.md already keeps large logs and…
 - `2026-11-17` **reject** (2026-11-17-deferred-discovery:033): Owner ruling 2026-11-17 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Ours continues into ready tickets whil…
 - `2026-11-17` **reject** (2026-11-17-deferred-discovery:032): Owner ruling 2026-11-17 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. The initial map follows from the five …

@@ -10,7 +10,7 @@ status: active
 ---
 # performance-optimization
 
-Use for measured latency, throughput, memory or cost problems: profiling, explicit resource targets, or locating a cost with no change wanted. A slowness to fix end to end is the perf-issue playbook and a sustained climb of one metric the hillclimb playbook, which call this. Skip prose optimization and speculative tuning.
+Use when asked why something is slow or costly, where time or memory goes, or to reach a stated latency, throughput, memory or cost target, measured rather than guessed. A slowness to fix end to end is the perf-issue playbook; a profile or trace already captured is trace-forensics; a sustained climb of one metric is hillclimb. Skip prose optimization and speculative tuning.
 
 **Boundary:** Handles measured resource problems: locate a cost, or profile, change and re-measure against a target, vetting the numbers on the way; a caller may bring another measurable outcome. What makes a number evidence is principle-explain-the-number. A standalone causal investigation of a failure, flaky behaviour or a regression is systematic-debugging; a live capture a caller asks for gathers evidence even from a failing process and leaves the cause to the caller's debugging call. An artifact captured earlier is trace-forensics.
 
@@ -122,6 +122,7 @@ Use for measured latency, throughput, memory or cost problems: profiling, explic
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:050): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-02` **update** (2026-11-02-batch-2:168): Final critic F4 and F6. A diagnosis reached without Runtime forensics met no consent rule, so the branch now holds the capture boundary (live-capture-consent-b…
 - `2026-11-02` **adopt** (2026-11-02-batch-2:125): Completes pending 2026-11-02-batch-2:042: harness-prints-counts is written at .claude/skills/performance-optimization/references/vetting.md:33, read against it…
 - `2026-11-02` **adopt** (2026-11-02-batch-2:124): Completes pending 2026-11-02-batch-2:039: inconclusive-names-gap is written at .claude/skills/performance-optimization/references/vetting.md:49, read against i…

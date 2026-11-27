@@ -10,7 +10,7 @@ status: active
 ---
 # model-council
 
-Use only on an explicit request for a council of named models or agents with a judge, never by itself; a yes in words to one counts. It can also turn candidates into one artifact, picked and grafted. Usually one critic review is enough, and ordinary `settle-open-questions` needs no council; two options to weigh is `codebase-design`, and two to try is `prototype`.
+Use only on an explicit request for a council of named models or agents with a judge, never by itself; a yes in words to one counts. It can also turn candidates into one artifact, picked and grafted. Usually one critic review is enough, and ordinary `settle-open-questions` needs no council; two module designs to weigh is `codebase-design`, and two to try is `prototype`.
 
 **Boundary:** Runs an explicitly requested council of named models or agents with a judge; a council of perspectives or roles is perspective-council, and dispatching each member is delegation; on request it also turns candidates into one artifact, which a build's playbook then uses.
 
@@ -95,6 +95,7 @@ Use only on an explicit request for a council of named models or agents with a j
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:047): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-18` **adopt** (2026-11-18-deferred-design:158): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3. Adopted, optional rather than forced. On an explicit request for a council of named …
 - `2026-11-18` **update** (2026-11-18-deferred-design:004): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3. The common member brief now asks each member for its strongest answer, not a hedge t…
 - `2026-11-17` **update** (2026-11-17-settle-open-questions:009): Owner ruling of 2026-11-17 (conversation), bead cr-r2pa.4. Its description's routing clause names `settle-open-questions`.

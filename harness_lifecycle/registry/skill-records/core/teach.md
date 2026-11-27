@@ -10,7 +10,7 @@ status: active
 ---
 # teach
 
-Teach a concept, walk through a session, or conduct an explicitly requested ongoing course.
+Teach a concept or walk through a session for a learner, at their depth, or run an explicitly requested ongoing course. Use for /teach; explaining how this project's code works, with citations, is how.
 
 <!-- registry:generated traits -->
 - `learning-shape`: Choose one of a single concept explanation, a session walkthrough, or an explicitly requested ongoing course.
@@ -144,6 +144,7 @@ Teach a concept, walk through a session, or conduct an explicitly requested ongo
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:065): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-20` **reject** (2026-11-20-deferred-crosscutting-utilities:055): Owner ruling 2026-11-20 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Ours uses a small exercise or predicti…
 - `2026-11-20` **reject** (2026-11-20-deferred-crosscutting-utilities:054): Owner ruling 2026-11-20 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Ours keeps each lesson focused on an o…
 - `2026-11-20` **reject** (2026-11-20-deferred-crosscutting-utilities:053): Owner ruling 2026-11-20 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Ours's one-concept shape invites a foc…
