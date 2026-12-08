@@ -534,12 +534,156 @@ def test_withdraws_is_per_destination(
     assert cli.cmd_check(cfg, _ns()) == 0
 
 
-@pytest.mark.parametrize("kind", ["merge", "rename", "split", "retire"])
+@pytest.mark.parametrize("kind", ["merge", "split"])
 def test_playbook_subject_has_only_add_and_update(tmp_path: Path, kind: str) -> None:
     cfg = _playbook_cfg(tmp_path)
     target = f"doc:{FIX_PATH}"
     with pytest.raises(ValueError, match="on a playbook subject"):
         _record(cfg, kind, target)
+
+
+def _remove_fix(cfg: object) -> None:
+    """Delete `fix` and its reference folder, then rebuild the generated files."""
+    import shutil
+
+    (cfg.playbooks_dir / "fix.md").unlink()  # type: ignore[attr-defined]
+    shutil.rmtree(cfg.playbooks_dir / "fix")  # type: ignore[attr-defined]
+    assert cli.cmd_build(cfg, _ns()) == 0
+
+
+def _append(cfg: object, event: dict[str, object]) -> None:
+    path = cfg.ledger_dir / "2026-10-14-r.jsonl"  # type: ignore[attr-defined]
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(event) + "\n")
+
+
+def _retire_event(rel: str, n: int = 200) -> dict[str, object]:
+    return {
+        "type": "event",
+        "id": f"2026-10-14-r:{n}",
+        "date": "2026-10-14",
+        "kind": "retire",
+        "subject": f"doc:{rel}",
+        "why": "removed",
+        "skill": f"doc:{rel}",
+    }
+
+
+def test_a_removed_playbook_is_retired(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A removed playbook fails `check` until `retire` is recorded; then it
+    passes, and the playbook leaves the step index."""
+    target = f"doc:{FIX_PATH}"
+    cfg = _playbook_cfg(tmp_path)
+    _remove_fix(cfg)
+    _fails_with(cfg, capsys, f"{FIX_PATH}: no such playbook, but 2026-10-14-r:100")
+    assert _record(cfg, "retire", target) == 0
+    retire = _last_event(cfg)
+    assert retire["kind"] == "retire" and "target_tree_hash" not in retire
+    assert cli.cmd_build(cfg, _ns()) == 0
+    assert cli.cmd_check(cfg, _ns()) == 0
+    md = cfg.steps_md_path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
+    assert "## fix" not in md and FIX_PATH not in md
+    assert "## ship" in md
+    traits_md = cfg.traits_md_path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
+    assert f"doc:{FIX_PATH}" not in traits_md
+    with pytest.raises(SystemExit, match="no effective `add` or `update` to retire"):
+        _record(cfg, "retire", target)
+
+
+def test_a_retired_playbook_file_must_be_gone(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`record` refuses to retire a playbook whose file exists; a hand-appended
+    `retire` fails `check` while the file is there."""
+    cfg = _playbook_cfg(tmp_path)
+    with pytest.raises(SystemExit, match="still exists; remove the file first"):
+        _record(cfg, "retire", f"doc:{FIX_PATH}")
+    _append(cfg, _retire_event(FIX_PATH))
+    _fails_with(
+        cfg, capsys, f"{FIX_PATH}: retired by 2026-10-14-r:200, but the file exists"
+    )
+
+
+def test_a_retired_playbook_comes_back_through_add(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """After a `retire`, an `update` on the restored file is refused and fails
+    `check`; an `add` brings the playbook back."""
+    target = f"doc:{FIX_PATH}"
+    cfg = _playbook_cfg(tmp_path)
+    _remove_fix(cfg)
+    assert _record(cfg, "retire", target) == 0
+    _write_playbook(cfg, "fix", FIX)
+    (cfg.playbooks_dir / "fix").mkdir()  # type: ignore[attr-defined]
+    (cfg.playbooks_dir / "fix" / "notes.md").write_text("Notes.\n")  # type: ignore[attr-defined]
+    assert cli.cmd_build(cfg, _ns()) == 0
+    with pytest.raises(SystemExit, match="retired by 2026-10-14-r:102; `add` brings"):
+        _record(cfg, "update", target)
+    update = _baselines(cfg)[0] | {"id": "2026-10-14-r:103", "kind": "update"}
+    _append(cfg, update)
+    _fails_with(cfg, capsys, "2026-10-14-r:103: update on")
+    assert _record(cfg, "add", target, supersedes=["2026-10-14-r:103"]) == 0
+    assert cli.cmd_check(cfg, _ns()) == 0
+    md = cfg.steps_md_path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
+    assert "## fix" in md
+
+
+def test_a_correction_that_orphans_a_retire_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """An `add` that supersedes the `add` a live `retire` rests on would leave
+    that retire with no predecessor: `record` refuses it, though the new
+    error names the earlier event, and the ledger is unchanged."""
+    target = f"doc:{FIX_PATH}"
+    cfg = _playbook_cfg(tmp_path)
+    _remove_fix(cfg)
+    assert _record(cfg, "retire", target) == 0
+    _write_playbook(cfg, "fix", FIX)
+    (cfg.playbooks_dir / "fix").mkdir()  # type: ignore[attr-defined]
+    (cfg.playbooks_dir / "fix" / "notes.md").write_text("Notes.\n")  # type: ignore[attr-defined]
+    path = cfg.ledger_dir / "2026-10-14-r.jsonl"  # type: ignore[attr-defined]
+    before = path.read_text(encoding="utf-8")
+    with pytest.raises(SystemExit, match="2026-10-14-r:102: .* to retire"):
+        _record(cfg, "add", target, supersedes=["2026-10-14-r:100"])
+    assert path.read_text(encoding="utf-8") == before
+
+
+def test_a_retired_playbook_still_called_fails(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`fix` still calls `playbook:ship`, so retiring `ship` leaves a dangling
+    call that the existing call check catches."""
+    cfg = _playbook_cfg(tmp_path)
+    (cfg.playbooks_dir / "ship.md").unlink()  # type: ignore[attr-defined]
+    assert cli.cmd_build(cfg, _ns()) == 0
+    assert _record(cfg, "retire", f"doc:{SHIP_PATH}") == 0
+    _fails_with(cfg, capsys, "call 'playbook:ship': no playbook 'ship'")
+
+
+def test_an_adoption_into_a_retired_playbook_is_no_longer_provided(
+    tmp_path: Path,
+) -> None:
+    """A trait adopted into a playbook that is then retired is history, not an
+    invalid target, as for a retired skill."""
+    cfg = _playbook_cfg(tmp_path)
+    _adopted_into_fix(cfg)
+    _remove_fix(cfg)
+    assert _record(cfg, "retire", f"doc:{FIX_PATH}") == 0
+    assert cli.cmd_check(cfg, _ns()) == 0
+
+
+def test_retire_names_only_a_playbook(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`retire` on a `doc:` subject that is no playbook path is refused by
+    `record` and fails `check`."""
+    cfg = _playbook_cfg(tmp_path)
+    with pytest.raises(SystemExit, match="is not a playbook file"):
+        _record(cfg, "retire", "doc:AGENTS.md")
+    _append(cfg, _retire_event("AGENTS.md"))
+    _fails_with(cfg, capsys, "2026-10-14-r:200: doc:AGENTS.md names no playbook file")
 
 
 def test_a_reference_ruling_cannot_forget_a_playbook(

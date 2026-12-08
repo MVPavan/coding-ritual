@@ -515,8 +515,9 @@ def _check_trait_level(
     for (subject, target), adopt in retained_adoptions(events, forward).items():
         if target and target.startswith("doc:"):
             # A `doc:` holder lists it too (Acceptance 4); a missing inventory
-            # is an error, never a skip. A playbook may withdraw it (§4b).
-            if (subject, target) in withdrawn:
+            # is an error, never a skip. A playbook may withdraw it, or be
+            # retired, which ends what it provides as for a skill (§4b).
+            if (subject, target) in withdrawn or target in retired:
                 continue
             tid = adopt.into or _trait_slug(subject) or ""
             doc = doc_traits.get(target)

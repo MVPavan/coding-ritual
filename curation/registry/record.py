@@ -91,14 +91,20 @@ def _single(cfg: RegistryConfig, data: dict[str, Any], events: list[Event]) -> E
         _fill_playbook_hash(cfg, data, subject, events)
     elif subject.startswith("doc:") and data.get("kind") == "rename":
         _check_playbook_rename(cfg, subject, data.get("skill"))
+    elif subject.startswith("doc:") and data.get("kind") == "retire":
+        _check_playbook_retire(cfg, subject)
     ctx = report_files.load_context(cfg) if "#" in subject else None
     if ctx is not None:
         _set_policy_basis(data, subject, pending, ctx)
         if pending is None and data.get("kind") == "defer":
             _copy_revisit_when(data, subject, ctx)
     event = Event.model_validate(data)
+    # Any reuse error the append introduces, including one it pins on an
+    # earlier event (a correction that leaves a live `retire` with no
+    # predecessor), refuses it; errors already in the ledger do not.
+    present = set(reuse_errors(events))
     late = defer_errors(cfg, [event]) + [
-        e for e in reuse_errors([*events, event]) if e.startswith(f"{event.id}:")
+        e for e in reuse_errors([*events, event]) if e not in present
     ]
     if late:
         raise SystemExit("refused:\n" + "\n".join(late))
@@ -175,6 +181,22 @@ def _check_playbook_rename(cfg: RegistryConfig, subject: str, new: object) -> No
             f"refused: {new!r} is not a playbook file; a playbook `rename` names "
             f"an existing file directly in {folder}/ as `skill`"
         )
+
+
+def _check_playbook_retire(cfg: RegistryConfig, subject: str) -> None:
+    """A playbook `retire` (README §4b): the path names a playbook whose file
+    is gone. Its effective event must be an `add` or `update`, which
+    `reuse_errors` decides for `record` and `check` alike. No hash is stored;
+    a later `add` brings it back."""
+    rel = subject[len("doc:") :]
+    folder = cfg.playbooks_dir.relative_to(cfg.repo_root)
+    if doc_holder_kind(cfg, rel) != "playbook":
+        raise SystemExit(
+            f"refused: {subject} is not a playbook file; a retired `doc:` subject "
+            f"names a file directly in {folder}/"
+        )
+    if (cfg.repo_root / rel).is_file():
+        raise SystemExit(f"refused: {subject} still exists; remove the file first")
 
 
 def _inherit(data: dict[str, Any], pending: Event) -> None:

@@ -17,7 +17,7 @@ import yaml
 from pydantic import Field, model_validator
 
 from curation.registry.config import RegistryConfig
-from curation.registry.loaders import _StrictYamlLoader
+from curation.registry.loaders import load_yaml
 from curation.registry.models import StrictModel, _check_trait_ids
 from curation.scan.catalog import folder_files, hash_files
 
@@ -167,7 +167,7 @@ def parse_playbook(name: str, path: str, text: str) -> Playbook:
             f"{truncated.group(0).strip()}"
         )
     try:
-        raw = yaml.load(match.group(1), Loader=_StrictYamlLoader)
+        raw = load_yaml(match.group(1))
     except yaml.YAMLError as exc:
         raise ValueError(str(exc)) from exc
     if not isinstance(raw, dict):

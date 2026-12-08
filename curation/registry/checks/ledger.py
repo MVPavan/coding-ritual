@@ -17,6 +17,7 @@ from curation.registry.ledger import (
 )
 from curation.registry.loaders import _round_files
 from curation.registry.models import Event, RoundHeader
+from curation.registry.vocab import PLAYBOOK_KINDS
 
 
 def check_immutable(cfg: RegistryConfig) -> list[str]:
@@ -206,18 +207,42 @@ def reuse_errors(events: list[Event]) -> list[str]:
     path would forward its adoptions to the new one. A skill is tracked by its
     plain name, a playbook by its `doc:` path; for a playbook an `update` is
     refused too, since it would make the old path a hashed holder again. A
-    superseded lifecycle event retires nothing."""
+    retired playbook comes back only through an `add`, never an `update`. A
+    playbook `retire` follows an effective `add` or `update` on its path, so a
+    path never tracked, already retired or renamed away cannot be retired;
+    `record` and `check` both apply this. A superseded lifecycle event retires
+    nothing."""
     errors: list[str] = []
     retiring: dict[str, Event] = {}
+    removed: dict[str, Event] = {}  # retired playbooks, until a later `add`
+    last: dict[str, Event] = {}  # each `doc:` subject's effective event so far
     for event in live_events(events):
         if event.subject.startswith("ours:"):
             name = event.subject[len("ours:") :]
         elif event.subject.startswith("doc:"):
             name = event.subject
+            prior = last.get(name)
+            last[name] = event
+            if event.kind == "retire" and (
+                prior is None or prior.kind not in PLAYBOOK_KINDS
+            ):
+                errors.append(
+                    f"{event.id}: {name} has no effective `add` or `update` to retire"
+                )
         else:
             continue
         if event.kind in {"rename", "merge"} and event.skill:
             retiring.setdefault(name, event)
+        elif name.startswith("doc:") and event.kind == "retire":
+            removed[name] = event
+        elif name.startswith("doc:") and event.kind == "add":
+            removed.pop(name, None)
+        if name in removed and event.kind == "update":
+            by = removed[name]
+            errors.append(
+                f"{event.id}: update on {name!r}, retired by {by.id}; "
+                f"`add` brings a retired playbook back"
+            )
         elif name in retiring and (
             event.kind == "add" or (event.kind == "update" and name.startswith("doc:"))
         ):

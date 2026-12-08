@@ -214,7 +214,8 @@ def build_lifecycle(events: list[Event]) -> tuple[dict[str, str], set[str]]:
 
     Returns ``(forward, retired)``: a one-step ``old -> new`` map across
     ``rename``/``merge`` and the set of retired skill names. A skill is keyed by
-    its plain name, a renamed playbook by its full ``doc:<path>`` (README §4b).
+    its plain name, a renamed or retired playbook by its full ``doc:<path>``; a
+    later ``add`` brings a retired playbook back (README §4b).
     Trait IDs are global, so a merge needs no slug map (§5). Callers pass
     `live_events`, so superseded lifecycle events are already excluded (review #8).
     """
@@ -230,6 +231,8 @@ def build_lifecycle(events: list[Event]) -> tuple[dict[str, str], set[str]]:
                 forward[event.subject] = event.skill
         elif event.kind == "retire" and event.skill:
             retired.add(event.skill)
+        elif event.kind == "add" and event.subject.startswith("doc:"):
+            retired.discard(event.subject)
     return forward, retired
 
 

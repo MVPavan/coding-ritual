@@ -1219,6 +1219,61 @@ def test_check_rejects_uncovered_skill_dir(
     _fails_with(cfg, capsys, "skills.yaml: planning: no .claude/skills/planning folder")
 
 
+@pytest.mark.parametrize("kind", ["retire", "merge"])
+def test_check_lets_a_gone_skill_entry_lose_its_folder(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], kind: str
+) -> None:
+    # cr-r2pa.3.24: the ledger's lifecycle, not the `status` field, decides.
+    cfg = _baseline(tmp_path)
+    _write_skill(cfg, "old")
+    _write_record(cfg, "old", "core", "X", "Coordination")
+    ledger.seal(cfg, "2026-10-14-r")
+    gone = _ours_event("2026-10-15-g:2", kind, "old")
+    if kind == "merge":
+        gone["skill"] = "planning"
+    _write_round(
+        cfg,
+        "2026-10-15-g",
+        _ours_event("2026-10-15-g:1", "add", "old"),
+        gone,
+        date="2026-10-15",
+    )
+    assert cli.cmd_build(cfg, _ns()) == 0
+    shutil.rmtree(cfg.skills_dir / "old")  # type: ignore[attr-defined]
+    # The record stays generated; only its description, read from the folder, goes.
+    assert cli.cmd_build(cfg, _ns()) == 0
+    assert cli.cmd_check(cfg, _ns()) == 0, capsys.readouterr()
+    record = cfg.skill_records_dir / "core" / "old.md"  # type: ignore[attr-defined]
+    assert "\n# old\n\nNo description.\n" in record.read_text(encoding="utf-8")
+    # A live skill with no folder still fails.
+    shutil.rmtree(cfg.skills_dir / "planning")  # type: ignore[attr-defined]
+    _fails_with(cfg, capsys, "skills.yaml: planning: no .claude/skills/planning folder")
+
+
+def test_a_re_added_skill_needs_its_folder_again(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`add`, `retire`, `add` again: the skill is live, so its missing folder
+    fails `check` even though it was once retired."""
+    cfg = _baseline(tmp_path)
+    _write_skill(cfg, "old")
+    _write_record(cfg, "old", "core", "X", "Coordination")
+    ledger.seal(cfg, "2026-10-14-r")
+    _write_round(
+        cfg,
+        "2026-10-15-g",
+        _ours_event("2026-10-15-g:1", "add", "old"),
+        _ours_event("2026-10-15-g:2", "retire", "old"),
+        _ours_event("2026-10-15-g:3", "add", "old"),
+        date="2026-10-15",
+    )
+    assert cli.cmd_build(cfg, _ns()) == 0
+    assert cli.cmd_check(cfg, _ns()) == 0, capsys.readouterr()
+    shutil.rmtree(cfg.skills_dir / "old")  # type: ignore[attr-defined]
+    assert cli.cmd_build(cfg, _ns()) == 0
+    _fails_with(cfg, capsys, "skills.yaml: old: no .claude/skills/old folder")
+
+
 def test_check_accepts_alias_stub_and_in_progress(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -2996,6 +3051,50 @@ def test_a_renamed_away_playbook_path_is_not_reused(
     assert st._record(cfg, kind, old, supersedes=[renamed]) == 0
     assert cli.cmd_build(cfg, _ns()) == 0  # type: ignore[arg-type]
     assert cli.cmd_check(cfg, _ns()) == 0, capsys.readouterr().err  # type: ignore[arg-type]
+
+
+def test_a_renamed_playbook_can_be_retired_at_its_destination(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`rename old → new`, then the new file removed and `new` retired:
+    `record` and `check` both accept it, and `old` still forwards to `new`.
+    A `retire old` appended after the rename is refused by `check`, as by
+    `record`: the rename, not an `add` or `update`, is old's effective event."""
+    st = _steps()
+    old, new = f"doc:{st.FIX_PATH}", f"doc:{MEND_PATH}"
+    cfg = _renamed_playbook(tmp_path)
+    folder = cfg.playbooks_dir  # type: ignore[attr-defined]
+    (folder / "mend.md").unlink()
+    shutil.rmtree(folder / "mend")
+    assert st._record(cfg, "retire", new) == 0
+    assert cli.cmd_build(cfg, _ns()) == 0  # type: ignore[arg-type]
+    assert cli.cmd_check(cfg, _ns()) == 0, capsys.readouterr().err  # type: ignore[arg-type]
+    events = loaders.load_ledger(cfg)[1]  # type: ignore[arg-type]
+    forward, _ = ledger.build_lifecycle(ledger.live_events(events))
+    assert ledger.resolve_skill(old, forward) == new
+
+    with pytest.raises(SystemExit, match="no effective `add` or `update` to retire"):
+        st._record(cfg, "retire", old)
+    st._append(cfg, st._retire_event(st.FIX_PATH, 900))
+    _fails_with(
+        cfg, capsys, f"2026-10-14-r:900: {old} has no effective `add` or `update`"
+    )
+
+
+def test_check_refuses_a_retire_of_a_never_tracked_playbook(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A hand-appended `retire` on an absent playbook path no event tracked
+    fails `check`, as `record` refuses it."""
+    st = _steps()
+    cfg = st._playbook_cfg(tmp_path)
+    gone = ".claude/skills/mvp-mode/playbooks/gone.md"
+    with pytest.raises(SystemExit, match="no effective `add` or `update` to retire"):
+        st._record(cfg, "retire", f"doc:{gone}")
+    st._append(cfg, st._retire_event(gone, 900))
+    _fails_with(
+        cfg, capsys, f"2026-10-14-r:900: doc:{gone} has no effective `add` or `update`"
+    )
 
 
 def test_plain_name_lifecycle_is_unchanged() -> None:

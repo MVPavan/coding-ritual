@@ -38,8 +38,9 @@ from curation.registry.views.traits_md import render_traits
 from curation.scan.models import Catalog
 
 
-def build_outputs(cfg: RegistryConfig) -> dict[Path, str]:
-    """Every generated file's path → its current content (no writes)."""
+def build_outputs(cfg: RegistryConfig, ours: Catalog | None = None) -> dict[Path, str]:
+    """Every generated file's path → its current content (no writes). `ours`
+    is `build_ours(cfg)` when the caller already scanned it this run."""
     _, events, errors = load_ledger(cfg)
     if errors:
         raise SystemExit("ledger has errors; run `check`:\n" + "\n".join(errors))
@@ -98,7 +99,8 @@ def build_outputs(cfg: RegistryConfig) -> dict[Path, str]:
         playbooks,
     )
     outputs[cfg.steps_md_path] = render_steps(playbooks)
-    ours = build_ours(cfg)
+    if ours is None:
+        ours = build_ours(cfg)
     our_ids = ours.by_logical_id()
     normalized = _normalized_index(ours)
     ctx = load_context(cfg)

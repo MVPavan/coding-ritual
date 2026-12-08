@@ -10,9 +10,9 @@ status: retired
 ---
 # skill-router
 
-Legacy entrypoint; routing moved to mvp-mode.
+No description.
 
-**Boundary:** Retired into mvp-mode, which now routes every task; kept as a manual-only pointer so its lineage and history stay readable. It delivers none of its former traits.
+**Boundary:** Merged into mvp-mode on 2026-10-31, which now routes every task; its folder was removed 2026-12-08 (cr-r2pa.3.24) and its lineage and history read through mvp-mode's record. It delivers none of its former traits.
 
 <!-- registry:generated traits -->
 No traits recorded.

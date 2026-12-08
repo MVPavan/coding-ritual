@@ -393,6 +393,24 @@ def cmd_build(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     return 0
 
 
+def _gone_skills(live: list[Event]) -> set[str]:
+    """Skills whose latest live lifecycle event (`add`, `retire`, `rename`,
+    `merge`) retires them or moves them away. Unlike `build_lifecycle`'s
+    timeless `retired` set, a later `add` brings a skill back."""
+    lifecycle = [
+        e
+        for e in live
+        if e.subject.startswith("ours:")
+        and "#" not in e.subject
+        and e.kind in {"add", "retire", "rename", "merge"}
+    ]
+    return {
+        subject[len("ours:") :]
+        for subject, event in effective_by_subject(lifecycle).items()
+        if event.kind != "add"
+    }
+
+
 def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     errors: list[str] = []
     headers, events, load_errors = load_ledger(cfg)
@@ -431,7 +449,6 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
                 f"{_rel(cfg, path)}: no skills.yaml entry generates this record"
             )
 
-    errors += _check_skill_coverage(cfg, records)
     aliases = {alias for fm in records.values() for alias in fm.aliases}
     ours = build_ours(cfg)
     definitions, def_errors = load_trait_definitions(cfg)
@@ -448,6 +465,7 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     # the raw list (review r3).
     live = live_events(events)
     forward, retired = build_lifecycle(live)
+    errors += _check_skill_coverage(cfg, records, _gone_skills(live))
     warnings: list[str] = []
     errors += _check_effective_targets(
         cfg, live, set(records), aliases, ours, forward, retired
@@ -505,7 +523,7 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
 
     if not errors:
         try:
-            outputs = build_outputs(cfg)
+            outputs = build_outputs(cfg, ours)
         except SystemExit as exc:
             errors.append(str(exc))
             outputs = {}

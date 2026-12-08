@@ -171,13 +171,16 @@ def _check_block_pairing(cfg: RegistryConfig) -> list[str]:
 
 
 def _check_skill_coverage(
-    cfg: RegistryConfig, records: dict[str, Frontmatter]
+    cfg: RegistryConfig, records: dict[str, Frontmatter], gone: set[str]
 ) -> list[str]:
     """One `skills.yaml` entry per real skill folder or principle file: a folder
     or file with no entry (and not an alias, stub or in-progress) fails, and so
     does an entry with neither (README §3 rule 5, check item 7). A principle's
     entry needs its file; a `principle-*` folder does not count. No skills
-    folder at all fails every entry."""
+    folder at all fails every entry. `gone` names the skills whose latest live
+    lifecycle event retired, renamed or merged them away (a later `add` brings
+    one back): their entry keeps generating the record and may have no
+    folder."""
     aliases = {alias for fm in records.values() for alias in fm.aliases}
     errors: list[str] = []
     folders = (
@@ -199,7 +202,7 @@ def _check_skill_coverage(
             f"or in-progress"
         )
     skill_folders = {n for n in folders if not n.startswith(PRINCIPLE_PREFIX)}
-    for name in sorted(set(records) - skill_folders - principles):
+    for name in sorted(set(records) - skill_folders - principles - gone):
         if name.startswith(PRINCIPLE_PREFIX):
             rel = unit_file(cfg, name).relative_to(cfg.repo_root)
             errors.append(f"skills.yaml: {name}: no file {rel}")

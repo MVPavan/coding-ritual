@@ -587,7 +587,7 @@ skill-router:
   family: skill-routing
   aliases: []
   status: retired
-  boundary: "Retired into mvp-mode, which now routes every task; kept as a manual-only pointer so its lineage and history stay readable. It delivers none of its former traits."
+  boundary: "Merged into mvp-mode on 2026-10-31, which now routes every task; its folder was removed 2026-12-08 (cr-r2pa.3.24) and its lineage and history read through mvp-mode's record. It delivers none of its former traits."
 statechart:
   domain: engineering
   stage: Design

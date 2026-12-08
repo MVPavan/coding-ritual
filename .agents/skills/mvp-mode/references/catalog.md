@@ -6,7 +6,7 @@ this harness exposes each one. Check actual runtime discovery before relying on
 a skill being available, and use the harness's own syntax for manual ones.
 
 Legacy entrypoints (`receiving-code-review`, `document-review`, `grill-me`,
-`grill-with-docs`, `teach-session`, `skill-router`) are thin pointers to the
+`grill-with-docs`, `teach-session`) are thin pointers to the
 unit that owns the work. `verification-before-completion` and
 `cost-estimate` keep only migration guidance; never suggest their retired
 workflows as steps.
@@ -49,7 +49,6 @@ Principles are not skills, so they are not listed here; the router lists them.
 | `/restate` | Restate what you take the person's aim and problem to be, then stop. Use for /restate; resolving an open choice is settle-open-questions. |
 | `/sharpen` | Make a task deeper, not bigger: answer four questions about it, then rewrite the prompt. Use for /sharpen to deepen a task prompt within its scope; settling open scope or behaviour choices is settle-open-questions. |
 | `/show-me` | Show the current topic visually, inline in the conversation. Use when the user asks to see the shape of code, a flow, an architecture, or a change ("/show-me", "show me", "sketch it", "draw the flow", "what does the structure look like"). For a rendered standalone document, use html-artifact instead. |
-| `/skill-router` | Legacy entrypoint; routing moved to mvp-mode. |
 | `/teach` | Teach a concept or walk through a session for a learner, at their depth, or run an explicitly requested ongoing course. Use for /teach; explaining how this project's code works, with citations, is how. |
 | `/teach-session` | Walk through the current session using the shared teach workflow. Use for /teach-session; a brief of where work stands is /recall. |
 | `/triage` | Decide each untriaged bead (agent-ready under a parent, owner's work, owner questions, deferred, or closed as already built, duplicate or wontfix) and each untracked issue or pull request in the mirror digest; routine tracking of known work is beads. Use to review what needs attention or to triage a specific bead. |

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+import functools
 import json
 import re
 from pathlib import Path
@@ -52,6 +54,21 @@ _StrictYamlLoader.add_constructor(
 )
 
 
+@functools.lru_cache(maxsize=512)
+def _parse_yaml(text: str, strict: bool) -> Any:
+    """Parse `text` once per distinct content with the pure-Python loader.
+    libyaml is not used: it accepts input this loader rejects (a tab after
+    `key:`), so the result would depend on whether it is installed."""
+    return yaml.load(text, Loader=_StrictYamlLoader if strict else yaml.SafeLoader)
+
+
+def load_yaml(text: str, *, strict: bool = True) -> Any:
+    """`text` parsed by the strict loader (`strict=False`: `yaml.safe_load`).
+    Parses are cached by content and each caller gets its own copy, so loading
+    the same file again in one command costs a copy, not a parse."""
+    return copy.deepcopy(_parse_yaml(text, strict))
+
+
 def load_trait_definitions(
     cfg: RegistryConfig,
 ) -> tuple[dict[str, TraitDefinition], list[str]]:
@@ -60,7 +77,7 @@ def load_trait_definitions(
     if not path.is_file():
         return {}, []
     try:
-        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictYamlLoader)
+        raw = load_yaml(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         return {}, [f"trait-definitions.yaml: {exc}"]
     if raw is None:
@@ -114,7 +131,7 @@ def load_traits(cfg: RegistryConfig) -> tuple[dict[str, TraitEntry], list[str]]:
         if path.name != OURS_TRAITS_FILE and path.stem not in catalogs:
             errors.append(f"{name}: no catalog for harness {path.stem!r}")
         try:
-            raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictYamlLoader)
+            raw = load_yaml(path.read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:
             errors.append(f"{name}: {exc}")
             continue
@@ -150,7 +167,7 @@ def load_skills(cfg: RegistryConfig) -> tuple[dict[str, SkillEntry], list[str]]:
     if not path.is_file():
         return {}, []
     try:
-        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictYamlLoader)
+        raw = load_yaml(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         return {}, [f"skills.yaml: {exc}"]
     if raw is None:
@@ -178,7 +195,7 @@ def _load_trait_keyed[M: (PolicyEntry, SharingEntry)](
     if not path.is_file():
         return {}, []
     try:
-        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictYamlLoader)
+        raw = load_yaml(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         return {}, [f"{name}: {exc}"]
     if raw is None:
@@ -299,7 +316,7 @@ def skill_description(cfg: RegistryConfig, skill: str) -> str:
     if not sep:
         return ""
     try:
-        data = yaml.safe_load(block)
+        data = load_yaml(block, strict=False)
     except yaml.YAMLError:
         return ""
     desc = data.get("description") if isinstance(data, dict) else None
@@ -429,7 +446,7 @@ def report_files(cfg: RegistryConfig) -> list[Path]:
 
 def load_report(path: Path) -> Report:
     """One report file, strictly; raises on a YAML or schema error."""
-    raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictYamlLoader)
+    raw = load_yaml(path.read_text(encoding="utf-8"))
     return Report.model_validate(raw)
 
 

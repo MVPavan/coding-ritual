@@ -220,7 +220,7 @@ class Event(StrictModel):
 
     def _check_playbook_subject(self) -> None:
         """A playbook is its own subject (§4b); a `rename` names the new path
-        in `skill`. Only the shape is checked here: the playbooks folder is
+        in `skill`, and `add`, `update` and `retire` name the subject itself. Only the shape is checked here: the playbooks folder is
         config, so `record` and `check` decide that a path names a playbook."""
         if self.kind == "rename":
             # subject names the old path; skill names the new one (README §4b)
@@ -230,10 +230,10 @@ class Event(StrictModel):
                     f"{self.id}: rename on a playbook subject: a playbook is renamed "
                     f"only to another `doc:` playbook path, got {self.skill!r}"
                 )
-        elif self.kind not in PLAYBOOK_KINDS:
+        elif self.kind not in PLAYBOOK_KINDS | {"retire"}:
             raise ValueError(
                 f"{self.id}: {self.kind} on a playbook subject: only "
-                f"{sorted(PLAYBOOK_KINDS | {'rename'})}; a playbook has no `retire` yet"
+                f"{sorted(PLAYBOOK_KINDS | {'rename', 'retire'})}"
             )
         elif self.subject != self.skill:
             raise ValueError(

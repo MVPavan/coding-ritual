@@ -144,9 +144,11 @@ def playbook_ledger_errors(cfg: RegistryConfig, events: list[Event]) -> list[str
     """Each playbook's hash lives on its effective event (§4b): that event names
     a playbook file that exists and carries `target_tree_hash`, and every
     playbook file has such an event, at its current hash. A renamed-away path's
-    effective event is its `rename`, whose survivor must have such an event.
-    Only effective events are read, so a sealed event is corrected by
-    superseding it."""
+    effective event is its `rename`, whose survivor must have such an event or
+    be retired; a removed playbook's is its `retire`, and its file must be gone
+    (`reuse_errors` checks that the retire follows an `add` or `update`). Only
+    effective events are read, so a sealed event is corrected by superseding
+    it."""
     live = live_events(events)
     current = effective_by_subject(live)
     effective = {
@@ -157,12 +159,23 @@ def playbook_ledger_errors(cfg: RegistryConfig, events: list[Event]) -> list[str
     errors: list[str] = []
     forward, _ = build_lifecycle(live)
     for subject, event in sorted(current.items()):
+        if subject.startswith("doc:") and event.kind == "retire":
+            rel = subject[len("doc:") :]
+            if doc_holder_kind(cfg, rel) != "playbook":
+                errors.append(f"{event.id}: {subject} names no playbook file")
+            elif (cfg.repo_root / rel).is_file():
+                errors.append(
+                    f"{rel}: retired by {event.id}, but the file exists; remove "
+                    f"it, or `record` an `add` to bring it back (README §4b)"
+                )
+            continue
         if not (subject.startswith("doc:") and event.kind == "rename"):
             continue
         survivor = resolve_skill(subject, forward)
+        end = current.get(survivor)
         if doc_holder_kind(cfg, subject[len("doc:") :]) != "playbook":
             errors.append(f"{event.id}: {subject} names no playbook file")
-        elif survivor not in effective:
+        elif survivor not in effective and (end is None or end.kind != "retire"):
             errors.append(
                 f"{event.id}: {subject} is renamed to {survivor}, which has no "
                 f"effective `add` or `update` (README §4b)"
@@ -174,7 +187,7 @@ def playbook_ledger_errors(cfg: RegistryConfig, events: list[Event]) -> list[str
         elif not (cfg.repo_root / rel).is_file():
             errors.append(
                 f"{rel}: no such playbook, but {event.id} is its effective event; "
-                f"removing a playbook has no event yet (README §4b)"
+                f"`record` a `retire` (README §4b)"
             )
         elif event.target_tree_hash is None:
             errors.append(f"{event.id}: {subject} has no `target_tree_hash`")
