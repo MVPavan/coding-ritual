@@ -27,10 +27,10 @@ ambiguous records before execution. Preserve all pre-existing edits.
    named phase-owned paths and every changed tracking and export path; if they
    include pre-existing edits, prepare a scoped result rather than committing
    unrelated content. No push is implied. Confirm `git status` is
-   clean before the next phase's first contractor call.
+   clean before the next phase starts.
 5. If no earlier phase-loop gate stopped the run, and the invocation does not
-   cover the commit or forbids it, stop at this phase's end with the playbook's handoff (Stopped, no commit authority): the
-   next phase's first contractor call would refuse the uncommitted bookkeeping.
+   cover the commit or forbids it, stop at this phase's end with the playbook's handoff (Stopped, no commit authority):
+   the next phase must not start on uncommitted bookkeeping.
    Otherwise continue eligible phases until the authorized scope is complete. If
    work is unfinished but no phase is eligible, report the blocking dependencies.
 

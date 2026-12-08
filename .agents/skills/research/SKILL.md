@@ -34,11 +34,10 @@ top-level directory the question is about, kebab-cased, else `general`; `<topic>
 is a short kebab subject. Reuse an existing folder before creating one (an existing
 `docs/research/<name>/` counts as an area; `codebases/` stays `codebase-research`'s);
 never go deeper. The header carries `Date:` and `Run:` (fresh per run,
-`<session id>-<nonce>`, the session id from `CLAUDE_CODE_SESSION_ID` or
-`CODEX_THREAD_ID`, else a UTC timestamp, saying so; reused only to continue that
-run). Never replace another run's report: write `<slug>-2.md`, `-3`, … beside
-it, unless the owner or the caller
-names that file to revise, noted as `Revises: <authority>`.
+`<session id>-<nonce>`, the session id from Claude Code: `CLAUDE_CODE_SESSION_ID` / Codex: `CODEX_THREAD_ID`,
+else a UTC timestamp, saying so; reused only to continue that run). Never replace
+another run's report: write `<slug>-2.md`, `-3`, … beside it, unless the owner or
+the caller names that file to revise, noted as `Revises: <authority>`.
 
 ## Optional references
 

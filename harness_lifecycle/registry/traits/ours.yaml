@@ -79,7 +79,7 @@ ours:harness-evaluate:
   tree_hash: "81d53772845f95d6a4a170a1b4afba021c04d623fa8589ddcb5eea4a99721758"
   traits: [read-first, decision-dimensions, disposition-choice, recommendation-vs-record, record-command, edit-canonical-source, template-adoption-gate, material-risk-review, adopt-after-state-exists]
 ours:harness-publish:
-  tree_hash: "a6c5bac26b2f94b7a8f50b40c3ca9e7ca43c6912e3b2633f2fd44f11ae0452a3"
+  tree_hash: "557813b1f00bb1954b144f7a7b918544c7f1726809d5926748e8eeeaf54d2237"
   traits: [manual-root-only, prerequisites-scope, repo-context-check, authority-separation, preflight-gates, dry-run, publish-bump, plugin-repo-review, submodule-pointer, failure-table, never-edit-build-output]
 ours:harness-scan:
   tree_hash: "4f9ea1d107731642b20f793149a36c23cb3a4cda3b010b15eda781ce532659e6"
@@ -117,7 +117,7 @@ ours:model-council:
   tree_hash: "7e09622ab4bdd721e25f04ab45bab506b9df9f8b8df51bcfd75693ea32479be4"
   traits: [member-resolution, runtime-capability-check, neutral-framing, member-isolation, report-preservation, independent-synthesis, consolidated-delivery, identity-recording, failed-member-recovery, no-silent-substitution, artifact-named-up-front, task-rubric-criteria, rubric-withheld-from-candidates, own-output-location, rationale-names-rejected, dropout-proceeds-noted, read-only-judge, judge-other-family-or-stated, rubric-given-to-judge, path-labelled-candidates, judge-criterion-scores, judge-recommends-base, full-read-before-pick, picker-criterion-scores, pick-compared-with-judge, disagreement-rereads-rationales, base-chosen-for-extensibility, near-tie-smaller-surface, loser-graft-pass, sparse-grafts, hand-folded-grafts, converged-shape-no-graft, divergence-reframes-once, graft-change-rerun, verify-miss-returns-once, single-synthesized-artifact, synthesis-decision-record, note-judge-status, note-convergence-dropouts, note-verification-result, no-judge-no-pick, sketch-by-parallel-runners]
 ours:mvp-mode:
-  tree_hash: "47e77b5d550a210d30f74ddeaeffffc8a3767d2b0d84623f7d98004e77bfe345"
+  tree_hash: "29b6e09f350b7e985e3c8326ba4824c2df6ec4ca83f168696d22e7270972cdc9"
   traits: [unit-kind-lines, playbook-pick, need-to-skill-routing, overlap-arbitration, layered-catalog, platform-skill-invocation, no-playbook-in-delegate, delegate-independent-by-default, no-onward-delegation, playbook-steps-as-todos, recorded-step-skip, whole-callee, playbook-exit, legacy-entrypoint-flagging, catalog-trust-boundary]
 ours:performance-optimization:
   tree_hash: "51fa72a156f815f7a9fd45f68b8ca7f2332a9b9fe809dff11aede9b61d1e2096"
@@ -196,7 +196,7 @@ ours:prototype:
     self-contained-html-demo: "Offered when a non-developer needs to manipulate states; offline when sharing is the goal."
     resettable-demo-scenarios: "Only the guided scenarios needed to expose the uncertainty."
 ours:research:
-  tree_hash: "3990b9416e4e10dc30d52fdee7963ed59f20a8346d3ebf646fcc288965ad2e97"
+  tree_hash: "602a52d3592851350e9bbb3708eb9d6d68360f659481da4e3ef5985a07d9d37f"
   traits: [decision-framing, primary-source-preference, source-version-dating, vendor-claim-testing, source-weighting, evidence-separation, disconfirming-red-team, structured-synthesis, evidence-lenses, evidence-without-verdict, cited-artifact, scaled-report, area-topic-filing, decision-sufficient-stop, sizeable-delegation]
   notes:
     primary-source-preference: "Current primary sources for changing facts and technical behaviour."
@@ -255,7 +255,7 @@ ours:to-spec:
   tree_hash: "42ebf031f5606fdb824ce3cd076b244535e31b8f7f213284341ab35707b1f56c"
   traits: [synthesize-settled, spec-template, spec-criteria-and-questions, none-keeps-heading, testing-seam-decision, no-stale-file-paths, no-stale-code-snippets, prototype-snippet, spec-approval-gate, material-risk-review, user-perspective-framing, implementation-decisions-scope, testing-decisions-contents]
 ours:tracker:
-  tree_hash: "0f73dc8ea3b0d26ed2e6c228e7fd3dd3a52726a2490fb2dffadbb92f241f7aa2"
+  tree_hash: "0cf8e9239e0b3de217222f2c016e3ae7cf4e736854c386c912a395924ddbd84c"
   traits: [phase-epic-contract, phase-epic-lookup, workstream-layout, beads-native-tracking, workstream-extension, dependency-edges, real-id-wiring, one-phase-plan-tracking, flat-operational-tracking, close-gate, workstream-render, session-spanning-unit-beads]
   notes:
     beads-native-tracking: "The roadmap anchor is the --spec-id and the governing spec is --design; the renderer derives the workstream from the anchor, so a plan path never goes in --design."

@@ -26,9 +26,9 @@ steps:
   - id: implement#6
     when: Phase scope, or each phase implement#8 selects
     actions: [{trait: phase-loop}]
-    calls: [{to: "skill:to-plan", when: a deep phase whose packet needs a plan}, {to: "skill:tracker", when: "the phase's epic, rendering after a stage or before a contractor call that coordinator writes precede, and the close gate"}, {to: "skill:land", when: "the handoff commits: a coordinator-run stage's, the bookkeeping after a contractor result, and any coordinator writes before a contractor call"}]
+    calls: [{to: "skill:to-plan", when: a deep phase whose packet needs a plan}, {to: "skill:tracker", when: "the phase's epic, rendering after a stage (with implement/contractor.md, also before a contractor call that coordinator writes precede), and the close gate"}, {to: "skill:land", when: "only with implement/contractor.md: the handoff commits it names"}]
   - id: implement#7
-    when: the coordinator runs independent graphs in parallel
+    when: the coordinator runs independent graphs in parallel and implement/contractor.md exists
     actions: [{trait: child-workflows}]
   - id: implement#8
     when: Workstream scope, an explicit request or /implement all phases
@@ -173,7 +173,9 @@ final review. Invoke `review` for each independent review.
 ## 6. Phase loop
 
 For Phase scope, and for each phase step 8 selects. Inside this loop, "step N"
-names the loop's own numbered steps.
+names the loop's own numbered steps. When `implement/contractor.md` exists, this
+project has a stage contractor: run steps 1 and 2 here, then that file's steps in
+place of steps 3 and 4.
 
 1. Resolve the supplied or unambiguous roadmap and read this phase's deliverables,
    spec references, acceptance, risk and exit criterion. Find the phase's epic with
@@ -184,82 +186,18 @@ names the loop's own numbered steps.
 3. Select a ready direct child from `bd ready --parent <epic> --json`, keeping
    only beads whose `parent` is the epic (the query returns every descendant).
    Match deep-phase `Stage:` plan tasks to stage IDs and dependency order first;
-   correct missing or unmatched mappings. A stage with unit beads (any children,
-   open or closed: `bd list --parent <stage> --all --json`) takes step 4; any
-   other takes step 5. When this project has no `workflow_interpreter` (the
-   command is not importable), there is no contractor: release the phase claim if
-   held, run each ready stage through the Task loop, verify and close it, and
-   render and refresh the export where authorized. Skip the trace, the contractor
-   handoff and steps 5-6 (`skip: no contractor`). With no ready stage, go to
-   step 7 if all stages are closed; otherwise report the blockers.
-4. **Stage with unit beads:** never call the contractor for it. First read its
-   trace, read-only: step 5's command with `--trace`. Proceed only on `state`
-   `result` with `relation` and `relation_error` null. `blocked`, `refused` or
-   unreadable output stops or enters step 6's recovery; an empty `blocking_ids`
-   does not clear `blocked` (an unfinished admitted sibling blocks with an empty
-   list). A non-null `relation` means the contractor already admitted this stage:
-   run none of its units by hand; stop and report the recovery case. Otherwise
-   release the phase claim with a resume note, run the stage through the Task loop
-   (its child rule drains the units), verify the stage's aggregate acceptance and
-   close it. Render through `tracker` where authorized and refresh the Beads
-   export: every write comes before the handoff. Then hand off: check that the
-   invocation's authority covers this handoff commit and stop with the handoff
-   below if it does not; invoke `land`
-   (commit authority checked by `land`, `land/SKILL.md:49`) for the stage's
-   verified owned changes and tracked bookkeeping
-   (the Beads export and rendered tracking too) and return to step 3, confirming
-   `git status` is clean immediately before the next contractor call; without it,
-   preserve the work and stop with a precise handoff (stage, files, checks, the
-   commit due), never stashing, discarding or reporting it as a contractor result.
-   The contractor refuses a checkout with any dirt beyond its own stage's
-   `.wf/export/<stage>.jsonl` and `.wf/repo-id` (`refused`, "coordinator checkout
-   is not clean"); on resume, uncommitted work of a closed coordinator stage is
-   that handoff, still owed, in the same order.
-5. Call the contractor. Immediately before each call `git status` must be clean.
-   If coordinator writes since the last handoff left it dirty (the claim's Beads
-   export, a plan from `to-plan`, corrected mappings, a newly minted
-   `.wf/repo-id`), hand them off first in step 4's order: render where
-   authorized and refresh the export, then `land` them by path. Without commit
-   authority, preserve the work and stop with step 4's handoff. Before the call,
-   check that the invocation's authority covers the contractor landing this
-   stage; stop with step 4's handoff if it does not.
-   `uv run python -m workflow_interpreter.foreman --config <foreman-config.toml> contract <epic_id> <stage_id>`.
-   The contractor claims atomically and owns execution through closure; do not
-   claim or close the stage separately.
-6. Read the contractor's one JSON result. `phase-exhausted` means proceed to
-   the close gate; `blocked` names work to clear or bypass with another ready
-   stage; `result` means the stage landed and closed; hand off before the next
-   stage in step 4's order. Render through `tracker` where authorized and refresh
-   the Beads export, then invoke `land` for the bookkeeping (the rendered
-   tracking, the Beads export, this stage's `.wf/export/<stage>.jsonl` and a newly
-   minted `.wf/repo-id` still owed, staged by path) and return to step 3,
-   confirming `git status` is clean immediately before the next contractor call.
-   Landing leaves that export in the checkout, so the commit is due even with
-   nothing rendered. Without commit authority, preserve the work and stop with
-   step 4's handoff. On resume, a closed contractor stage's uncommitted
-   bookkeeping is that handoff, still owed, in the same order. `refused` (exit 2)
-   names an invalid request: fix its reason before retrying; exit 1 is a crash to report. Use
-   `--trace` for read-only evidence, and `--retry` only to mint an eligible new
-   attempt. Never edit generated tracking by hand.
-7. **Close:** reclaim the phase if step 4 released it, run the roadmap exit
+   correct missing or unmatched mappings. Release the phase claim if held, run
+   each ready stage through the Task loop, verify and close it, and render
+   through `tracker` and refresh the Beads export where authorized. With no
+   ready stage, go to step 4 if all stages are closed; otherwise report the
+   blockers.
+4. **Close:** reclaim the phase if step 3 released it, run the roadmap exit
    criterion, then close by `tracker`'s close gate with its evidence.
 
 ## 7. Child workflows
 
-The `docs/usage/` documents named here are this project's; read them when present.
-With no `workflow_interpreter` (step 6's no-contractor case), this step is
-`skip: no contractor`.
-
-For parallel independent graphs, the orchestrator chooses inputs, models and
-an admitted coordination owner; the foreman makes one declared decision per
-tick, the inspector contains activations, and the crew runs its vendor CLI.
-Follow `docs/usage/children.md` for bounded `admit`,
-`drive`, `status` and `collect`. Collection is evidence, not stage closure.
-Select receipts with `integration prepare`, then use the contractor's `contract`
-command for combined review, checks and landing (`docs/usage/contractor.md`).
-Replace a changed graph/model through trusted `children replace`; ordinary
-decisions retain admitted pins and human gates. Do not invent child dependencies
-or automatic result binding.
+For parallel independent graphs, only when `implement/contractor.md` exists: follow
+its Child workflows section. Otherwise this step is `skip: no child workflows`.
 
 ## 8. Workstream walk
 

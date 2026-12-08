@@ -34,7 +34,7 @@ Principles are not skills, so they are not listed here; the router lists them.
 | `/document-review` | Use when explicitly invoking the legacy document-review entrypoint; spec and plan review is owned by review. |
 | `/grill-me` | Start a decision interview using the shared grilling workflow. |
 | `/grill-with-docs` | Start a grilling interview and record authorized domain terminology and architectural decisions. |
-| `/harness-publish` | Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — copy the shippable skills and agents, run the provider-neutrality and leak audits, regenerate the shipped router and Codex sidecars, rebuild the residue template, validate both manifests, bump the version. Root-only; never runs in adopted repos. |
+| `/harness-publish` | Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — stage the shippable skills as the plugin's template payload, run the provider-neutrality and leak audits, regenerate the shipped router and Codex sidecars, rebuild the residue template, validate both manifests, bump the version. Root-only; never runs in adopted repos. |
 | `/harness-scan` | Scan a reference harness for material upstream drift and missing capabilities. |
 | `/harness-status` | Quick upstream-drift status across all reference_harnesses submodules — what changed since our pinned commits. Fetches upstream refs without moving pinned commits. |
 | `/implement` | Run settled work through the implement playbook: a bead, a plan, a roadmap phase, all remaining phases, or a spec. Thin entry point. |

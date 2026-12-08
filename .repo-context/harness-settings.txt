@@ -6,5 +6,6 @@ repo-owned	harness-skill-compare
 repo-owned	harness-status
 repo-owned	in-progress
 repo-owned	mvp-mode/routes.md
+repo-owned	mvp-mode/playbooks/implement/contractor.md
 repo-owned	mvp-mode/playbooks/skill-curation.md
 repo-owned	mvp-mode/playbooks/skill-curation/

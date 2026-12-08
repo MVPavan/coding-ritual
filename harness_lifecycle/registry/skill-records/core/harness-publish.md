@@ -10,7 +10,7 @@ status: active
 ---
 # harness-publish
 
-Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — copy the shippable skills and agents, run the provider-neutrality and leak audits, regenerate the shipped router and Codex sidecars, rebuild the residue template, validate both manifests, bump the version. Root-only; never runs in adopted repos.
+Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — stage the shippable skills as the plugin's template payload, run the provider-neutrality and leak audits, regenerate the shipped router and Codex sidecars, rebuild the residue template, validate both manifests, bump the version. Root-only; never runs in adopted repos.
 
 <!-- registry:generated traits -->
 - `manual-root-only`: Run publishing as a manual, user-run step only in the source workshop, never in an adopted repo.
@@ -37,6 +37,7 @@ Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-07` **update** (2026-12-07-review-fixes:005): Defect fixes from an independent harness review (bead cr-r2pa.3.19; owner approval 2026-12-07, 'Go ahead'); coordinator-verified. Describes the current plugin …
 - `2026-11-20` **update** (2026-11-20-lifecycle-bug-fixes-r2:002): Critic round 1, finding 8: skill-catalog.py now needs PyYAML, which the project environment declares, so the publish preflight runs it as uv run python instead…
 - `2026-10-14` **adopt-merged** (2026-10-14-owner-review:001): Owner ruling: the 2026-08-11 merge target was never built, and the 2026-07-15 objections still hold (commit cadence, trunk and Conventional Commit defaults, de…
 <!-- /registry:generated history -->

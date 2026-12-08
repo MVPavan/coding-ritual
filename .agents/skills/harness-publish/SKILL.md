@@ -1,6 +1,6 @@
 ---
 name: harness-publish
-description: Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — copy the shippable skills and agents, run the provider-neutrality and leak audits, regenerate the shipped router and Codex sidecars, rebuild the residue template, validate both manifests, bump the version. Root-only; never runs in adopted repos.
+description: Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — stage the shippable skills as the plugin's template payload, run the provider-neutrality and leak audits, regenerate the shipped router and Codex sidecars, rebuild the residue template, validate both manifests, bump the version. Root-only; never runs in adopted repos.
 disable-model-invocation: true
 ---
 
@@ -37,8 +37,9 @@ Claude Code and Codex install. Publishing is a manual, user-run step.
    bash mvp-harness/plugins/mvp-plugin/scripts/publish-plugin.sh --check
    ```
 
-   Fix anything it reports **in this repo** (never in the plugin's `skills/` —
-   they are overwritten on publish), re-run the catalog check, return here.
+   Fix anything it reports **in this repo** (never in the plugin's
+   `template/agents/skills/`, which each publish overwrites), re-run the catalog
+   check, return here.
 
 3. **Publish.** Pick the bump from what changed (patch: text/fixes; minor: new
    or removed skills, behaviour changes; major: adopt/update contract change):
@@ -80,11 +81,13 @@ Claude Code and Codex install. Publishing is a manual, user-run step.
 |---|---|---|
 | `uncommitted changes` | source or plugin tree dirty | commit, or `--allow-dirty` with user consent |
 | `NOT NEUTRAL <file>:<line>` | a shipped line names a Claude-only tool / env var / `.claude/skills/…` path without a "Claude Code: … / Codex: …" two-branch | reword in this repo; allowlist only with a reason in `publish-manifest.txt` (`neutral` / `skip`) |
-| `expect skills N, found M` | the shipped set changed | if intended, edit `expect` in `publish-manifest.txt` |
-| `LEAK (…)` | project/machine string in a shipped file | genericise the source (`scripts/lib/genericize.sh` lists the sweep) |
-| `skill-catalog --check failed` | dead slash/path ref or sidecar drift in the shipped set | fix in this repo; plugin-owned skills (`adopt/update/doctor/harness-adopt`) are fixed in the plugin |
+| `expect template/agents/skills N, found M` (or `expect skills …`) | the shipped set (or the plugin-owned skills) changed | if intended, edit `expect` in `publish-manifest.txt` |
+| `LEAK (…)` | project/machine string in a shipped file | genericise the source, or add a `rewrite` rule to this repo's `harness_lifecycle/publish-scrub.txt` (the sweep and leak list `scripts/lib/genericize.sh` reads) |
+| `skill-catalog --check failed` | dead slash/path ref or sidecar drift in the shipped set | fix in this repo; plugin-owned skills (`adopt/update/doctor`) are fixed in the plugin |
+| `cannot scrub without the workshop's scrub list` | `harness_lifecycle/publish-scrub.txt` missing, or without a `rewrite` and a `leak` rule | restore it (its header gives the format) |
 | `claude plugin validate failed` | manifest schema | run it by hand for the detail |
 
-Never edit `mvp-harness/plugins/mvp-plugin/skills/` or `agents/` by hand — they
-are build output of this repo. Plugin-owned skills and `scripts/` are edited in
-the plugin.
+Never edit `mvp-harness/plugins/mvp-plugin/template/` by hand: its
+`agents/skills/` payload and residue are build output of this repo. The
+plugin-owned skills in its `skills/` (`adopt`, `update`, `doctor`) and its
+`scripts/` are edited in the plugin.
