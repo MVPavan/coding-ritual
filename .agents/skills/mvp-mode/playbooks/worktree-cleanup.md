@@ -1,28 +1,3 @@
----
-trigger: Stale Git worktrees to audit and prune.
-traits: [advisory-audit-bucket, prune-on-approval-gate]   # new; the second is a variant of irreversible-only-confirmation, every removal asks
-steps:
-  - id: worktree-cleanup#1
-    when: always
-    actions: [{trait: listed-worktree-audit}, {trait: base-ref-fallback-and-fetch}, {trait: remote-push-state}, {trait: pr-state-as-merge-signal}]   # the first new
-    loads: [{path: worktree-cleanup/audit.py}]
-  - id: worktree-cleanup#2
-    when: the audit ran
-    actions: [{trait: pinned-set-cross-check}]   # new
-  - id: worktree-cleanup#3
-    when: a worktree has uncommitted work
-    actions: [{trait: uncommitted-work-pause}]   # new; variant of unmerged-work-protection, for a worktree's uncommitted files
-  - id: worktree-cleanup#4
-    when: the audit left at least one candidate
-    actions: [{trait: removal-proposal}]   # new
-  - id: worktree-cleanup#5
-    when: the owner approved named worktrees
-    actions: [{trait: approved-worktree-prune}]   # new; variant of worktree-cleanup, not tied to a build and only as approved
-  - id: worktree-cleanup#6
-    when: every exit
-    actions: [{trait: cleanup-closeout}]   # new
----
-
 # Worktree cleanup
 
 For stale Git worktrees to audit and prune. Git only: simulators, editor state

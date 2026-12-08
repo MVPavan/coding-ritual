@@ -113,12 +113,19 @@ def traits_file_for(key: str) -> str:
 TraitEntry = OursTraitEntry | UpstreamTraitEntry
 
 
+def is_playbook_key(cfg: RegistryConfig, key: str) -> bool:
+    """`doc:<playbook file>`: an `ours.yaml` key holding a playbook's trigger,
+    traits and steps (unit-kinds St2), not a trait entry."""
+    return key.startswith("doc:") and cfg.is_playbook_path(key[len("doc:") :])
+
+
 def load_traits(cfg: RegistryConfig) -> tuple[dict[str, TraitEntry], list[str]]:
     """Parse every `traits/*.yaml`; an absent folder means empty (§2). `ours:`
     and `doc:` keys are ours entries, every other key an upstream entry. Each key
     sits in exactly one file, the one matching its source; a harness file needs
     the harness's catalog (check item 8). Files are read in name order, so
-    `out` keeps every file's key order."""
+    `out` keeps every file's key order. A playbook's `doc:` entry is left out:
+    `steps.load_playbooks` reads it."""
     folder = cfg.traits_dir
     if not folder.is_dir():
         return {}, []
@@ -152,6 +159,8 @@ def load_traits(cfg: RegistryConfig) -> tuple[dict[str, TraitEntry], list[str]]:
                 errors.append(
                     f"{name}: {key}: belongs in traits/{traits_file_for(key)}"
                 )
+            if is_playbook_key(cfg, key):
+                continue  # a playbook's entry: `steps.load_playbooks` reads it
             ours = key.startswith(("ours:", "doc:"))
             model: type[TraitEntry] = OursTraitEntry if ours else UpstreamTraitEntry
             try:

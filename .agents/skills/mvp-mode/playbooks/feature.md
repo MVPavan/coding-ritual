@@ -1,34 +1,3 @@
----
-trigger: New behaviour to design and build, with no settled plan to execute.
-traits: [lead-owns-design, contested-design-gate]   # new
-steps:
-  - id: feature#1
-    when: always
-    calls: [{to: "skill:how"}]
-  - id: feature#2
-    when: the change crosses a function boundary, two shapes pass the two-shape test, the person named a shape, or a person asked for a council
-    calls: [{to: "skill:model-council", when: "a person asked for a council; its branch delivers the sketch"}, {to: "skill:codebase-design", when: "no council was asked for; with two shapes it compares them by design-it-twice and recommends one"}]
-  - id: feature#3
-    when: always
-    actions: [{trait: throughput-checkpoint}]   # new
-  - id: feature#4
-    when: always
-    actions: [{trait: build-brief-shape}, {trait: implement-against-sketch}, {trait: shared-fix-ported}]   # the first and third new; the second when feature#2 sketched
-    calls: [{to: "skill:delegation", when: the router's delegation rule sends the code-writing to a subagent}, {to: "skill:review", when: feature#2 ran}]
-  - id: feature#5
-    when: feature#4 changed code
-    actions: [{trait: matching-surface-verify}]   # new
-  - id: feature#6
-    when: a dispute by the dispute test is open after feature#5
-    calls: [{to: "skill:interrogate", needs: [run-proven-finding], when: "a verified finding against the design returns to feature#2 and one against the build to feature#4"}]
-  - id: feature#7
-    when: every exit
-    actions: [{trait: build-closeout}]   # new
-  - id: feature#8
-    when: finished and verified with no open dispute, after feature#7
-    calls: [{to: "skill:land"}]
----
-
 # Feature
 
 For new behaviour to design and build, with no settled plan to execute. A plan or

@@ -262,12 +262,11 @@ def test_principle_is_a_routed_file_not_a_skill_folder(
     cfg = _baseline(tmp_path)
     name = "principle-example"
     _write_record(cfg, name, "engineering", "Design", "Architecture")
-    playbook = cfg.playbooks_dir / "route.md"  # type: ignore[attr-defined]
-    playbook.parent.mkdir(parents=True)
-    playbook.write_text(
+    _steps()._write_playbook(
+        cfg,
+        "route",
         "---\ntrigger: Route it.\nsteps:\n  - id: route#1\n    when: always\n"
         f'    calls: [{{to: "skill:{name}"}}]\n---\n# Route\n',
-        encoding="utf-8",
     )
 
     def check_output() -> str:
@@ -2870,6 +2869,12 @@ def _rename(cfg: object, old: str, new: str) -> int:
     return cli.cmd_record(cfg, _rec_ns(json=json.dumps(fields)))  # type: ignore[arg-type]
 
 
+def _mend() -> str:
+    """The `fix` fixture playbook as `mend`."""
+    fix: str = _steps().FIX
+    return fix.replace("fix#", "mend#").replace("fix/notes", "mend/notes")
+
+
 def _renamed_playbook(base: Path, *, rename: bool = True) -> object:
     """`fix` holds a whole-capability `adopt-merged` (shaped like
     `2026-11-02-pilot-2:013`) and the adopted trait `gate`. Its file and
@@ -2904,8 +2909,8 @@ def _renamed_playbook(base: Path, *, rename: bool = True) -> object:
     folder = cfg.playbooks_dir  # type: ignore[attr-defined]
     (folder / "fix").rename(folder / "mend")
     (folder / "fix.md").unlink()
-    mend = st.FIX.replace("fix#", "mend#").replace("fix/notes", "mend/notes")
-    st._write_playbook(cfg, "mend", mend)
+    st._set_entry(cfg, st.FIX_PATH, None)  # the entry moves with its file
+    st._write_playbook(cfg, "mend", _mend())
     assert st._record(cfg, "add", new) == 0
     if rename:
         assert _rename(cfg, old, new) == 0
@@ -2947,8 +2952,7 @@ def test_a_renamed_playbook_keeps_its_adoptions(
         return str(st.status.provisions(context)[gate])
 
     assert label() == "delivered"
-    mend = (cfg.playbooks_dir / "mend.md").read_text()  # type: ignore[attr-defined]
-    st._write_playbook(cfg, "mend", mend.replace("[gate]", "[]"))
+    st._write_playbook(cfg, "mend", _mend().replace("[gate]", "[]"))
     assert st._record(cfg, "update", new, withdraws=[gate]) == 0
     assert cli.cmd_build(cfg, _ns()) == 0  # type: ignore[arg-type]
     assert cli.cmd_check(cfg, _ns()) == 0, capsys.readouterr().err  # type: ignore[arg-type]

@@ -18,7 +18,9 @@ from curation.registry.loaders import load_traits, unit_file
 from curation.registry.models import Event, TraitDefinition
 from curation.registry.steps import (
     CALL_KINDS,
+    OURS_WHERE,
     Playbook,
+    playbook_entry_paths,
     playbook_files,
     playbook_tree_hash,
 )
@@ -55,7 +57,7 @@ def _callee_traits(
     to: str, playbooks: dict[str, Playbook], held: dict[str, set[str]]
 ) -> set[str] | None:
     """The callee's own trait list: a skill's or principle's `ours:` entry, a
-    playbook's frontmatter list; None when it has none."""
+    playbook's entry; None when it has none."""
     kind, _, name = to.partition(":")
     if kind == "playbook":
         book = playbooks.get(name)
@@ -148,7 +150,8 @@ def playbook_ledger_errors(cfg: RegistryConfig, events: list[Event]) -> list[str
     be retired; a removed playbook's is its `retire`, and its file must be gone
     (`reuse_errors` checks that the retire follows an `add` or `update`). Only
     effective events are read, so a sealed event is corrected by superseding
-    it."""
+    it. A playbook's `traits/ours.yaml` entry needs its file, unless the
+    ledger retires the playbook."""
     live = live_events(events)
     current = effective_by_subject(live)
     effective = {
@@ -191,12 +194,25 @@ def playbook_ledger_errors(cfg: RegistryConfig, events: list[Event]) -> list[str
             )
         elif event.target_tree_hash is None:
             errors.append(f"{event.id}: {subject} has no `target_tree_hash`")
+    for rel in sorted(playbook_entry_paths(cfg)):
+        if (cfg.repo_root / rel).is_file():
+            continue
+        end = current.get(f"doc:{rel}")
+        if end is None or end.kind != "retire":
+            errors.append(
+                f"{OURS_WHERE}: doc:{rel}: no such playbook file; move the entry "
+                f"with its file, or `record` a `retire` (README §4b)"
+            )
     for file in playbook_files(cfg):
         rel = str(file.relative_to(cfg.repo_root))
         found = effective.get(f"doc:{rel}")
         if found is None:
             errors.append(f"{rel}: no ledger event; `record` an `add` (README §4b)")
-        elif found.target_tree_hash not in (None, playbook_tree_hash(cfg, rel)):
+        elif found.target_tree_hash is None:
+            continue
+        elif (now := playbook_tree_hash(cfg, rel)) is None:
+            continue  # an invalid entry: `load_playbooks` reports it
+        elif found.target_tree_hash != now:
             errors.append(
                 f"{rel}: changed since {found.id}; `record` an `update` (README §4b)"
             )

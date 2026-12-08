@@ -10,7 +10,7 @@ from unittest import mock
 import pytest
 import yaml
 
-from curation.registry import loaders, steps
+from curation.registry import loaders
 
 DUPLICATE = "a: 1\nb: 2\na: 3\n"
 
@@ -26,9 +26,9 @@ def test_non_strict_load_keeps_last_duplicate_like_safe_load() -> None:
 
 def test_a_tab_after_a_key_is_refused_in_playbook_metadata() -> None:
     # libyaml accepts this; the pure-Python loader the registry uses does not.
-    text = "---\ntrigger:\tPlanning.\nsteps: []\n---\n# P\n"
-    with pytest.raises(ValueError, match="cannot start any token"):
-        steps.parse_playbook("p", "p.md", text)
+    text = "doc:p.md:\n  trigger:\tPlanning.\n  steps: []\n"
+    with pytest.raises(yaml.YAMLError, match="cannot start any token"):
+        loaders.load_yaml(text)
 
 
 def test_identical_content_is_parsed_once() -> None:

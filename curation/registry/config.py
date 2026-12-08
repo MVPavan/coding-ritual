@@ -53,6 +53,15 @@ class RegistryConfig(StrictModel):
         """Our playbooks, reached only through the router (unit-kinds B1)."""
         return self.skills_dir / "mvp-mode" / "playbooks"
 
+    def is_playbook_path(self, rel: str) -> bool:
+        """`rel` is a playbook file's repository path in its one normalised
+        spelling: `<playbooks_dir>/<name>.md`, never a reference below it."""
+        path = Path(rel)
+        if ".." in path.parts or path.as_posix() != rel or not rel.endswith(".md"):
+            return False
+        folder = self.playbooks_dir.relative_to(self.repo_root).parts
+        return path.parts[:-1] == folder
+
     @property
     def principles_dir(self) -> Path:
         """Our principles, read by path through the router (unit-kinds P7)."""

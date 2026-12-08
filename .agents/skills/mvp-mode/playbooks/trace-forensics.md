@@ -1,28 +1,3 @@
----
-trigger: An artifact captured earlier (trace, profile, heap dump, core) to explain, with no fix wanted.
-traits: [fixed-artifact-gate, no-fix-handback]   # new; variant of diagnosis-only, with no instrumentation allowed
-steps:
-  - id: trace-forensics#1
-    when: always
-    actions: [{trait: artifact-format-load}]   # new
-    calls: [{to: "skill:delegation", when: parsing the artifact would flood this session's context}]
-  - id: trace-forensics#2
-    when: the artifact is not already in a form that can be queried
-    actions: [{trait: queryable-dump-first}]   # new
-  - id: trace-forensics#3
-    when: always
-    actions: [{trait: narrow-by-artifact-shape}]   # new
-  - id: trace-forensics#4
-    when: a cause has been narrowed to a frame, object or thread
-    actions: [{trait: source-attribution-or-gap}]   # new
-  - id: trace-forensics#5
-    when: a cause has been narrowed to a frame, object or thread
-    actions: [{trait: paired-capture-confirmation}]   # new; a paired capture confirms, otherwise the finding is labelled a hypothesis
-  - id: trace-forensics#6
-    when: every exit
-    actions: [{trait: forensics-closeout}]   # new
----
-
 # Trace forensics
 
 For an artifact captured earlier, such as a trace, profile, heap dump or core,

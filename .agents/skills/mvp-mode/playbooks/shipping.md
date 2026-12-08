@@ -1,28 +1,3 @@
----
-trigger: A request to merge, land or ship open pull requests (one or a stack) once each is independently verified.
-traits: [shipping-merge-grant, contiguous-verified-run, hands-off-while-landing, full-pr-url]
-steps:
-  - id: shipping#1
-    when: always, before any write to the forge, a branch or the tracker
-    actions: [{trait: stack-wide-claim}, {trait: stack-snapshot-before-writes}]
-    calls: [{to: "skill:beads", when: before the run's first bead write}]
-  - id: shipping#2
-    when: a pull request has an earlier verdict
-    actions: [{trait: verdict-reuse-on-tree}, {trait: owner-accepted-named-risk}]   # the second only when the owner accepts a FAIL's findings
-  - id: shipping#3
-    when: each unmerged pull request from the bottom with no verdict shipping#2 could reuse
-    actions: [{trait: independent-user-run-verdict}, {trait: edit-pass-before-posting}, {trait: verdict-on-pr-and-bead}]
-    calls: [{to: "skill:delegation", when: "the reviewer role, briefed to run the change as a user would, against its base"}, {to: "skill:unslop", when: "on the verdict record's prose, before it is first posted"}]
-  - id: shipping#4
-    when: the verified run holds at least one pull request
-    actions: [{trait: verdict-receipts-before-merge}, {trait: rollback-plan-before-risky-merge}, {trait: edit-pass-before-posting}, {trait: trunk-ancestor-before-merge}, {trait: direct-merge-mutation-at-verified-head}, {trait: bottom-up-merge-read-back}, {trait: pinned-lease-child-move}, {trait: bounded-background-wait}, {trait: event-wait-with-fresh-read}]
-    calls: [{to: "skill:unslop", when: "on a missing receipt's prose, before it is posted from the record"}]
-  - id: shipping#5
-    when: every exit
-    actions: [{trait: merge-evidence-bead-close}]
-    calls: [{to: "skill:tracker", when: "a pull request was read back as merged and Beads is in use"}]
----
-
 # Shipping
 
 For a request to merge, land or ship open pull requests, one or a stack. Each

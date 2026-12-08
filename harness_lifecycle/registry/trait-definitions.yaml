@@ -7861,7 +7861,7 @@ placement-vs-description:
   distinct_from: [artifact-owned-placement]
   note: "artifact-owned-placement decides the coordinate; this says where the coordinate and the behaviour are each written."
 skill-entries-with-change:
-  definition: "Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's frontmatter and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record."
+  definition: "Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's traits/ours.yaml entry and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record."
   placement: {domain: core, stage: Improvement, substage: Codification}
   distinct_from: [ledger-view-no-hand-edit, registry-check-on-change]
   note: "ledger-view-no-hand-edit forbids editing a ledger's human view and registry-check-on-change runs the check; this keeps a skill's own registry entries in the same change as the skill and rebuilds its records from them."

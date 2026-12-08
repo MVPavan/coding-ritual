@@ -147,7 +147,7 @@ def _fill_playbook_hash(
             f"refused: {subject} is not a playbook file; a `doc:` subject on `add` "
             f"or `update` names a file directly in {folder}/"
         )
-    now = playbook_tree_hash(cfg, rel)
+    now = _valid_playbook_hash(cfg, rel)
     if data.setdefault("target_tree_hash", now) != now:
         raise SystemExit(
             f"refused: `target_tree_hash` is computed by `record`; it is {now}"
@@ -159,6 +159,17 @@ def _fill_playbook_hash(
         raise SystemExit(
             f"refused: {subject} is unchanged since {prior.id}; nothing to record"
         )
+
+
+def _valid_playbook_hash(cfg: RegistryConfig, rel: str) -> str:
+    """A playbook's tree hash; refused while its entry does not validate."""
+    now = playbook_tree_hash(cfg, rel)
+    if now is None:
+        raise SystemExit(
+            f"refused: doc:{rel}: its traits/ours.yaml entry does not validate; "
+            f"run `check` for the error"
+        )
+    return now
 
 
 def _check_playbook_rename(cfg: RegistryConfig, subject: str, new: object) -> None:
@@ -292,7 +303,7 @@ def _target_hash(cfg: RegistryConfig, target: str, events: list[Event]) -> str:
         if not file.is_file():
             raise SystemExit(f"{target}: no such file to hash")
         if doc_holder_kind(cfg, rel) == "playbook":
-            return playbook_tree_hash(cfg, rel)
+            return _valid_playbook_hash(cfg, rel)
         return _doc_tree_hash(rel, file.read_bytes())
     found = _our_tree_hashes(build_ours(cfg)).get(target)
     if found is None:

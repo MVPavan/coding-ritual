@@ -1,38 +1,3 @@
----
-trigger: A reported defect (a slowdown since a known-good point included), failing check or flaky test to diagnose and fix with proof.
-traits: [confirmed-cause-gate, stated-unattended-gate, unattended-not-started]   # the first new; variant of owning-fix without the owning layer, which AGENTS.md holds
-steps:
-  - id: bug-fix#1
-    when: a deterministic failing command, run as reported, shows the failure and its output points at the cause; never a flaky failure, nor a cause found by reading code or rerunning in a loop
-    actions: [{trait: obvious-cause-skip}]   # new
-  - id: bug-fix#2
-    when: bug-fix#1 did not skip it
-    actions: [{trait: long-hunt-test}, {trait: bounded-background-wait}]
-    calls: [{to: "skill:how", when: the failing subsystem is unfamiliar}, {to: "skill:why", when: the failure may be a regression}, {to: "skill:systematic-debugging"}]
-  - id: bug-fix#3
-    when: the cause is confirmed
-    actions: [{trait: existing-check-as-proof}, {trait: report-missing-proof}, {trait: missing-seam-finding}, {trait: scoped-instance-fix}, {trait: implement-against-sketch}]   # the first when step 1's failing check already fails for the reported reason; the second and third only when no regression check is feasible, and the third only when no seam can hold one; the fourth always; the fifth when the fix was sketched
-    calls: [{to: "skill:codebase-design", when: the fix crosses a function boundary}, {to: "skill:tdd", when: step 1's failing check does not already fail for the reported reason and a durable regression check is feasible}]
-    loads: [{path: bug-fix/timing-flakes.md, when: the cause is a timing flake}]
-  - id: bug-fix#4
-    when: bug-fix#3 changed code
-    actions: [{trait: rerun-original-repro}, {trait: bounded-background-wait}]   # the first new; variant of regression-check, the rerun alone
-  - id: bug-fix#5
-    when: around bug-fix#3 and bug-fix#4
-    actions: [{trait: attempt-log}, {trait: revert-ineffective-experiments}, {trait: two-failure-stop}]
-  - id: bug-fix#6
-    when: bug-fix#4 passed and the confirmed cause was invalid data or wrong state that crossed several layers
-    actions: [{trait: defense-in-depth-hardening}]
-    loads: [{path: bug-fix/hardening.md}]
-  - id: bug-fix#7
-    when: every exit
-    actions: [{trait: closeout}, {trait: preserve-reproducers}, {trait: always-on-signal}, {trait: post-fix-prevention}]   # always-on-signal only when finding the cause took a deep investigation; post-fix-prevention, new, only when the cause was confirmed
-    calls: [{to: "skill:build-a-lever", when: the person approves a proposed type or check}, {to: "skill:authoring-for-agents", when: the person approves a proposed instruction}]
-  - id: bug-fix#8
-    when: the Fixed exit, after bug-fix#7
-    calls: [{to: "skill:land"}]
----
-
 # Bug fix
 
 For a reported defect (a slowdown since a known-good point included), a

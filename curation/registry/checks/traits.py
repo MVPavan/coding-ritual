@@ -91,8 +91,7 @@ def doc_holder_kind(cfg: RegistryConfig, rel: str) -> DocHolderKind | None:
         return "agents"
     if len(parts) == 2 and parts[0] == ".repo-context":
         return "project-document"
-    playbooks = cfg.playbooks_dir.relative_to(cfg.repo_root).parts
-    if parts[:-1] == playbooks and rel.endswith(".md"):
+    if cfg.is_playbook_path(rel):
         return "playbook"
     return None
 
@@ -100,17 +99,10 @@ def doc_holder_kind(cfg: RegistryConfig, rel: str) -> DocHolderKind | None:
 def _doc_key_errors(cfg: RegistryConfig, key: str, entry: OursTraitEntry) -> list[str]:
     """A `doc:` entry of traits/ours.yaml names `AGENTS.md` or a
     `.repo-context/<file>` that exists, and its `tree_hash` is current
-    (stages-design 1.4-1.5, check item 5). A playbook is a `doc:` holder too,
-    but its list is its frontmatter (St2), never an entry here."""
+    (stages-design 1.4-1.5, check item 5). A playbook's entry has its own
+    shape and is read by `steps.load_playbooks`, never as one of these."""
     rel = key[len("doc:") :]
     kind = doc_holder_kind(cfg, rel)
-    if kind == "playbook":
-        return [
-            (
-                f"traits/ours.yaml: {key}: a playbook's traits live in its "
-                f"frontmatter, not here"
-            )
-        ]
     if kind is None:
         return [
             (
@@ -511,7 +503,7 @@ def _check_trait_level(
     # must be listed by an active target skill in traits/ours.yaml — independently of
     # the trait's current upstream ruling (review #5, #6), per resolved target.
     # The resolved destination, so a skill merged into a playbook is checked
-    # against that playbook's frontmatter (plan 40 §5a 3).
+    # against that playbook's entry (plan 40 §5a 3).
     for (subject, target), adopt in retained_adoptions(events, forward).items():
         if target and target.startswith("doc:"):
             # A `doc:` holder lists it too (Acceptance 4); a missing inventory

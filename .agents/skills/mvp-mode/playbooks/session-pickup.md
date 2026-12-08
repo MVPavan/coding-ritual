@@ -1,25 +1,3 @@
----
-trigger: A request to resume work a prior session or agent left, where this conversation does not already hold its state.
-traits: [pickup-read-only-gate]   # new; variant of read-only-answer-gate, ending at a resume point
-steps:
-  - id: session-pickup#1
-    when: always
-    actions: [{trait: locate-prior-trail}]   # new
-    calls: [{to: "skill:delegation", when: "the router's delegation rule sends reading a long trail to a subagent, in its explorer role"}]
-  - id: session-pickup#2
-    when: session-pickup#1 found one trail
-    actions: [{trait: verify-inherited-state}]   # new; variant of primary-evidence-check, with a stop on a false state
-  - id: session-pickup#3
-    when: session-pickup#2 found no contradiction
-    actions: [{trait: skip-needs-proof}, {trait: resume-point-named}]   # new
-  - id: session-pickup#4
-    when: session-pickup#3 named a resume point
-    actions: [{trait: pickup-verdict}, {trait: resumed-run-handover}]   # new
-  - id: session-pickup#5
-    when: every exit
-    actions: [{trait: read-only-closeout}]
----
-
 # Session pickup
 
 For resuming work a prior session or agent left, when this conversation does not already

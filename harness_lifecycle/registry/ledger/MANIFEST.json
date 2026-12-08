@@ -91,6 +91,8 @@
     "2026-11-25-shipped-neutrality.jsonl": "53592e10ac45d62484c01773e9c4e73ef2b9c9909daf0c9fe8f295931f4ffc31",
     "2026-11-27-prose-pass.jsonl": "8c92fee8d52e4d4e5ad5881e2ecc54db46a8ec18b78584b2d6344e6d961479f3",
     "2026-12-07-review-fixes.jsonl": "61a6ccdcf2e0c73a1452e98c14c9d1f91eee48a87afd979eb461c52ace1f04db",
+    "2026-12-08-playbook-metadata-fixes.jsonl": "a2df224619829b361a166a2f289c0de1a954d2076fd56ebbfabd9613253de929",
+    "2026-12-08-playbook-metadata.jsonl": "acbb53d61434cd80ac7145dd608a658eed95144bac0864d30d642f54f2a621c6",
     "2026-12-08-skill-router-removal.jsonl": "63924913819d9f3e593e070f6619d3d7987b0139612059c97e23fad97782bdea"
   },
   "round_order": [
@@ -184,7 +186,9 @@
     "2026-11-25-retire-agents.jsonl",
     "2026-11-27-prose-pass.jsonl",
     "2026-12-07-review-fixes.jsonl",
-    "2026-12-08-skill-router-removal.jsonl"
+    "2026-12-08-skill-router-removal.jsonl",
+    "2026-12-08-playbook-metadata.jsonl",
+    "2026-12-08-playbook-metadata-fixes.jsonl"
   ],
   "reports": {
     "harness_lifecycle/registry/reviews/2026-10-30-upstream-mattpocock_skills-5beb35b.yaml": "fb413772a75f116bd9baeaa06b6e414fe59978c654a951cb53345f17459d7597",

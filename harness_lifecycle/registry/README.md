@@ -17,7 +17,7 @@ registry/
 ├── skills.yaml                    # our skills: placement, family, aliases, status, boundary (§3)
 ├── trait-definitions.yaml         # the trait vocabulary (§4a)
 ├── traits/
-│   ├── ours.yaml                  # our skills' trait lists, plus doc: entries (§4a)
+│   ├── ours.yaml                  # our skills' trait lists, plus doc: entries (§4a, §4b)
 │   └── <harness>.yaml             # one per reference harness: entries and analyses (§4a)
 ├── trait-sharing.yaml             # why our skills share a trait (§4a)
 ├── trait-policy.yaml              # standing stances on traits (§4a)
@@ -190,8 +190,9 @@ independent-expectations:
 A definition no skill lists is valid: it records a trait we declined.
 
 **`traits/`**, who has what. `traits/ours.yaml` holds our skills and the
-`doc:` entries; `traits/<harness>.yaml` holds that harness's skills. A key
-appears in one file only.
+`doc:` entries, a playbook's included (its own shape, §4b);
+`traits/<harness>.yaml` holds that harness's skills. A key appears in one file
+only.
 
 ```yaml
 # traits/ours.yaml
@@ -220,7 +221,7 @@ mattpocock_skills:skill:skills/engineering/tdd:
 
 | Field | Where | Meaning |
 |---|---|---|
-| key | both | `ours:<skill>`, `doc:AGENTS.md`, `doc:.repo-context/<file>`, or the catalog id `<repo>:<logical_id>`. A playbook is a holder too (§4b), but never a key here |
+| key | both | `ours:<skill>`, `doc:AGENTS.md`, `doc:.repo-context/<file>`, or the catalog id `<repo>:<logical_id>`. A playbook's `doc:<path>` key is here too, holding the fields of §4b (`trigger`, `traits`, `steps`) and no `tree_hash` |
 | `tree_hash` | ours entries, each analysis | sha256 over the folder's files that git does not ignore (one file for `doc:` or a principle); for ours, `check` fails when it is stale |
 | `accepted`, `proposed` | upstream | analysis shas; at least one set; they differ. Only the pointers move |
 | `analyses` | upstream | one immutable trait list per sha |
@@ -327,21 +328,25 @@ approval-pause-on-routine-step:
 
 A **playbook** (`.repo-context/unit-kinds.md` §3) is a file directly in
 `.claude/skills/mvp-mode/playbooks/`; files in its subfolders are its
-references, never playbooks. Its frontmatter is the one source of its
-trigger, its own traits and its ordered steps (St2):
+references, never playbooks. The file holds only what an agent reads. Its
+entry in `traits/ours.yaml`, keyed `doc:<its path>` and kept with the other
+playbooks' in one commented section, is the one source of its trigger, its own
+traits and its ordered steps (St2). The entry has no `tree_hash`: the
+playbook's ledger event holds its hash (below). A `#` comment carries a
+curation note on the line it follows.
 
 ```yaml
----
-trigger: A reported defect, failing check or flaky test to fix with proof.
-traits: [confirmed-cause-gate]          # gates and ordering rules (T3)
-steps:                                  # excerpt: one of seven
-  - id: bug-fix#3                       # <playbook>#<position>
-    when: the cause is confirmed        # the whole step's condition
-    actions: [{trait: report-missing-proof}]
-    calls:
-      - {to: "skill:tdd", when: a regression check is feasible}
-    loads: [{path: bug-fix/timing-flakes.md, when: the cause is a timing flake}]
----
+# traits/ours.yaml
+doc:.claude/skills/mvp-mode/playbooks/bug-fix.md:
+  trigger: A reported defect, failing check or flaky test to fix with proof.
+  traits: [confirmed-cause-gate]          # gates and ordering rules (T3)
+  steps:                                  # excerpt: one of seven
+    - id: bug-fix#3                       # <playbook>#<position>
+      when: the cause is confirmed        # the whole step's condition
+      actions: [{trait: report-missing-proof}]
+      calls:
+        - {to: "skill:tdd", when: a regression check is feasible}
+      loads: [{path: bug-fix/timing-flakes.md, when: the cause is a timing flake}]
 ```
 
 | Field | Required | Meaning |
@@ -357,8 +362,10 @@ steps:                                  # excerpt: one of seven
 
 A step has at least one action, call or load. Two format points are decided:
 
-1. **The step list lives in the frontmatter**, machine-read, with the body
-   saying the same in prose; nothing else lists steps (St2).
+1. **The step list lives in the playbook's registry entry**, machine-read,
+   with the file's body saying the same in prose; nothing else lists steps
+   (St2). The file never opens with a `---` metadata block: `check` fails on
+   one, and the plugin publish refuses to ship one.
 2. **Calls name units by kind and name** (`skill:`, `playbook:`), as the
    router does. A reference is a load by path relative to its playbook, so
    the installed text never depends on the repository layout. The registry
@@ -366,7 +373,9 @@ A step has at least one action, call or load. Two format points are decided:
    trait holder, and each load in `STEPS.md`.
 
 Parsing is strict: an unknown field, a wrong type or a duplicate key fails,
-as for the trait files (§4a). `check` also fails when a step's ID is not its
+as for the trait files (§4a). `check` fails when a playbook file has no entry,
+and when an entry has no file unless the ledger retires that playbook (move
+the entry with a renamed file). It also fails when a step's ID is not its
 position, a trait (playbook, action or a call's `needs`) is undefined or
 listed twice in one list, a call names no skill folder or playbook, or a load
 is not a file under the calling playbook's own folder `playbooks/<name>/`
@@ -374,15 +383,17 @@ is not a file under the calling playbook's own folder `playbooks/<name>/`
 
 **A playbook holds traits** (T1, T3): its own `traits` and its steps'
 `actions`, never a callee's. Its holder key is `doc:<its path>`, the same
-key a ledger adopt into it targets; that list comes from the frontmatter, so
-a `traits/ours.yaml` entry for a playbook fails `check`. A skill's `tree_hash`
+key a ledger adopt into it targets; that list comes from its entry, whose
+shape is the playbook's, so a skill-shaped entry (`tree_hash`, `traits`,
+`notes`) for a playbook fails `check`. A skill's `tree_hash`
 leaves out what its playbooks own, ours and upstream alike: each direct `*.md` in
 `playbooks/`, and `playbooks/<name>/` beside a `playbooks/<name>.md`. Any other
 file there stays in the skill's hash and assets, so its edit shows on the skill;
 an upstream playbook edit shows in `gap` through that playbook's own catalog
 entry (§4).
-A playbook's own hash covers its file and its `playbooks/<name>/` folder, so a
-reference edit counts, and is stored on its latest ledger event (below); its
+A playbook's own hash covers its file, its `playbooks/<name>/` folder and its
+entry as parsed (a comment is no change), so a reference or metadata edit
+counts as a body edit does, and is stored on its latest ledger event (below); its
 lists are read live, so its changes show in `steps diff` and in `TRAITS.md` and
 `STEPS.md`, which `check` keeps current. Playbooks appear in
 `TRAITS.md` and in the shared-traits set beside our skills and `AGENTS.md`,
@@ -634,9 +645,9 @@ are in §5c.
   `adopt`: the skill must keep the trait listed until it is withdrawn.
   Withdrawal is per source: withdrawing one upstream subject never forces
   removing a trait another adoption still needs. An adoption into a `doc:`
-  target needs that document to list the trait: `AGENTS.md` and a
-  `.repo-context/<file>` through their `traits/ours.yaml` entry, a playbook
-  through its frontmatter, never an entry (§4b). Of these only a playbook has
+  target needs that document to list the trait: `AGENTS.md`, a
+  `.repo-context/<file>` and a playbook through their `traits/ours.yaml`
+  entry, a playbook's in its own shape (§4b). Of these only a playbook has
   an `update`, so only it can withdraw one; `AGENTS.md` and a
   `.repo-context/<file>` keep what they adopted.
 - **Corrections.** Superseded events never operate: a superseded `merge`,

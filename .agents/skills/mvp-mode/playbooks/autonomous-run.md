@@ -1,32 +1,3 @@
----
-trigger: A request to keep working without further prompting until a stated, checkable condition holds, with no settled plan to execute.
-traits: [stated-unattended-gate, human-reads-before-merge]
-steps:
-  - id: autonomous-run#1
-    when: always
-    actions: [{trait: exit-predicate-first}, {trait: run-limits-first}, {trait: question-task-trigger}, {trait: question-task-effects}, {trait: question-task-successor}, {trait: question-human-reentry}, {trait: question-duplicate-runs}, {trait: design-done-all-answered}, {trait: question-source-dedupe}]
-  - id: autonomous-run#2
-    when: autonomous-run#1 fixed a checkable predicate
-    actions: [{trait: unattended-isolation}, {trait: worktree-environment-proof}]   # both only when stated unattended
-    calls: [{to: "skill:decision-trail", when: "extra columns seq, predicate, branch, head, tree; the first row is the baseline, before any edit; this one whole call stays open through autonomous-run#6"}]
-  - id: autonomous-run#3
-    when: the trail holds its baseline row, and the request is stated unattended or names a limit
-    calls: [{to: "skill:wake", when: "one whole call, opened once, stays open through autonomous-run#6"}]
-  - id: autonomous-run#4
-    when: once per iteration, entered from autonomous-run#2, autonomous-run#3 or autonomous-run#5
-    actions: [{trait: read-trail-first}, {trait: unexplained-change-stop}, {trait: bounded-background-wait}, {trait: smallest-evidenced-change}, {trait: deterministic-gates-every-run}, {trait: revert-ineffective-experiments}, {trait: row-then-checkpoint}, {trait: discovery-scope-split}]
-    calls: [{to: "skill:delegation", when: an attended run and the router's delegation rule sends the iteration to a subagent; told not to stage}]
-  - id: autonomous-run#5
-    when: after each iteration; in this order, predicate met, a limit hit, or a dead end goes to autonomous-run#6, and anything else returns to autonomous-run#4
-    actions: [{trait: limit-bounded-hold}, {trait: category-pivot}]
-  - id: autonomous-run#6
-    when: every exit, including a closing return from the timer
-    actions: [{trait: autonomous-closing-settle}, {trait: autonomous-closeout}, {trait: cold-automated-review-run}]
-  - id: autonomous-run#7
-    when: an attended Met exit with this run's changes in the working tree, after autonomous-run#6
-    calls: [{to: "skill:land"}]
----
-
 # Autonomous run
 
 For a request to keep working by yourself until a stated, checkable condition holds, with no

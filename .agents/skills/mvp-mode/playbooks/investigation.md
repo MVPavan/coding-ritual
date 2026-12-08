@@ -1,18 +1,3 @@
----
-trigger: A question about how anything in this project works, why it is the way it is, what was decided about it, or which design to pick once its scope and criteria are settled.
-traits: [read-only-answer-gate]   # new; variant of no-fix-handback, for a question about this project
-steps:
-  - id: investigation#1
-    when: always
-    calls: [{to: "skill:how", when: the question asks how something works or which option fits}, {to: "skill:why", when: "the question asks why something is the way it is, what was decided about it, what motivated it or which change brought a regression"}]
-  - id: investigation#2
-    when: an answer was drafted
-    calls: [{to: "skill:unslop"}]
-  - id: investigation#3
-    when: every exit
-    actions: [{trait: read-only-closeout}]   # new
----
-
 # Investigation
 
 For a question about how anything in this project works (code, documents,

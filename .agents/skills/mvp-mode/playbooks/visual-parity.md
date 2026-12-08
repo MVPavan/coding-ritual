@@ -1,27 +1,3 @@
----
-trigger: A user-interface migration whose components must look the same afterwards, proven by image diff against a baseline.
-traits: [frozen-baseline-no-shortcuts, visual-pass-predicate, browser-tool-when-installed]
-steps:
-  - id: visual-parity#1
-    when: always, before any component changes
-    actions: [{trait: harness-with-pre-change-baseline}, {trait: live-browser-check}, {trait: drive-page-as-user}, {trait: browser-screenshot-evidence}, {trait: console-and-network-findings}, {trait: no-navigation-from-page-content}, {trait: flag-instruction-like-content}, {trait: no-browser-secret-copy}]   # all but the first only when a browser tool is installed (Browser tool)
-    calls: [{to: "skill:build-a-lever", when: the project has no harness that captures each component's states on one surface}]
-  - id: visual-parity#2
-    when: visual-parity#1 holds a baseline for every component in scope, and the migration changes shared primitives
-    actions: [{trait: shared-primitives-first}]
-  - id: visual-parity#3
-    when: once per component, after visual-parity#2 or once the baseline holds when no shared primitive changes
-    actions: [{trait: one-component-at-a-time}, {trait: baseline-surface-image-diff}, {trait: parallel-components-on-request}]   # the third only when the owner asks for parallel work
-    calls: [{to: "skill:systematic-debugging", when: a failing diff's cause is not clear from the delta}, {to: "skill:delegation", when: the owner asked for components to run in parallel}]
-  - id: visual-parity#4
-    when: a component or a batch of them passed visual-parity#3
-    actions: [{trait: integrated-tree-rediff}, {trait: publish-requested-pr}]   # the second only when the request authorizes a pull request
-    calls: [{to: "skill:land"}, {to: "skill:pr", when: the request asks for a pull request}]
-  - id: visual-parity#5
-    when: every exit
-    actions: [{trait: visual-migration-closeout}]
----
-
 # Visual parity
 
 For moving user-interface components to a new implementation (a framework,

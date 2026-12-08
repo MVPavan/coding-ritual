@@ -1,30 +1,3 @@
----
-trigger: A measured or reported slowness or resource cost to fix once against a target, with no settled plan to execute.
-traits: [measurement-tied-fix-gate]   # new
-steps:
-  - id: perf-issue#1
-    when: always
-    calls: [{to: "skill:performance-optimization", when: this one whole call stays open through perf-issue#4; its steps 1-3 and vetting run here}]
-  - id: perf-issue#2
-    when: the vetted baseline misses the target
-    calls: [{to: "skill:how", when: the located cost's code is unfamiliar}]
-  - id: perf-issue#3
-    when: the vetted baseline misses the target; this is the skill's step 4, one candidate at a time
-    actions: [{trait: implement-against-sketch}]   # when perf-issue#3 sketched
-    calls: [{to: "skill:codebase-design", when: the change crosses a function boundary}, {to: "skill:delegation", when: the router's delegation rule sends the code-writing to a subagent; one brief per factor}, {to: "skill:review", when: a sketch ran}]
-  - id: perf-issue#4
-    when: perf-issue#3 attempted a change to code, configuration or runtime settings; this is the skill's step 5; until the target is met on the retained state, the next candidate (a within-noise one reversed) returns to perf-issue#3; with no valid matching-surface comparison, perf-issue#5
-    actions: [{trait: paired-artifact-diff}]   # new
-    calls: [{to: "skill:delegation", when: parsing the artifacts would flood this session's context}]
-  - id: perf-issue#5
-    when: every exit
-    actions: [{trait: build-closeout}]
-  - id: perf-issue#6
-    when: finished, with a comparison past noise on the matching surface, after perf-issue#5
-    actions: [{trait: measurement-in-commit-body}]   # new
-    calls: [{to: "skill:land"}]
----
-
 # Perf issue
 
 For a measured or reported slowness or resource cost to fix once against a target,

@@ -46,8 +46,8 @@ def doc_holders(
     playbooks: Mapping[str, Playbook],
 ) -> dict[str, list[str]]:
     """Every `doc:` holder's trait list by its full key: the `doc:` entries of
-    traits/ours.yaml, and each playbook, whose list is its frontmatter (T1,
-    T3; a ledger adopt into a playbook targets the same key)."""
+    traits/ours.yaml, and each playbook: its entry's own traits and its steps'
+    actions (T1, T3; a ledger adopt into a playbook targets the same key)."""
     out = {k: list(e.traits) for k, e in _doc_traits(traits).items()}
     out.update({book.holder: book.unit_traits() for book in playbooks.values()})
     return out

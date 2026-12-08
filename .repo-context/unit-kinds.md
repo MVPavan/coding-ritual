@@ -207,8 +207,11 @@ material moves to references. [data: H1 holds via standalone use]
   at top level the agent returns to `mvp-mode`; inside a delegated task it
   reports the route to its parent (R8). A skill never starts a playbook.
   [proposed: critic 1c]
-- B12. The step list is the playbook file's YAML frontmatter; the prose
-  steps in its body match it. [proposed: critic 1c]
+- B12. The step list is the playbook's entry in the registry
+  (`harness_lifecycle/registry/traits/ours.yaml`, keyed `doc:<its path>`),
+  never the file, which holds only what an agent reads; the prose steps in
+  its body match it. [proposed: critic 1c; moved out of the file: owner,
+  2026-12-08]
 
 ### References
 
@@ -255,7 +258,8 @@ material moves to references. [data: H1 holds via standalone use]
   path relative to the playbook). A load is not a call: B3 does not apply
   to it. The registry identifies documents by repository path (`doc:`).
   [calls/loads split proposed: critic 1c]
-- St2. No separate step-definitions file. The playbooks' step lists are the
+- St2. No separate step-definitions file. The playbooks' step lists, their
+  registry entries beside our skills' trait lists (B12), are the
   source; a generated index (like `TRAITS.md`) shows every step, its traits
   and calls, and where a trait or call recurs. [proposed]
 - St3. Changes are recorded per step (added, removed, reordered, condition
@@ -336,7 +340,7 @@ material moves to references. [data: H1 holds via standalone use]
 3. **`authoring-for-agents`'s surface table** has no principle or playbook
    row, and it ships while this file would not. It gains one row each,
    summarising this file.
-4. **Our playbooks have frontmatter step lists**, pstack's have none. The
+4. **Our playbooks have step lists** (in the registry, B12), pstack's have none. The
    declaration is location plus the router's list (B1).
 5. **`mvp-mode` ships in the plugin** (ruling 2026-10-31; pstack report
    revision 4). The publish script then hardcoded `skill-router`;

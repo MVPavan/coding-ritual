@@ -476,3 +476,618 @@ ours:maintain-formal-verification-skill:
     verdict-from-exit-and-messages: "Held at SKILL.md step 5 (\"Judge each rerun by its exit code and the checker's own messages together\", SKILL.md:126-127); the definition's remaining clauses, every rule checked where the checker checks all reachable states and no option that hides a violation, arrive through the pointer to create-formal-verification-skill/references/tool-branches.md and its TLC gate (safety rules under INVARIANT, temporal formulas only under PROPERTY, never -continue), by decision D4 (blind check Weak 2). Owner-accepted on 2026-11-15 (owner rulings of 2026-11-15, item 6)."
     formal-contract-gaps-reported: "Ours (owner rulings of 2026-11-15, item 2, Q2 report): the skill is compared with formal-verify-skill.md as it is now, its sections, check.py steps 1-6 and the install recipe its Run section names, and each gap goes to the reply as a follow-up, none fixed, except writing coverage.json for a skill that lacks it (SKILL.md:63-67)."
     fixed-command-driven-as-written: "Held (owner rulings of 2026-11-15, item 5; coordinator's ruling, round 2026-11-15-maintain-verification-two-rules Round 2): every command the refresh changed or added runs as written before hand-over, whatever the refresh changed (SKILL.md:174-175); the definition's \"drive\" is that run, and a formal skill marks no case not yet driven, so the exemption never applies. The ruling's other half, the evidence hash across teardown and the generated-credential scan before cleanup, has no counterpart: a formal pass tears nothing down and generates no credential."
+
+# --- Playbooks ---------------------------------------------------------------
+# doc:<playbook path>: each playbook's trigger, own traits and ordered steps
+# (unit-kinds St1-St3), held here rather than in the playbook file. No
+# tree_hash: the ledger's target_tree_hash carries a playbook's staleness
+# (README §4b). Comments are curation notes on the line they follow.
+doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md:
+  trigger: A request to keep working without further prompting until a stated, checkable condition holds, with no settled plan to execute.
+  traits: [stated-unattended-gate, human-reads-before-merge]
+  steps:
+    - id: autonomous-run#1
+      when: always
+      actions: [{trait: exit-predicate-first}, {trait: run-limits-first}, {trait: question-task-trigger}, {trait: question-task-effects}, {trait: question-task-successor}, {trait: question-human-reentry}, {trait: question-duplicate-runs}, {trait: design-done-all-answered}, {trait: question-source-dedupe}]
+    - id: autonomous-run#2
+      when: autonomous-run#1 fixed a checkable predicate
+      actions: [{trait: unattended-isolation}, {trait: worktree-environment-proof}]   # both only when stated unattended
+      calls: [{to: "skill:decision-trail", when: "extra columns seq, predicate, branch, head, tree; the first row is the baseline, before any edit; this one whole call stays open through autonomous-run#6"}]
+    - id: autonomous-run#3
+      when: the trail holds its baseline row, and the request is stated unattended or names a limit
+      calls: [{to: "skill:wake", when: "one whole call, opened once, stays open through autonomous-run#6"}]
+    - id: autonomous-run#4
+      when: once per iteration, entered from autonomous-run#2, autonomous-run#3 or autonomous-run#5
+      actions: [{trait: read-trail-first}, {trait: unexplained-change-stop}, {trait: bounded-background-wait}, {trait: smallest-evidenced-change}, {trait: deterministic-gates-every-run}, {trait: revert-ineffective-experiments}, {trait: row-then-checkpoint}, {trait: discovery-scope-split}]
+      calls: [{to: "skill:delegation", when: an attended run and the router's delegation rule sends the iteration to a subagent; told not to stage}]
+    - id: autonomous-run#5
+      when: after each iteration; in this order, predicate met, a limit hit, or a dead end goes to autonomous-run#6, and anything else returns to autonomous-run#4
+      actions: [{trait: limit-bounded-hold}, {trait: category-pivot}]
+    - id: autonomous-run#6
+      when: every exit, including a closing return from the timer
+      actions: [{trait: autonomous-closing-settle}, {trait: autonomous-closeout}, {trait: cold-automated-review-run}]
+    - id: autonomous-run#7
+      when: an attended Met exit with this run's changes in the working tree, after autonomous-run#6
+      calls: [{to: "skill:land"}]
+doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md:
+  trigger: A set of settled beads (a feature, several, or an epic's features) handed over to build unattended, each through one review to a merge-ready pull request, never merging.
+  traits: [autopilot-delivery-grant, gate-loosening-held, never-force-push, callee-bound-to-grant]
+  steps:
+    - id: autopilot-full#1
+      when: always, before any branch, commit or bead write
+      actions: [{trait: settled-bead-intake}, {trait: blocked-bead-waits}, {trait: owner-sets-concurrency}, {trait: active-run-marker}]
+      calls: [{to: "skill:beads", when: before the run's first bead write}]
+      loads: [{path: autopilot-full/run_marker.py, when: "acquire, at the end of intake and before any bead write"}]
+    - id: autopilot-full#2
+      when: each feature that goes ahead, before its first edit
+      actions: [{trait: fresh-trunk-branch-per-feature}, {trait: push-after-each-task}]
+      calls: [{to: "skill:delegation", when: "features run in parallel: one worker per feature, in its own worktree"}]
+    - id: autopilot-full#3
+      when: each feature, once its branch exists
+      actions: [{trait: task-loop}, {trait: unit-bead-execution}, {trait: confirmed-cause-fix}, {trait: regression-proof-and-rerun}, {trait: attempt-log}, {trait: two-failure-stop}, {trait: finding-adjudication}, {trait: no-reused-implementer}, {trait: run-owned-review-loop}]   # implement's Task loop (implement#4) without its per-unit review (implement#5)
+      calls: [{to: "skill:tdd", when: risk calls for test-first or characterization}, {to: "skill:security", when: a material boundary change}, {to: "skill:systematic-debugging", when: a failure's cause is unclear}, {to: "skill:delegation", when: "a unit goes to a worker: a newly started implementer per bead"}, {to: "skill:land", when: "each build commit, after step 4's gate"}]
+    - id: autopilot-full#4
+      when: before every commit a feature makes, at every commit point (a build commit, a trunk merge, babysit's publish), a worker's included
+      actions: [{trait: commit-time-checks}, {trait: cheap-checks-first}, {trait: committed-tree-check}, {trait: unscripted-checks-noted}, {trait: gate-file-first}]   # commit-time-checks: a script the agent runs before each commit, not a git hook (the hooks path belongs to Beads; row 2026-11-22-rejects-review:035 left the form to this build); the project's gate file names the checks
+      calls: [{to: "skill:land", when: "the gate passed on a build commit or babysit's publish; a trunk merge commits by step 6's git commit --no-edit, never land"}]
+      loads: [{path: autopilot-full/commit_gate.py}]
+    - id: autopilot-full#5
+      when: while a feature builds, a pattern shows its sketch is wrong
+      actions: [{trait: scrap-on-repeated-friction}]
+    - id: autopilot-full#6
+      when: a feature's tasks are built and committed
+      actions: [{trait: code-ready-trunk-merge}, {trait: checks-on-integrated-tree}, {trait: push-and-open-pr}]
+      calls: [{to: "skill:pr", when: "the pull request's body, creating and mirroring no issue"}]
+      loads: [{path: autopilot-full/commit_gate.py, when: "on the staged merge, then with --since on the merged tip"}]
+    - id: autopilot-full#7
+      when: a feature's pull request is open
+      actions: [{trait: review-once-per-feature}, {trait: independent-user-run-verdict}, {trait: verdict-on-pr-and-bead}, {trait: verdict-reuse-on-tree}]
+      calls: [{to: "skill:delegation", when: "the reviewer role, from another model family"}, {to: "skill:unslop", when: "on the verdict record's prose, before it is first posted"}, {to: "playbook:babysit", when: "drive mode within this grant, once the verdict is posted, until merge-ready"}]
+    - id: autopilot-full#8
+      when: a review, a check or a review thread raises a finding
+      actions: [{trait: shown-problem-blocks}]
+    - id: autopilot-full#9
+      when: a feature's next write is one the gates hold, its branch holds a push this run did not make, or a push is rejected
+      actions: [{trait: held-write-stop}, {trait: foreign-push-stop}, {trait: rejected-push-investigation}]
+    - id: autopilot-full#10
+      when: the owner says stop, at any point
+      actions: [{trait: owner-stop-zero-writes}]
+    - id: autopilot-full#11
+      when: every exit
+      actions: [{trait: keep-worktree-until-landed}, {trait: autopilot-closeout}]
+      calls: [{to: "playbook:worktree-cleanup", when: "a feature's pull request was read back as merged during the run"}]
+      loads: [{path: autopilot-full/run_marker.py, when: "release, last, only when this run took the marker"}]
+doc:.claude/skills/mvp-mode/playbooks/babysit.md:
+  trigger: A request to watch open pull requests (one or a stack) and get them merge-ready, answer their review threads, or report whether they are green.
+  traits: [declared-watch-mode, merge-frontier-only, stack-topology-frozen, babysit-push-reply-grant, babysit-never-merges, full-pr-url]
+  steps:
+    - id: babysit#1
+      when: the request names a deadline, before any other step
+      calls: [{to: "skill:wake", when: "one whole call, opened once, stays open through babysit#8"}]
+    - id: babysit#2
+      when: always; in check mode, read only
+      actions: [{trait: stack-wide-claim}]
+    - id: babysit#3
+      when: always, and again each time babysit#7 returns
+      actions: [{trait: positive-readiness-predicate}, {trait: conflicts-threads-ci-order}, {trait: conflicted-frontier-stop}]
+    - id: babysit#4
+      when: the frontier has unresolved review threads, in drive, threads-only or background (which publishes nothing)
+      actions: [{trait: owning-pr-red-first-fix}, {trait: high-impact-finding-escalation}]   # the first only for a finding the review confirms as real
+      calls: [{to: "skill:review", when: "feedback mode, on the threads' findings"}, {to: "skill:tdd", when: "in drive or threads-only, a finding is real and a regression check is feasible"}]
+    - id: babysit#5
+      when: the frontier has a failing check, in drive or background
+      actions: [{trait: ci-classified-before-rerun}, {trait: full-workflow-rerun-grant}]   # the second in drive only
+      calls: [{to: "skill:systematic-debugging", when: the failure is in the diff's own code and its cause is unclear}, {to: "skill:tdd", when: "in drive, that failure needs a fix and a regression check is feasible"}]
+    - id: babysit#6
+      when: in drive or threads-only, a fix is verified or any thread disposition is ready to publish
+      actions: [{trait: edit-pass-before-posting}, {trait: reply-from-file}, {trait: thread-replies-confirmed}]
+      calls: [{to: "skill:land", when: a fix is verified}, {to: "skill:unslop", when: "on each drafted reply, before it is posted"}]
+    - id: babysit#7
+      when: drive or background, until the frontier is ready, the stack is complete, the run waits on a person, or the person stops it
+      actions: [{trait: bounded-background-wait}, {trait: event-wait-with-fresh-read}]
+    - id: babysit#8
+      when: every exit
+      actions: [{trait: babysit-closeout}]
+      calls: [{to: "skill:tracker", when: "in drive, when Beads is in use, the run read a pull request back as merged"}]
+doc:.claude/skills/mvp-mode/playbooks/bug-fix.md:
+  trigger: A reported defect (a slowdown since a known-good point included), failing check or flaky test to diagnose and fix with proof.
+  traits: [confirmed-cause-gate, stated-unattended-gate, unattended-not-started]   # the first new; variant of owning-fix without the owning layer, which AGENTS.md holds
+  steps:
+    - id: bug-fix#1
+      when: a deterministic failing command, run as reported, shows the failure and its output points at the cause; never a flaky failure, nor a cause found by reading code or rerunning in a loop
+      actions: [{trait: obvious-cause-skip}]   # new
+    - id: bug-fix#2
+      when: bug-fix#1 did not skip it
+      actions: [{trait: long-hunt-test}, {trait: bounded-background-wait}]
+      calls: [{to: "skill:how", when: the failing subsystem is unfamiliar}, {to: "skill:why", when: the failure may be a regression}, {to: "skill:systematic-debugging"}]
+    - id: bug-fix#3
+      when: the cause is confirmed
+      actions: [{trait: existing-check-as-proof}, {trait: report-missing-proof}, {trait: missing-seam-finding}, {trait: scoped-instance-fix}, {trait: implement-against-sketch}]   # the first when step 1's failing check already fails for the reported reason; the second and third only when no regression check is feasible, and the third only when no seam can hold one; the fourth always; the fifth when the fix was sketched
+      calls: [{to: "skill:codebase-design", when: the fix crosses a function boundary}, {to: "skill:tdd", when: step 1's failing check does not already fail for the reported reason and a durable regression check is feasible}]
+      loads: [{path: bug-fix/timing-flakes.md, when: the cause is a timing flake}]
+    - id: bug-fix#4
+      when: bug-fix#3 changed code
+      actions: [{trait: rerun-original-repro}, {trait: bounded-background-wait}]   # the first new; variant of regression-check, the rerun alone
+    - id: bug-fix#5
+      when: around bug-fix#3 and bug-fix#4
+      actions: [{trait: attempt-log}, {trait: revert-ineffective-experiments}, {trait: two-failure-stop}]
+    - id: bug-fix#6
+      when: bug-fix#4 passed and the confirmed cause was invalid data or wrong state that crossed several layers
+      actions: [{trait: defense-in-depth-hardening}]
+      loads: [{path: bug-fix/hardening.md}]
+    - id: bug-fix#7
+      when: every exit
+      actions: [{trait: closeout}, {trait: preserve-reproducers}, {trait: always-on-signal}, {trait: post-fix-prevention}]   # always-on-signal only when finding the cause took a deep investigation; post-fix-prevention, new, only when the cause was confirmed
+      calls: [{to: "skill:build-a-lever", when: the person approves a proposed type or check}, {to: "skill:authoring-for-agents", when: the person approves a proposed instruction}]
+    - id: bug-fix#8
+      when: the Fixed exit, after bug-fix#7
+      calls: [{to: "skill:land"}]
+doc:.claude/skills/mvp-mode/playbooks/eval.md:
+  trigger: An instruction or routing variant to try on fresh Claude Code sessions and judge from what they actually did.
+  traits: [candidate-blinding, judge-blinding]   # new
+  steps:
+    - id: eval#1
+      when: always
+      actions: [{trait: judge-only-rubric}, {trait: eval-spend-go-ahead}]   # new
+    - id: eval#2
+      when: the go-ahead was given
+      actions: [{trait: sandbox-template-per-variant}]   # new
+    - id: eval#3
+      when: the sandbox template is ready
+      actions: [{trait: organic-prompt}]   # new
+    - id: eval#4
+      when: the prompt is written
+      actions: [{trait: top-level-candidate-runs}, {trait: candidate-run-boundary}]   # new
+      loads: [{path: eval/run.sh}]
+    - id: eval#5
+      when: every planned run has ended
+      actions: [{trait: one-judge-one-scale}]   # new
+      calls: [{to: "skill:delegation"}]
+    - id: eval#6
+      when: the candidates ran on Claude Code and the run continued past eval#5
+      actions: [{trait: chain-from-tool-events}]   # new; variant of direct-observation, scored from matched tool results
+      loads: [{path: eval/classify.py}]
+    - id: eval#7
+      when: the judge has reported
+      actions: [{trait: read-every-output}]   # new
+    - id: eval#8
+      when: every exit
+      actions: [{trait: eval-closeout}]   # new
+doc:.claude/skills/mvp-mode/playbooks/feature.md:
+  trigger: New behaviour to design and build, with no settled plan to execute.
+  traits: [lead-owns-design, contested-design-gate]   # new
+  steps:
+    - id: feature#1
+      when: always
+      calls: [{to: "skill:how"}]
+    - id: feature#2
+      when: the change crosses a function boundary, two shapes pass the two-shape test, the person named a shape, or a person asked for a council
+      calls: [{to: "skill:model-council", when: "a person asked for a council; its branch delivers the sketch"}, {to: "skill:codebase-design", when: "no council was asked for; with two shapes it compares them by design-it-twice and recommends one"}]
+    - id: feature#3
+      when: always
+      actions: [{trait: throughput-checkpoint}]   # new
+    - id: feature#4
+      when: always
+      actions: [{trait: build-brief-shape}, {trait: implement-against-sketch}, {trait: shared-fix-ported}]   # the first and third new; the second when feature#2 sketched
+      calls: [{to: "skill:delegation", when: the router's delegation rule sends the code-writing to a subagent}, {to: "skill:review", when: feature#2 ran}]
+    - id: feature#5
+      when: feature#4 changed code
+      actions: [{trait: matching-surface-verify}]   # new
+    - id: feature#6
+      when: a dispute by the dispute test is open after feature#5
+      calls: [{to: "skill:interrogate", needs: [run-proven-finding], when: "a verified finding against the design returns to feature#2 and one against the build to feature#4"}]
+    - id: feature#7
+      when: every exit
+      actions: [{trait: build-closeout}]   # new
+    - id: feature#8
+      when: finished and verified with no open dispute, after feature#7
+      calls: [{to: "skill:land"}]
+doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md:
+  trigger: "A multi-part change the person asks you to work out and carry through yourself while they are present, that no narrower playbook fits; stated unattended work is autonomous-run when one checkable condition ends it, otherwise plan, then autopilot-full once the beads are settled and handed over."
+  traits: [design-workflow-before-code]
+  steps:
+    - id: figure-it-out#1
+      when: always
+      actions: [{trait: phase-todos}, {trait: principles-first-todo}]
+    - id: figure-it-out#2
+      when: always
+      actions: [{trait: framing-before-run}, {trait: falsifiable-done-predicate}, {trait: quantified-scope-with-blockers}, {trait: rigor-biased-high-by-reversibility}, {trait: rigor-means-gates-and-artifacts}, {trait: framing-and-tradeoffs-shown}]
+    - id: figure-it-out#3
+      when: the framing is stated
+      actions:
+        - {trait: landable-units-or-named-group}
+        - {trait: riskiest-unknown-first}             # T5: follows sealed row 2026-11-06-batch-p1:237, largest unknown first only where dependencies allow; logged in .repo-context/unit-kinds.md (if present) §5
+        - {trait: scaffold-first}
+        - {trait: harness-with-pre-change-baseline}   # T5: follows sealed row 2026-11-06-batch-p1:239, builds the check first only when it does not exist yet; logged in .repo-context/unit-kinds.md (if present) §5
+        - {trait: alternatives-compared-on-one-way-doors}
+        - {trait: fan-out-across-seams-only}
+        - {trait: worktree-or-branch-per-worker}
+        - {trait: written-phase-list-for-review}
+        - {trait: designed-steps-as-todos}
+      calls: [{to: "skill:codebase-design", when: "a design choice that cannot be undone, not mechanical and not already settled, has materially different alternatives"}]
+    - id: figure-it-out#4
+      when: the design is written; this one whole call stays open through figure-it-out#6
+      actions: [{trait: rolling-log-rows}]
+      calls: [{to: "skill:decision-trail"}]
+    - id: figure-it-out#5
+      when: once per designed unit, in the designed order
+      actions:
+        - {trait: one-checkpoint-unless-told-not-to}
+        - {trait: hypothesis-per-unit}
+        - {trait: smallest-evidenced-change}
+        - {trait: keep-or-revert-on-predicate}
+        - {trait: verified-unit-sequence}
+        - {trait: too-easy-pass-suspicion}
+        - {trait: judge-paired-with-delegation}
+        - {trait: bounded-gate-gaming-retry}
+        - {trait: fix-wrong-gate-separately}          # T5: follows sealed row 2026-11-06-batch-p1:255, fixes a wrong gate in its own change within authority, or else reports it; logged in .repo-context/unit-kinds.md (if present) §5
+        - {trait: three-value-verdict}
+        - {trait: no-hidden-negatives}
+      calls: [{to: "skill:delegation", when: a unit goes to a worker}, {to: "skill:review", when: a delegated unit's judge is a critic}]
+    - id: figure-it-out#6
+      when: every exit
+      actions: [{trait: whole-result-on-real-product}, {trait: designed-run-reply-fields}]
+    - id: figure-it-out#7
+      when: a Finished exit with this run's changes uncommitted, after figure-it-out#6's audit and review
+      calls: [{to: "skill:land"}]
+doc:.claude/skills/mvp-mode/playbooks/hillclimb.md:
+  trigger: Sustained improvement of one measurable metric against a stop predicate, attended or stated unattended, with no settled plan to execute.
+  traits: [stated-unattended-gate, one-change-one-measurement]
+  steps:
+    - id: hillclimb#1
+      when: always
+      actions: [{trait: repro-before-climb}, {trait: stop-predicate-with-floor}, {trait: unattended-target-from-request}, {trait: run-limits-first}]   # stop-predicate-with-floor attended, unattended-target-from-request stated unattended, limits when the request names one or it is unattended
+      calls: [{to: "skill:how"}, {to: "skill:performance-optimization", when: this one whole call stays open through hillclimb#5; the predicate is its stop condition}]
+    - id: hillclimb#2
+      when: hillclimb#1 fixed the metric and predicate
+      actions: [{trait: attempt-isolation-gate}, {trait: climb-checkpoint}, {trait: worktree-environment-proof}, {trait: bounded-background-wait}, {trait: sensitivity-proof-then-freeze}, {trait: gate-green-baseline}]   # climb-checkpoint and worktree-environment-proof only when stated unattended; gate-green-baseline a variant of baseline-check-before-change
+      calls: [{to: "skill:wake", when: "the request is stated unattended or names a limit; this one whole call stays open through hillclimb#7"}, {to: "skill:build-a-lever", when: no existing command emits the metric}]
+      loads: [{path: hillclimb/attempt.py}, {path: hillclimb/unattended.md, when: the run is stated unattended}]
+    - id: hillclimb#3
+      when: the harness is frozen
+      calls: [{to: "skill:decision-trail", when: "extra columns seq, before, after, delta, tests, tree, index, value; this one whole call stays open through hillclimb#7"}]
+    - id: hillclimb#4
+      when: once per attempt, entered from hillclimb#3, hillclimb#5 or hillclimb#6
+      actions: [{trait: read-trail-first}, {trait: bounded-background-wait}, {trait: row-then-checkpoint}, {trait: keep-or-undo-rule}, {trait: attempt-snapshot-undo}]   # row-then-checkpoint writes its checkpoint only when stated unattended; attempt-snapshot-undo a variant of revert-ineffective-experiments
+      calls: [{to: "skill:delegation", when: an attended climb not isolated and the router's delegation rule sends the attempt to a subagent; one factor per brief; told not to stage}]
+    - id: hillclimb#5
+      when: after each attempt; in this order, predicate met, a limit hit, or no cheap untried idea left goes to hillclimb#7; several rejects in a row go to hillclimb#6; anything else returns to hillclimb#4
+      actions: [{trait: predicate-held-stop}, {trait: limit-bounded-hold}]   # the first with no card, the second with one
+    - id: hillclimb#6
+      when: hillclimb#5 found several rejects in a row with the predicate unmet; returns to hillclimb#4
+      actions: [{trait: plateau-pivot}]   # new
+    - id: hillclimb#7
+      when: every exit, including a closing return from the timer
+      actions: [{trait: climb-closeout}, {trait: climb-closing-settle}, {trait: unattended-climb-closeout}]   # the first attended, the others stated unattended
+      loads: [{path: hillclimb/unattended.md, when: the run is stated unattended}]
+    - id: hillclimb#8
+      when: an attended climb finished with one or more attempts kept and in the working tree, after hillclimb#7
+      calls: [{to: "skill:land"}]
+doc:.claude/skills/mvp-mode/playbooks/implement.md:
+  trigger: "Settled work to build: a bead with acceptance, a standalone plan, a roadmap phase, all remaining phases, or a spec whose tickets are in Beads with blocking edges."
+  traits: [stop-on-failure]
+  steps:
+    - id: implement#1
+      when: always
+      actions: [{trait: scope-selector}, {trait: risk-sized-review}]
+      calls: [{to: "skill:settle-open-questions", when: material scope or behaviour is unresolved; nothing else starts}]
+    - id: implement#2
+      when: the units will span sessions and have no beads, or the scope is Phase or Workstream
+      calls: [{to: "skill:tracker", when: "unit beads for units that will span sessions; each phase's epic by its lookup and defect rule"}]
+    - id: implement#3
+      when: Spec scope
+      actions: [{trait: dependency-edges}, {trait: single-integration-branch}, {trait: worktree-per-significant-change}, {trait: worktree-base-verify}]
+      loads: [{path: implement/spec-run.md, when: "its Setup, steps 1-4"}]
+    - id: implement#4
+      when: Task scope, each Spec ticket, and each coordinator-run stage from implement#6
+      actions: [{trait: task-loop}, {trait: unit-bead-execution}, {trait: confirmed-cause-fix}, {trait: regression-proof-and-rerun}, {trait: attempt-log}, {trait: two-failure-stop}, {trait: finding-adjudication}, {trait: no-reused-implementer}]
+      calls: [{to: "skill:tdd", when: risk calls for test-first or characterization}, {to: "skill:security", when: a material boundary change}, {to: "skill:systematic-debugging", when: a failure's cause is unclear}, {to: "skill:delegation", when: the router's delegation rule sends a unit to a worker}, {to: "skill:tracker", when: "a one-phase epic: its stage mapping and close gate"}, {to: "skill:land", when: "Spec scope: landing a ticket on the integration branch"}]
+      loads: [{path: implement/task-engine.md, when: delegated units or multi-round review}, {path: implement/spec-run.md, when: "Spec scope: each ticket, steps 5-7"}]
+    - id: implement#5
+      when: "around each implement#4 run that delegates a unit or whose requirements or unresolved risk require independent review: a required brief review before it implements, the implementation review and fix rounds before it closes the unit or invokes land"
+      actions: [{trait: bounded-fix-loop}, {trait: scope-base-review-package}, {trait: delegated-report-recovery}]
+      calls: [{to: "skill:review"}]
+      loads: [{path: implement/task-engine.md}]
+    - id: implement#6
+      when: Phase scope, or each phase implement#8 selects
+      actions: [{trait: phase-loop}]
+      calls: [{to: "skill:to-plan", when: a deep phase whose packet needs a plan}, {to: "skill:tracker", when: "the phase's epic, rendering after a stage (with implement/contractor.md, also before a contractor call that coordinator writes precede), and the close gate"}, {to: "skill:land", when: "only with implement/contractor.md: the handoff commits it names"}]
+    - id: implement#7
+      when: the coordinator runs independent graphs in parallel and implement/contractor.md exists
+      actions: [{trait: child-workflows}]
+    - id: implement#8
+      when: Workstream scope, an explicit request or /implement all phases
+      actions: [{trait: workstream-mode}, {trait: context-recovery}]
+      calls: [{to: "skill:tracker", when: render at each phase exit}, {to: "skill:land", when: "the per-phase commit, only when the invocation covers it; without it the walk stops at the phase end"}]
+      loads: [{path: implement/workstream-mode.md}]
+    - id: implement#9
+      when: Spec scope, after its tickets
+      actions: [{trait: pre-report-base-merge}, {trait: worktree-cleanup}]
+      loads: [{path: implement/spec-run.md, when: "steps 8-10"}]
+    - id: implement#10
+      when: every exit
+      actions: [{trait: implement-closeout}]   # new; variant of build-closeout
+    - id: implement#11
+      when: finished and verified, after implement#10, with this run's changes still uncommitted
+      calls: [{to: "skill:land"}]
+doc:.claude/skills/mvp-mode/playbooks/investigation.md:
+  trigger: A question about how anything in this project works, why it is the way it is, what was decided about it, or which design to pick once its scope and criteria are settled.
+  traits: [read-only-answer-gate]   # new; variant of no-fix-handback, for a question about this project
+  steps:
+    - id: investigation#1
+      when: always
+      calls: [{to: "skill:how", when: the question asks how something works or which option fits}, {to: "skill:why", when: "the question asks why something is the way it is, what was decided about it, what motivated it or which change brought a regression"}]
+    - id: investigation#2
+      when: an answer was drafted
+      calls: [{to: "skill:unslop"}]
+    - id: investigation#3
+      when: every exit
+      actions: [{trait: read-only-closeout}]   # new
+doc:.claude/skills/mvp-mode/playbooks/pause-safely.md:
+  trigger: An explicit request to stop work now so that a later session can resume it.
+  traits: [explicit-pause-only, no-irreversible-pause]   # new; the second a variant of irreversible-only-confirmation
+  steps:
+    - id: pause-safely#1
+      when: always
+      actions: [{trait: safe-boundary-stop}]   # new
+    - id: pause-safely#2
+      when: a playbook run is open and pause-safely#1 reached a stop
+      actions: [{trait: running-playbook-exit}]   # new
+    - id: pause-safely#3
+      when: this run left uncommitted edits, commit authority covers them, and nothing bars a commit
+      actions: [{trait: authorized-wip-commit}]   # new; variant of commit-push-authority
+      calls: [{to: "skill:land", when: "the request asked for commits and land has not already run for this request"}]
+    - id: pause-safely#4
+      when: there is work to resume
+      actions: [{trait: resume-note-tree-state}, {trait: checkpoint-by-work-identity}, {trait: frozen-tree-checkpoint}]   # new; the first a variant of resume-line
+    - id: pause-safely#5
+      when: every exit
+      actions: [{trait: pause-closeout}]   # new
+doc:.claude/skills/mvp-mode/playbooks/perf-issue.md:
+  trigger: A measured or reported slowness or resource cost to fix once against a target, with no settled plan to execute.
+  traits: [measurement-tied-fix-gate]   # new
+  steps:
+    - id: perf-issue#1
+      when: always
+      calls: [{to: "skill:performance-optimization", when: this one whole call stays open through perf-issue#4; its steps 1-3 and vetting run here}]
+    - id: perf-issue#2
+      when: the vetted baseline misses the target
+      calls: [{to: "skill:how", when: the located cost's code is unfamiliar}]
+    - id: perf-issue#3
+      when: the vetted baseline misses the target; this is the skill's step 4, one candidate at a time
+      actions: [{trait: implement-against-sketch}]   # when perf-issue#3 sketched
+      calls: [{to: "skill:codebase-design", when: the change crosses a function boundary}, {to: "skill:delegation", when: the router's delegation rule sends the code-writing to a subagent; one brief per factor}, {to: "skill:review", when: a sketch ran}]
+    - id: perf-issue#4
+      when: perf-issue#3 attempted a change to code, configuration or runtime settings; this is the skill's step 5; until the target is met on the retained state, the next candidate (a within-noise one reversed) returns to perf-issue#3; with no valid matching-surface comparison, perf-issue#5
+      actions: [{trait: paired-artifact-diff}]   # new
+      calls: [{to: "skill:delegation", when: parsing the artifacts would flood this session's context}]
+    - id: perf-issue#5
+      when: every exit
+      actions: [{trait: build-closeout}]
+    - id: perf-issue#6
+      when: finished, with a comparison past noise on the matching surface, after perf-issue#5
+      actions: [{trait: measurement-in-commit-body}]   # new
+      calls: [{to: "skill:land"}]
+doc:.claude/skills/mvp-mode/playbooks/plan.md:
+  trigger: "A request to get work ready to build without building it: plan a change or feature, settle its open questions first, split an approved spec into phases, or plan one phase, one change or a batch of units, ending in approved, tracked planning documents."
+  traits: [planning-run-gate]   # new; replaces plan-only-gate
+  steps:
+    - id: plan#1
+      when: always
+      actions: [{trait: small-change-plan-skip}]
+    - id: plan#2
+      when: plan#1 did not skip
+      calls: [{to: "skill:delegation", when: "the router's delegation rule sends the exploring to a subagent, in its explorer role"}]
+    - id: plan#3
+      when: exploring left a question whose answer changes the plan
+      actions: [{trait: settle-by-observation}]
+      calls: [{to: "skill:settle-open-questions", when: "a material scope, behaviour, dependency or authority choice no run settles is open"}, {to: "skill:prototype", when: a run can observe the answer}]
+    - id: plan#4
+      when: plan#1 did not skip and no open decision holds up every task
+      actions: [{trait: plan-route-by-shape}]   # new
+    - id: plan#5
+      when: "plan#4 needs a spec: a durable spec was asked for, or several phases have no approved multi-phase spec"
+      calls: [{to: "skill:to-spec"}]
+    - id: plan#6
+      when: plan#4 chose several phases, and the spec is approved
+      calls: [{to: "skill:to-roadmap", when: "whole: its own approval of the structure, then its tracker seed"}]
+    - id: plan#7
+      when: "plan#4 chose one piece: one phase, one change, or a batch of units"
+      calls: [{to: "skill:to-plan", when: "its Skeleton branch when the units run box by box with evidence per unit, otherwise Elaborate; this one whole call stays open through plan#9"}]
+    - id: plan#8
+      when: the roadmap or plan is approved (a recorded approval counts, as does a build grant plan#7 decided covers it) and nothing has recorded it in Beads yet
+      calls: [{to: "skill:tracker"}]
+    - id: plan#9
+      when: plan#5, plan#6 or plan#7 wrote a document, a draft spec awaiting approval included
+      calls: [{to: "skill:unslop", when: "on the sections a person reads, leaving task fields, stage acceptance and requirement lines as they are"}]
+    - id: plan#10
+      when: every exit
+      actions: [{trait: planning-run-closeout}]   # new; replaces plan-only-closeout
+    - id: plan#11
+      when: after plan#10, when this run wrote tracking files and the owner's commit authority covers them
+      calls: [{to: "skill:land", when: "the tracker's export and renders only"}]
+doc:.claude/skills/mvp-mode/playbooks/refactoring.md:
+  trigger: A focused structure change that must keep behaviour unchanged, with no settled plan to execute.
+  traits: [structure-only-gate]   # new
+  steps:
+    - id: refactoring#1
+      when: always
+      actions: [{trait: behaviour-pin-gate}]   # new
+      calls: [{to: "skill:how"}, {to: "skill:tdd", when: no existing check pins the behaviour}]
+    - id: refactoring#2
+      when: always
+      actions: [{trait: branch-deleting-reshape}]   # new
+    - id: refactoring#3
+      when: always
+      actions: [{trait: named-target-shape}]   # new
+      calls: [{to: "skill:codebase-design", when: the target crosses a function boundary}]
+    - id: refactoring#4
+      when: the pin holds
+      actions: [{trait: pin-green-moves}, {trait: rename-spot-check}, {trait: implement-against-sketch}]   # the first two new; the third when refactoring#3 sketched
+      calls: [{to: "skill:delegation", when: the edits are mechanical}]
+    - id: refactoring#5
+      when: refactoring#4 changed code
+      actions: [{trait: behaviour-equivalence-proof}]   # new
+    - id: refactoring#6
+      when: refactoring#5 passed
+      actions: [{trait: reader-load-keep-or-revert}]   # new
+    - id: refactoring#7
+      when: every exit
+      actions: [{trait: build-closeout}]   # new; shared with feature
+    - id: refactoring#8
+      when: finished, the proof held and the change was kept, after refactoring#7
+      calls: [{to: "skill:land"}]
+doc:.claude/skills/mvp-mode/playbooks/runtime-forensics.md:
+  trigger: A symptom in a process running now (spinning, leaking, stuck) to diagnose from what it is doing, with no fix wanted.
+  traits: [live-diagnosis-gate]   # new; variant of diagnosis-only, no-fix-handback and fixed-artifact-gate
+  steps:
+    - id: runtime-forensics#1
+      when: always
+      calls: [{to: "skill:performance-optimization", when: its diagnosis-only branch for a caller's live capture; evidence only}, {to: "skill:delegation", when: parsing the artifact would flood this session's context}]
+    - id: runtime-forensics#2
+      when: runtime-forensics#1 located a candidate
+      calls: [{to: "skill:systematic-debugging"}]
+    - id: runtime-forensics#3
+      when: every exit
+      actions: [{trait: live-forensics-closeout}]   # new; variant of forensics-closeout
+doc:.claude/skills/mvp-mode/playbooks/session-pickup.md:
+  trigger: A request to resume work a prior session or agent left, where this conversation does not already hold its state.
+  traits: [pickup-read-only-gate]   # new; variant of read-only-answer-gate, ending at a resume point
+  steps:
+    - id: session-pickup#1
+      when: always
+      actions: [{trait: locate-prior-trail}]   # new
+      calls: [{to: "skill:delegation", when: "the router's delegation rule sends reading a long trail to a subagent, in its explorer role"}]
+    - id: session-pickup#2
+      when: session-pickup#1 found one trail
+      actions: [{trait: verify-inherited-state}]   # new; variant of primary-evidence-check, with a stop on a false state
+    - id: session-pickup#3
+      when: session-pickup#2 found no contradiction
+      actions: [{trait: skip-needs-proof}, {trait: resume-point-named}]   # new
+    - id: session-pickup#4
+      when: session-pickup#3 named a resume point
+      actions: [{trait: pickup-verdict}, {trait: resumed-run-handover}]   # new
+    - id: session-pickup#5
+      when: every exit
+      actions: [{trait: read-only-closeout}]
+doc:.claude/skills/mvp-mode/playbooks/shipping.md:
+  trigger: A request to merge, land or ship open pull requests (one or a stack) once each is independently verified.
+  traits: [shipping-merge-grant, contiguous-verified-run, hands-off-while-landing, full-pr-url]
+  steps:
+    - id: shipping#1
+      when: always, before any write to the forge, a branch or the tracker
+      actions: [{trait: stack-wide-claim}, {trait: stack-snapshot-before-writes}]
+      calls: [{to: "skill:beads", when: before the run's first bead write}]
+    - id: shipping#2
+      when: a pull request has an earlier verdict
+      actions: [{trait: verdict-reuse-on-tree}, {trait: owner-accepted-named-risk}]   # the second only when the owner accepts a FAIL's findings
+    - id: shipping#3
+      when: each unmerged pull request from the bottom with no verdict shipping#2 could reuse
+      actions: [{trait: independent-user-run-verdict}, {trait: edit-pass-before-posting}, {trait: verdict-on-pr-and-bead}]
+      calls: [{to: "skill:delegation", when: "the reviewer role, briefed to run the change as a user would, against its base"}, {to: "skill:unslop", when: "on the verdict record's prose, before it is first posted"}]
+    - id: shipping#4
+      when: the verified run holds at least one pull request
+      actions: [{trait: verdict-receipts-before-merge}, {trait: rollback-plan-before-risky-merge}, {trait: edit-pass-before-posting}, {trait: trunk-ancestor-before-merge}, {trait: direct-merge-mutation-at-verified-head}, {trait: bottom-up-merge-read-back}, {trait: pinned-lease-child-move}, {trait: bounded-background-wait}, {trait: event-wait-with-fresh-read}]
+      calls: [{to: "skill:unslop", when: "on a missing receipt's prose, before it is posted from the record"}]
+    - id: shipping#5
+      when: every exit
+      actions: [{trait: merge-evidence-bead-close}]
+      calls: [{to: "skill:tracker", when: "a pull request was read back as merged and Beads is in use"}]
+doc:.claude/skills/mvp-mode/playbooks/skill-curation.md:
+  trigger: Adding, placing, reviewing for a merge, split or retirement, comparing, updating or retiring a skill of this repository, or reviewing an upstream harness release. A wording change that changes no trait, placement or trigger is authoring-for-agents with the checks in .repo-context/verification.md (and registry.py build for the hash entries); a critique of one skill's text is review.
+  traits: [curation-role-separation]   # new
+  steps:
+    - id: skill-curation#1
+      when: always
+      actions: [{trait: curation-intake-bead}]   # new
+    - id: skill-curation#2
+      when: always; read only the references the applicable branches need
+      actions: [{trait: artifact-owned-placement}, {trait: placement-vs-description}, {trait: blind-extract-then-map}, {trait: skill-entries-with-change}, {trait: upstream-review-on-pin-move}, {trait: append-only-trait-analysis}, {trait: report-pairing-coverage}, {trait: row-recommendation-rules}, {trait: prompting-guide-check}, {trait: failure-first-update}, {trait: withdraw-on-local-update}]   # all new but upstream-review-on-pin-move; the first two for Place and Add, the third for Place, Add and an upstream release, the fourth for Place, Add and an update from our own failure, the next five for an upstream release, the last two for an update from our own failure
+      calls: [{to: "skill:harness-skill-compare", when: "Compare, Merge or split, or two skills in one sub-stage"}, {to: "skill:harness-evaluate", when: "Add with an upstream source, or a new non-skill capability in an upstream release"}, {to: "skill:authoring-for-agents", when: "an update from our own failure: picking the form of the fix"}]
+      loads: [{path: skill-curation/placing.md, when: "Place, Add, or finding the owning skill of a failure"}, {path: skill-curation/upstream-review.md, when: "an upstream release; for Place or Add, only its step 2 (extract blind, then map)"}, {path: skill-curation/skill-review.md, when: "Compare, Merge or split, or placing.md step 4 finding two skills in one sub-stage"}, {path: skill-curation/candidate-evaluation.md, when: "Add with an upstream source, or a new non-skill capability in an upstream release"}, {path: skill-curation/failure-update.md, when: an update from our own failure}]
+    - id: skill-curation#3
+      when: the evidence is ready
+      actions: [{trait: ruling-before-change}, {trait: record-command}, {trait: per-trait-ruling}, {trait: mechanism-rule-policy-entry}]   # the first, third and fourth new; the last two for an upstream release
+    - id: skill-curation#4
+      when: the owner's ruling calls for a change, recorded first unless it is a whole-capability adoption
+      actions: [{trait: isolated-skill-build}, {trait: skill-entries-with-change}, {trait: rewrite-borrowed-ideas}, {trait: writing-idea-destination}, {trait: merge-split-reference-fix}, {trait: retire-stub-one-release}, {trait: pending-adoption-completion}]   # new; the fifth for Merge or split, the sixth for Retire, the last when a pending adoption's edit lands
+      calls: [{to: "skill:authoring-for-agents"}]
+    - id: skill-curation#5
+      when: skill-curation#4 changed something
+      actions: [{trait: skill-catalog-check}, {trait: curation-verify}]   # the second new
+      calls: [{to: "skill:authoring-for-agents", needs: [verification]}]
+    - id: skill-curation#6
+      when: skill-curation#5 passed, each part only with the owner's approval for this change; after skill-curation#5 passes, call land for its commit plan even when commits await approval
+      actions: [{trait: authority-separation}, {trait: curation-delivery-order}]   # the second new
+      calls: [{to: "skill:land"}]   # /harness-publish is manual: suggest it to the owner, who runs it
+    - id: skill-curation#7
+      when: every exit
+      actions: [{trait: curation-closeout}]   # new
+doc:.claude/skills/mvp-mode/playbooks/trace-forensics.md:
+  trigger: An artifact captured earlier (trace, profile, heap dump, core) to explain, with no fix wanted.
+  traits: [fixed-artifact-gate, no-fix-handback]   # new; variant of diagnosis-only, with no instrumentation allowed
+  steps:
+    - id: trace-forensics#1
+      when: always
+      actions: [{trait: artifact-format-load}]   # new
+      calls: [{to: "skill:delegation", when: parsing the artifact would flood this session's context}]
+    - id: trace-forensics#2
+      when: the artifact is not already in a form that can be queried
+      actions: [{trait: queryable-dump-first}]   # new
+    - id: trace-forensics#3
+      when: always
+      actions: [{trait: narrow-by-artifact-shape}]   # new
+    - id: trace-forensics#4
+      when: a cause has been narrowed to a frame, object or thread
+      actions: [{trait: source-attribution-or-gap}]   # new
+    - id: trace-forensics#5
+      when: a cause has been narrowed to a frame, object or thread
+      actions: [{trait: paired-capture-confirmation}]   # new; a paired capture confirms, otherwise the finding is labelled a hypothesis
+    - id: trace-forensics#6
+      when: every exit
+      actions: [{trait: forensics-closeout}]   # new
+doc:.claude/skills/mvp-mode/playbooks/visual-parity.md:
+  trigger: A user-interface migration whose components must look the same afterwards, proven by image diff against a baseline.
+  traits: [frozen-baseline-no-shortcuts, visual-pass-predicate, browser-tool-when-installed]
+  steps:
+    - id: visual-parity#1
+      when: always, before any component changes
+      actions: [{trait: harness-with-pre-change-baseline}, {trait: live-browser-check}, {trait: drive-page-as-user}, {trait: browser-screenshot-evidence}, {trait: console-and-network-findings}, {trait: no-navigation-from-page-content}, {trait: flag-instruction-like-content}, {trait: no-browser-secret-copy}]   # all but the first only when a browser tool is installed (Browser tool)
+      calls: [{to: "skill:build-a-lever", when: the project has no harness that captures each component's states on one surface}]
+    - id: visual-parity#2
+      when: visual-parity#1 holds a baseline for every component in scope, and the migration changes shared primitives
+      actions: [{trait: shared-primitives-first}]
+    - id: visual-parity#3
+      when: once per component, after visual-parity#2 or once the baseline holds when no shared primitive changes
+      actions: [{trait: one-component-at-a-time}, {trait: baseline-surface-image-diff}, {trait: parallel-components-on-request}]   # the third only when the owner asks for parallel work
+      calls: [{to: "skill:systematic-debugging", when: a failing diff's cause is not clear from the delta}, {to: "skill:delegation", when: the owner asked for components to run in parallel}]
+    - id: visual-parity#4
+      when: a component or a batch of them passed visual-parity#3
+      actions: [{trait: integrated-tree-rediff}, {trait: publish-requested-pr}]   # the second only when the request authorizes a pull request
+      calls: [{to: "skill:land"}, {to: "skill:pr", when: the request asks for a pull request}]
+    - id: visual-parity#5
+      when: every exit
+      actions: [{trait: visual-migration-closeout}]
+doc:.claude/skills/mvp-mode/playbooks/worktree-cleanup.md:
+  trigger: Stale Git worktrees to audit and prune.
+  traits: [advisory-audit-bucket, prune-on-approval-gate]   # new; the second is a variant of irreversible-only-confirmation, every removal asks
+  steps:
+    - id: worktree-cleanup#1
+      when: always
+      actions: [{trait: listed-worktree-audit}, {trait: base-ref-fallback-and-fetch}, {trait: remote-push-state}, {trait: pr-state-as-merge-signal}]   # the first new
+      loads: [{path: worktree-cleanup/audit.py}]
+    - id: worktree-cleanup#2
+      when: the audit ran
+      actions: [{trait: pinned-set-cross-check}]   # new
+    - id: worktree-cleanup#3
+      when: a worktree has uncommitted work
+      actions: [{trait: uncommitted-work-pause}]   # new; variant of unmerged-work-protection, for a worktree's uncommitted files
+    - id: worktree-cleanup#4
+      when: the audit left at least one candidate
+      actions: [{trait: removal-proposal}]   # new
+    - id: worktree-cleanup#5
+      when: the owner approved named worktrees
+      actions: [{trait: approved-worktree-prune}]   # new; variant of worktree-cleanup, not tied to a build and only as approved
+    - id: worktree-cleanup#6
+      when: every exit
+      actions: [{trait: cleanup-closeout}]   # new

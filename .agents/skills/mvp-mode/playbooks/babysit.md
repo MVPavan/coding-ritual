@@ -1,37 +1,3 @@
----
-trigger: A request to watch open pull requests (one or a stack) and get them merge-ready, answer their review threads, or report whether they are green.
-traits: [declared-watch-mode, merge-frontier-only, stack-topology-frozen, babysit-push-reply-grant, babysit-never-merges, full-pr-url]
-steps:
-  - id: babysit#1
-    when: the request names a deadline, before any other step
-    calls: [{to: "skill:wake", when: "one whole call, opened once, stays open through babysit#8"}]
-  - id: babysit#2
-    when: always; in check mode, read only
-    actions: [{trait: stack-wide-claim}]
-  - id: babysit#3
-    when: always, and again each time babysit#7 returns
-    actions: [{trait: positive-readiness-predicate}, {trait: conflicts-threads-ci-order}, {trait: conflicted-frontier-stop}]
-  - id: babysit#4
-    when: the frontier has unresolved review threads, in drive, threads-only or background (which publishes nothing)
-    actions: [{trait: owning-pr-red-first-fix}, {trait: high-impact-finding-escalation}]   # the first only for a finding the review confirms as real
-    calls: [{to: "skill:review", when: "feedback mode, on the threads' findings"}, {to: "skill:tdd", when: "in drive or threads-only, a finding is real and a regression check is feasible"}]
-  - id: babysit#5
-    when: the frontier has a failing check, in drive or background
-    actions: [{trait: ci-classified-before-rerun}, {trait: full-workflow-rerun-grant}]   # the second in drive only
-    calls: [{to: "skill:systematic-debugging", when: the failure is in the diff's own code and its cause is unclear}, {to: "skill:tdd", when: "in drive, that failure needs a fix and a regression check is feasible"}]
-  - id: babysit#6
-    when: in drive or threads-only, a fix is verified or any thread disposition is ready to publish
-    actions: [{trait: edit-pass-before-posting}, {trait: reply-from-file}, {trait: thread-replies-confirmed}]
-    calls: [{to: "skill:land", when: a fix is verified}, {to: "skill:unslop", when: "on each drafted reply, before it is posted"}]
-  - id: babysit#7
-    when: drive or background, until the frontier is ready, the stack is complete, the run waits on a person, or the person stops it
-    actions: [{trait: bounded-background-wait}, {trait: event-wait-with-fresh-read}]
-  - id: babysit#8
-    when: every exit
-    actions: [{trait: babysit-closeout}]
-    calls: [{to: "skill:tracker", when: "in drive, when Beads is in use, the run read a pull request back as merged"}]
----
-
 # Babysit
 
 For open pull requests a person wants watched: get one or a stack

@@ -1,10 +1,15 @@
 """Playbooks and steps in the registry (unit-kinds T1, T3, St1-St4): parsing
 and validation, playbooks as trait holders, the STEPS.md index and per-step
-changes between revisions."""
+changes between revisions.
+
+A fixture playbook is written as a `---` metadata block and a body:
+`_write_playbook` puts the block in its `traits/ours.yaml` entry and the body
+in the file, as the registry keeps them."""
 
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -22,6 +27,7 @@ from tests.curation.test_registry import (
     _checkpoint,
     _defs,
     _fails_with,
+    _make_cfg,
     _ns,
     _ours_event,
     _rec_ns,
@@ -67,9 +73,35 @@ FIX_PATH = ".claude/skills/mvp-mode/playbooks/fix.md"
 SHIP_PATH = ".claude/skills/mvp-mode/playbooks/ship.md"
 
 
+def _set_entry(cfg: object, rel: str, block: str | None) -> None:
+    """Replace the `doc:<rel>` entry of traits/ours.yaml with `block` (YAML at
+    the top level, indented here), or drop it when `block` is None."""
+    ours = cfg.traits_dir / "ours.yaml"  # type: ignore[attr-defined]
+    key = f"doc:{rel}:"
+    out: list[str] = []
+    skip = False
+    text = ours.read_text(encoding="utf-8") if ours.is_file() else ""
+    ours.parent.mkdir(parents=True, exist_ok=True)
+    for line in text.splitlines(keepends=True):
+        if line.strip() and not line.startswith((" ", "#")):
+            skip = line.rstrip("\n") == key
+        if not skip:
+            out.append(line)
+    if block is not None:
+        body = "".join(f"  {x}" if x.strip() else x for x in block.splitlines(True))
+        out.append(f"{key}\n{body}")
+    ours.write_text("".join(out), encoding="utf-8")
+
+
 def _write_playbook(cfg: object, name: str, text: str) -> Path:
+    """`text`'s leading `---` block to the playbook's entry, the rest to its
+    file."""
     path = cfg.playbooks_dir / f"{name}.md"  # type: ignore[attr-defined]
     path.parent.mkdir(parents=True, exist_ok=True)
+    block = re.match(r"\A---\n(.*?\n)---\n", text, re.DOTALL)
+    if block is not None:
+        _set_entry(cfg, steps.playbook_relpath(cfg, name), block.group(1))  # type: ignore[arg-type]
+        text = text[block.end() :]
     path.write_text(text, encoding="utf-8")
     return path
 
@@ -234,8 +266,8 @@ def test_reference_has_one_owner(
 def test_playbook_holds_adopted_traits(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A ledger adopt may target a playbook file; the playbook's frontmatter,
-    never a traits/ours.yaml entry, is its trait list (T3)."""
+    """A ledger adopt may target a playbook file; the playbook's own entry,
+    never a trait entry's shape, is its trait list (T3)."""
     target = f"doc:{FIX_PATH}"
     cfg = _playbook_cfg(tmp_path)
     adopted = (
@@ -249,9 +281,8 @@ def test_playbook_holds_adopted_traits(
     assert cli.cmd_build(cfg, _ns()) == 0
     assert cli.cmd_check(cfg, _ns()) == 0
 
-    ours = cfg.traits_dir / "ours.yaml"  # type: ignore[attr-defined]
-    ours.write_text(ours.read_text() + f'{target}:\n  tree_hash: "x"\n  traits: []\n')
-    _fails_with(cfg, capsys, "a playbook's traits live in its frontmatter")
+    _set_entry(cfg, FIX_PATH, 'tree_hash: "x"\ntraits: [gate, seams]\n')
+    _fails_with(cfg, capsys, "tree_hash\n  Extra inputs are not permitted")
 
 
 def test_build_lists_an_undefined_playbook_trait(tmp_path: Path) -> None:
@@ -328,15 +359,25 @@ def test_step_changes_with_repeated_signatures() -> None:
 
 
 def test_playbook_target_hash_covers_its_references(tmp_path: Path) -> None:
-    """A playbook's `doc:` target hash covers its reference folder (F3); with
-    none, it is the file's own `doc:` hash."""
+    """A playbook's `doc:` target hash covers its reference folder (F3) and
+    its entry, parsed (a comment is no change); with neither, it is the
+    file's own `doc:` hash."""
     cfg = _playbook_cfg(tmp_path)
-    ship = ".claude/skills/mvp-mode/playbooks/ship.md"
-    raw = (cfg.repo_root / ship).read_bytes()  # type: ignore[attr-defined]
-    assert steps.playbook_tree_hash(cfg, ship) == _doc_tree_hash(ship, raw)  # type: ignore[arg-type]
-    before = steps.playbook_tree_hash(cfg, FIX_PATH)  # type: ignore[arg-type]
+
+    def now(rel: str) -> str:
+        return steps.playbook_tree_hash(cfg, rel)  # type: ignore[arg-type]
+
+    before = now(FIX_PATH)
     (cfg.playbooks_dir / "fix" / "notes.md").write_text("Edited.\n")  # type: ignore[attr-defined]
-    assert steps.playbook_tree_hash(cfg, FIX_PATH) != before  # type: ignore[arg-type]
+    assert now(FIX_PATH) != before
+    before = now(SHIP_PATH)
+    _write_playbook(cfg, "ship", SHIP.replace("ship#1\n", "ship#1   # a note\n"))
+    assert now(SHIP_PATH) == before
+    _write_playbook(cfg, "ship", SHIP.replace("when: always", "when: first"))
+    assert now(SHIP_PATH) != before
+    _set_entry(cfg, SHIP_PATH, None)
+    raw = (cfg.repo_root / SHIP_PATH).read_bytes()  # type: ignore[attr-defined]
+    assert now(SHIP_PATH) == _doc_tree_hash(SHIP_PATH, raw)
 
 
 def test_steps_diff_between_revisions(
@@ -352,6 +393,9 @@ def test_steps_diff_between_revisions(
             capture_output=True,
         )
 
+    # The base commit predates the move: `fix` holds its metadata itself.
+    (cfg.playbooks_dir / "fix.md").write_text(FIX, encoding="utf-8")  # type: ignore[attr-defined]
+    _set_entry(cfg, FIX_PATH, None)
     git("init", "-q")
     git("add", "-A")
     git("commit", "-qm", "base")
@@ -361,8 +405,23 @@ def test_steps_diff_between_revisions(
     out = capsys.readouterr().out
     assert "fix (HEAD → working tree): 1 step change(s)" in out
     assert "condition  fix#1: always → first" in out
+    git("add", "-A")
+    git("commit", "-qm", "moved")
+    _write_playbook(cfg, "fix", FIX.replace("when: always", "when: second"))
+    assert cli.cmd_steps(cfg, args) == 0
+    assert "condition  fix#1: first → second" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="'nope' is not a commit"):
         cli.cmd_steps(cfg, _ns(playbook="fix", base="nope", head=None))
+    # A migrated commit that carries both its entry and a stale block in the
+    # file: the entry is the source there too, so the block is refused, not read.
+    _write_playbook(cfg, "fix", FIX.replace("when: always", "when: third"))
+    (cfg.playbooks_dir / "fix.md").write_text(FIX, encoding="utf-8")  # type: ignore[attr-defined]
+    git("add", "-A")
+    git("commit", "-qm", "stale block")
+    with pytest.raises(SystemExit, match="at HEAD: opens with a `---` metadata block"):
+        steps.playbook_at(cfg, "fix", "HEAD")  # type: ignore[arg-type]
+    with pytest.raises(SystemExit, match="opens with a `---` metadata block"):
+        cli.cmd_steps(cfg, _ns(playbook="fix", base="HEAD~1", head="HEAD"))
 
 
 @pytest.mark.parametrize(
@@ -501,7 +560,7 @@ def _adopted_into_fix(cfg: object) -> None:
 def test_withdraws_on_a_playbook_update(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A trait adopted into a playbook may leave its frontmatter through the
+    """A trait adopted into a playbook may leave its entry through the
     playbook's `update`; a later delivered adopt makes it live again."""
     target = f"doc:{FIX_PATH}"
     cfg = _playbook_cfg(tmp_path)
@@ -705,33 +764,108 @@ def test_a_reference_ruling_cannot_forget_a_playbook(
     _fails_with(cfg, capsys, f"{FIX_PATH}: no such playbook")
 
 
-def test_plain_when_cut_by_a_yaml_comment_is_refused() -> None:
-    head = "---\ntrigger: A defect to fix.\nsteps:\n  - id: fix#1\n"
-    action = "    actions: [{trait: act}]   # new\n---\n"
-    with pytest.raises(ValueError, match="quote it or write full step IDs"):
-        steps.parse_playbook(
-            "fix", "fix.md", f"{head}    when: from fix#3, #5\n{action}"
-        )
-    quoted = f'{head}    when: "from fix#3, #5"\n{action}'
-    assert (
-        steps.parse_playbook("fix", "fix.md", quoted).steps[0].when == "from fix#3, #5"
+def _load_fix(tmp_path: Path, text: str) -> tuple[dict[str, steps.Playbook], list[str]]:
+    """Load one playbook `fix`, written from `text`, in an empty registry."""
+    cfg = _make_cfg(tmp_path)
+    _write_playbook(cfg, "fix", text)
+    return steps.load_playbooks(cfg)  # type: ignore[arg-type]
+
+
+CUT = "quote it or write full step IDs"
+HEAD = "---\ntrigger: A defect to fix.\nsteps:\n  - id: fix#1\n"
+ACTION = "    actions: [{trait: act}]   # new\n---\n"
+
+
+def test_plain_when_cut_by_a_yaml_comment_is_refused(tmp_path: Path) -> None:
+    _, errors = _load_fix(tmp_path / "cut", f"{HEAD}    when: from fix#3, #5\n{ACTION}")
+    assert len(errors) == 1 and CUT in errors[0], errors
+    books, errors = _load_fix(
+        tmp_path / "quoted", f'{HEAD}    when: "from fix#3, #5"\n{ACTION}'
     )
-    plain = f"{head}    when: from fix#3\n{action}"
-    assert steps.parse_playbook("fix", "fix.md", plain).steps[0].when == "from fix#3"
+    assert not errors and books["fix"].steps[0].when == "from fix#3, #5"
+    books, errors = _load_fix(
+        tmp_path / "plain", f"{HEAD}    when: from fix#3\n{ACTION}"
+    )
+    assert not errors and books["fix"].steps[0].when == "from fix#3"
 
 
 @pytest.mark.parametrize("gap", [" ", "  ", "    ", "\t", " \t "])
 @pytest.mark.parametrize("key", ["when", '"when"', "'when'"])
-def test_when_guard_reads_past_any_spacing_and_key_spelling(gap: str, key: str) -> None:
-    head = "---\ntrigger: A defect to fix.\nsteps:\n  - id: fix#1\n"
-    action = "    actions: [{trait: act}]   # new\n---\n"
-    cut = f"{head}    {key}:{gap}from fix#3, #5\n{action}"
-    with pytest.raises(ValueError, match="quote it or write full step IDs"):
-        steps.parse_playbook("fix", "fix.md", cut)
+def test_when_guard_reads_past_any_spacing_and_key_spelling(
+    tmp_path: Path, gap: str, key: str
+) -> None:
+    _, errors = _load_fix(
+        tmp_path / "cut", f"{HEAD}    {key}:{gap}from fix#3, #5\n{ACTION}"
+    )
+    assert any(CUT in e for e in errors), errors
     if "\t" not in gap:
-        quoted = f'{head}    {key}:{gap}"from fix#3, #5"\n{action}'
-        parsed = steps.parse_playbook("fix", "fix.md", quoted)
-        assert parsed.steps[0].when == "from fix#3, #5"
+        quoted = f'{HEAD}    {key}:{gap}"from fix#3, #5"\n{ACTION}'
+        books, errors = _load_fix(tmp_path / "quoted", quoted)
+        assert not errors and books["fix"].steps[0].when == "from fix#3, #5"
+
+
+def test_when_guard_reads_only_playbook_entries(tmp_path: Path) -> None:
+    """A note elsewhere in `ours.yaml` may hold ` #` after a `when:`; only a
+    playbook entry's plain `when` scalar is cut by it."""
+    cfg = _make_cfg(tmp_path)
+    _write_playbook(cfg, "fix", f"{HEAD}    when: always\n{ACTION}")
+    ours = cfg.traits_dir / "ours.yaml"  # type: ignore[attr-defined]
+    note = "ours:demo:\n  context-pointers: |\n    when: draft # explanatory text\n"
+    ours.write_text(note + ours.read_text(encoding="utf-8"), encoding="utf-8")
+    books, errors = steps.load_playbooks(cfg)  # type: ignore[arg-type]
+    assert not errors and books["fix"].steps[0].when == "always", errors
+    assert steps.playbook_at(cfg, "fix", None).steps[0].when == "always"  # type: ignore[arg-type,union-attr]
+    _write_playbook(cfg, "fix", f"{HEAD}    when: from fix#3, #5\n{ACTION}")
+    _, errors = steps.load_playbooks(cfg)  # type: ignore[arg-type]
+    assert len(errors) == 1 and CUT in errors[0] and "fix#3" in errors[0], errors
+
+
+def test_an_invalid_entry_is_reported_not_hashed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """An entry YAML parses to a non-string value fails validation; `check`
+    prints that error instead of failing to hash it, and `record` refuses."""
+    cfg = _playbook_cfg(tmp_path)
+    _write_playbook(
+        cfg, "ship", SHIP.replace("trigger: Ship it.", "trigger: 2026-12-08")
+    )
+    assert steps.playbook_tree_hash(cfg, SHIP_PATH) is None  # type: ignore[arg-type]
+    _fails_with(cfg, capsys, f"{SHIP_PATH}: 1 validation error for Playbook")
+    with pytest.raises(SystemExit, match="entry does not validate"):
+        _record(cfg, "update", f"doc:{SHIP_PATH}")
+
+
+def test_playbook_file_and_entry_go_together(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A playbook file with no `traits/ours.yaml` entry fails, and so does an
+    entry with no file unless the ledger retires that playbook."""
+    cfg = _playbook_cfg(tmp_path)
+    _set_entry(cfg, SHIP_PATH, None)
+    _fails_with(
+        cfg, capsys, f"{SHIP_PATH}: no traits/ours.yaml entry `doc:{SHIP_PATH}`"
+    )
+    _write_playbook(cfg, "ship", SHIP)
+    assert cli.cmd_check(cfg, _ns()) == 0
+
+    _remove_fix(cfg)
+    orphan = f"traits/ours.yaml: doc:{FIX_PATH}: no such playbook file"
+    _fails_with(cfg, capsys, orphan)
+    assert _record(cfg, "retire", f"doc:{FIX_PATH}") == 0
+    assert cli.cmd_check(cfg, _ns()) == 0, capsys.readouterr().err
+
+
+def test_a_playbook_file_cannot_hold_its_metadata(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A playbook file that opens with a `---` block fails, so metadata cannot
+    creep back into the file, even beside its entry."""
+    cfg = _playbook_cfg(tmp_path)
+    path = cfg.playbooks_dir / "ship.md"  # type: ignore[attr-defined]
+    path.write_text(SHIP, encoding="utf-8")
+    _fails_with(cfg, capsys, f"{SHIP_PATH}: opens with a `---` metadata block")
+    with pytest.raises(SystemExit, match="opens with a `---` metadata block"):
+        steps.playbook_at(cfg, "ship", None)  # type: ignore[arg-type]
 
 
 # --- a skill merged into a playbook (plan 40 §5a 3, U0) -----------------------
@@ -774,7 +908,7 @@ def _events(cfg: object) -> list[Event]:
 def test_merged_skill_adoption_follows_into_the_playbook(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Coverage (C) reads the playbook's frontmatter for an adoption whose
+    """Coverage (C) reads the playbook's entry for an adoption whose
     skill merged into it, and `record` hashes that playbook for the old name."""
     cfg = _merged_into_fix(tmp_path)
     want = steps.playbook_tree_hash(cfg, FIX_PATH)  # type: ignore[arg-type]

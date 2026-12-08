@@ -1,25 +1,3 @@
----
-trigger: An explicit request to stop work now so that a later session can resume it.
-traits: [explicit-pause-only, no-irreversible-pause]   # new; the second a variant of irreversible-only-confirmation
-steps:
-  - id: pause-safely#1
-    when: always
-    actions: [{trait: safe-boundary-stop}]   # new
-  - id: pause-safely#2
-    when: a playbook run is open and pause-safely#1 reached a stop
-    actions: [{trait: running-playbook-exit}]   # new
-  - id: pause-safely#3
-    when: this run left uncommitted edits, commit authority covers them, and nothing bars a commit
-    actions: [{trait: authorized-wip-commit}]   # new; variant of commit-push-authority
-    calls: [{to: "skill:land", when: "the request asked for commits and land has not already run for this request"}]
-  - id: pause-safely#4
-    when: there is work to resume
-    actions: [{trait: resume-note-tree-state}, {trait: checkpoint-by-work-identity}, {trait: frozen-tree-checkpoint}]   # new; the first a variant of resume-line
-  - id: pause-safely#5
-    when: every exit
-    actions: [{trait: pause-closeout}]   # new
----
-
 # Pause safely
 
 For an explicit request to stop now so that a later session can resume: "stop for today",

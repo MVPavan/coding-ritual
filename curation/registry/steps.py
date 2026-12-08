@@ -1,12 +1,16 @@
-"""Playbooks and their steps: the frontmatter step lists (unit-kinds St1-St3).
+"""Playbooks and their steps: the registry's step lists (unit-kinds St1-St3).
 
 A playbook is `<playbooks_dir>/<name>.md`; files in its subfolders are its
-references, never playbooks. The frontmatter is the one source of the
-playbook's trigger, its own traits and its ordered steps (St2).
+references, never playbooks. The file gives the playbook's name and path; its
+`doc:<path>` entry in `traits/ours.yaml` is the one source of its trigger, its
+own traits and its ordered steps (St2). The file holds only what an agent
+reads, so it never opens with a `---` metadata block.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import posixpath
 import re
 import subprocess
@@ -17,7 +21,7 @@ import yaml
 from pydantic import Field, model_validator
 
 from curation.registry.config import RegistryConfig
-from curation.registry.loaders import load_yaml
+from curation.registry.loaders import OURS_TRAITS_FILE, is_playbook_key, load_yaml
 from curation.registry.models import StrictModel, _check_trait_ids
 from curation.scan.catalog import folder_files, hash_files
 
@@ -99,7 +103,8 @@ class Step(StrictModel):
 
 
 class Playbook(StrictModel):
-    """A playbook's frontmatter, plus its name and repository-relative path."""
+    """A playbook's `traits/ours.yaml` entry, plus its name and
+    repository-relative path from its file."""
 
     name: str
     path: str
@@ -148,32 +153,56 @@ class Playbook(StrictModel):
         return out
 
 
+# Before cr-r2pa.3.25 the entry was the playbook file's leading `---` block;
+# only `playbook_at` reads that, for a revision from before the move.
 _FRONTMATTER_RE = re.compile(r"\A---\n(.*?\n)---\n", re.DOTALL)
 _PLAIN_WHEN_RE = re.compile(
     r"""^[ \t]*(?:-[ \t]+)?(?:when|"when"|'when'):[ \t]+(?![ \t"'|>]).* #""",
     re.MULTILINE,
 )
+# A top-level key line of `ours.yaml`: a playbook entry runs from its key line
+# to the next line that starts in column 0 with neither a space nor a comment.
+_TOP_KEY_RE = re.compile(r"""^(?:"([^"]*)"|'([^']*)'|([^\s#"'][^\n]*?)):(?:[ \t]|$)""")
+OURS_WHERE = f"traits/{OURS_TRAITS_FILE}"
 
 
-def parse_playbook(name: str, path: str, text: str) -> Playbook:
-    """Parse one playbook file; raises ValueError naming the problem."""
-    match = _FRONTMATTER_RE.match(text)
-    if match is None:
-        raise ValueError("no frontmatter (`---` block at the top)")
-    truncated = _PLAIN_WHEN_RE.search(match.group(1))
+def _playbook_entries_text(cfg: RegistryConfig, text: str) -> str:
+    """The lines of `ours.yaml` text that belong to playbook entries, so the
+    `when:` guard never reads a skill's note or another `doc:` entry."""
+    out: list[str] = []
+    inside = False
+    for line in text.splitlines(keepends=True):
+        if line[:1] not in ("", " ", "\t", "#", "\n", "\r"):
+            key = _TOP_KEY_RE.match(line)
+            name = next((g for g in key.groups() if g is not None), "") if key else ""
+            inside = is_playbook_key(cfg, name)
+        if inside:
+            out.append(line)
+    return "".join(out)
+
+
+def _refuse_cut_when(text: str) -> None:
+    """YAML ends a plain scalar at ' #', so a `when:` holding one is cut short."""
+    truncated = _PLAIN_WHEN_RE.search(text)
     if truncated is not None:
         raise ValueError(
             f"YAML cuts a plain `when:` at ' #': quote it or write full step IDs: "
             f"{truncated.group(0).strip()}"
         )
-    try:
-        raw = load_yaml(match.group(1))
-    except yaml.YAMLError as exc:
-        raise ValueError(str(exc)) from exc
+
+
+def opens_with_metadata(text: str) -> bool:
+    """The file's first line is `---`: a metadata block, which a playbook file
+    no longer carries."""
+    return text.split("\n", 1)[0].rstrip() == "---"
+
+
+def parse_playbook(name: str, path: str, raw: object) -> Playbook:
+    """One playbook from its entry; raises ValueError naming the problem."""
     if not isinstance(raw, dict):
-        raise TypeError("frontmatter must be a mapping")
+        raise TypeError("a playbook's entry must be a mapping")
     if "name" in raw or "path" in raw:
-        raise ValueError("`name` and `path` come from the file, not frontmatter")
+        raise ValueError("`name` and `path` come from the file, not the entry")
     return Playbook.model_validate({"name": name, "path": path, **raw})
 
 
@@ -187,27 +216,89 @@ def playbook_relpath(cfg: RegistryConfig, name: str) -> str:
     return str((cfg.playbooks_dir / f"{name}.md").relative_to(cfg.repo_root))
 
 
-def playbook_tree_hash(cfg: RegistryConfig, rel: str) -> str:
-    """A playbook's identity as a ledger target (`doc:<rel>`): its file and
-    every file in its reference folder `playbooks/<name>/` (F3), so a
-    reference edit changes it. Framed like `doc:` hashes, by repository path;
-    with no reference folder it equals the file's own `doc:` hash."""
+def playbook_tree_hash(cfg: RegistryConfig, rel: str) -> str | None:
+    """A playbook's identity as a ledger target (`doc:<rel>`): its file, every
+    file in its reference folder `playbooks/<name>/` (F3) and its
+    `traits/ours.yaml` entry, so a reference or metadata edit changes it as a
+    body edit does. Files are framed like `doc:` hashes, by repository path;
+    the entry is hashed as parsed (its comments are not), after them. With no
+    reference folder and no entry it equals the file's own `doc:` hash. None
+    when the entry does not validate: `load_playbooks` reports why, and a raw
+    entry may hold values JSON cannot frame."""
     file = cfg.repo_root / rel
     refs = file.with_suffix("")
     files = [file] + (folder_files(refs) if refs.is_dir() else [])
-    return hash_files(cfg.repo_root, files)
+    digest = hash_files(cfg.repo_root, files)
+    try:
+        entry = _entries(cfg, _ours_text(cfg)).get(rel)
+    except yaml.YAMLError:
+        entry = None  # `load_traits` reports it
+    if entry is None:
+        return digest
+    try:
+        parse_playbook(posixpath.splitext(posixpath.basename(rel))[0], rel, entry)
+    except Exception:  # noqa: BLE001 - `load_playbooks` reports the error
+        return None
+    meta = json.dumps(entry, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    framed = f"{digest}\0{OURS_WHERE}:doc:{rel}\0{meta}"
+    return hashlib.sha256(framed.encode("utf-8")).hexdigest()
+
+
+def _entries(cfg: RegistryConfig, text: str) -> dict[str, object]:
+    """The playbook entries of an `ours.yaml` text, by repository path."""
+    raw = load_yaml(text) if text else None
+    if not isinstance(raw, dict):
+        return {}
+    return {
+        k[len("doc:") :]: v
+        for k, v in raw.items()
+        if isinstance(k, str) and is_playbook_key(cfg, k)
+    }
+
+
+def _ours_text(cfg: RegistryConfig) -> str:
+    path = cfg.traits_dir / OURS_TRAITS_FILE
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def playbook_entry_paths(cfg: RegistryConfig) -> set[str]:
+    """The repository path of every playbook entry in `traits/ours.yaml`
+    (none when it does not parse; `load_traits` reports that)."""
+    try:
+        return set(_entries(cfg, _ours_text(cfg)))
+    except yaml.YAMLError:
+        return set()
 
 
 def load_playbooks(cfg: RegistryConfig) -> tuple[dict[str, Playbook], list[str]]:
-    """Every playbook by name; parse and schema errors, one per file."""
-    out: dict[str, Playbook] = {}
+    """Every playbook by name, its metadata from its `traits/ours.yaml` entry;
+    errors one per file: a file with no entry, a file that opens with a `---`
+    block, and parse or schema errors. An entry with no file is a ledger
+    question (`checks.playbooks.playbook_ledger_errors`)."""
+    text = _ours_text(cfg)
     errors: list[str] = []
+    try:
+        _refuse_cut_when(_playbook_entries_text(cfg, text))
+    except ValueError as exc:
+        errors.append(f"{OURS_WHERE}: {exc}")
+    try:
+        entries = _entries(cfg, text)
+    except yaml.YAMLError:
+        return {}, [*errors, f"{OURS_WHERE}: does not parse, so no playbook was read"]
+    out: dict[str, Playbook] = {}
     for file in playbook_files(cfg):
         rel = str(file.relative_to(cfg.repo_root))
-        try:
-            out[file.stem] = parse_playbook(
-                file.stem, rel, file.read_text(encoding="utf-8")
+        if opens_with_metadata(file.read_text(encoding="utf-8")):
+            errors.append(
+                f"{rel}: opens with a `---` metadata block; a playbook's trigger, "
+                f"traits and steps live in its {OURS_WHERE} entry `doc:{rel}`"
             )
+            continue
+        if rel not in entries:
+            errors.append(f"{rel}: no {OURS_WHERE} entry `doc:{rel}`")
+            continue
+        try:
+            out[file.stem] = parse_playbook(file.stem, rel, entries[rel])
         except Exception as exc:  # noqa: BLE001 - surfaced as a validation error
             errors.append(f"{rel}: {exc}")
     return out, errors
@@ -374,50 +465,91 @@ def _paths_at_revision(cfg: RegistryConfig, rel: str) -> list[str]:
     return [rel]
 
 
+def _git_show(cfg: RegistryConfig, rev: str, paths: list[str]) -> str | None:
+    """The first of `paths` present in commit `rev`, or None."""
+    root = str(cfg.repo_root)
+    try:
+        for path in paths:
+            shown = subprocess.run(
+                ["git", "-C", root, "show", f"{rev}:{path}"],
+                capture_output=True,
+                timeout=GIT_TIMEOUT,
+                check=False,
+            )
+            if shown.returncode == 0:
+                return shown.stdout.decode("utf-8")
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise SystemExit(f"git failed: {exc}") from exc
+    return None
+
+
+def _verify_commit(cfg: RegistryConfig, rev: str) -> None:
+    try:
+        check = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(cfg.repo_root),
+                "rev-parse",
+                "--verify",
+                "--quiet",
+                f"{rev}^{{commit}}",
+            ],
+            capture_output=True,
+            timeout=GIT_TIMEOUT,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise SystemExit(f"git failed: {exc}") from exc
+    if check.returncode != 0:
+        raise SystemExit(f"{rev!r} is not a commit")
+
+
 def playbook_at(cfg: RegistryConfig, name: str, rev: str | None) -> Playbook | None:
     """The playbook at git revision `rev` (the working tree when None); None
-    when the file is absent there. Raises SystemExit on a bad revision or an
-    unparseable file."""
+    when the file is absent there. Its metadata is its `traits/ours.yaml`
+    entry at that revision, or, at a revision from before the move, the
+    file's own `---` block. Raises SystemExit on a bad revision or an
+    unparseable playbook."""
     rel = playbook_relpath(cfg, name)
+    ours_rel = (cfg.traits_dir / OURS_TRAITS_FILE).relative_to(cfg.repo_root)
     if rev is None:
         file = cfg.repo_root / rel
         if not file.is_file():
             return None
         text = file.read_text(encoding="utf-8")
+        ours = _ours_text(cfg)
     else:
-        root = str(cfg.repo_root)
-        try:
-            check = subprocess.run(
-                [
-                    "git",
-                    "-C",
-                    root,
-                    "rev-parse",
-                    "--verify",
-                    "--quiet",
-                    f"{rev}^{{commit}}",
-                ],
-                capture_output=True,
-                timeout=GIT_TIMEOUT,
-                check=False,
-            )
-            if check.returncode != 0:
-                raise SystemExit(f"{rev!r} is not a commit")
-            for path in _paths_at_revision(cfg, rel):
-                shown = subprocess.run(
-                    ["git", "-C", root, "show", f"{rev}:{path}"],
-                    capture_output=True,
-                    timeout=GIT_TIMEOUT,
-                    check=False,
-                )
-                if shown.returncode == 0:
-                    break
-        except (OSError, subprocess.SubprocessError) as exc:
-            raise SystemExit(f"git failed: {exc}") from exc
-        if shown.returncode != 0:
+        _verify_commit(cfg, rev)
+        shown = _git_show(cfg, rev, _paths_at_revision(cfg, rel))
+        if shown is None:
             return None
-        text = shown.stdout.decode("utf-8")
+        text = shown
+        ours = _git_show(cfg, rev, [ours_rel.as_posix()]) or ""
+    raw: object
     try:
-        return parse_playbook(name, rel, text)
+        legacy = _FRONTMATTER_RE.match(text) if rev is not None else None
+        try:
+            entries = _entries(cfg, ours)
+        except yaml.YAMLError:
+            if legacy is None:
+                raise
+            entries = {}
+        if rel in entries:
+            # A migrated revision: the entry is the one source, as in the
+            # working tree, whatever block the file carries.
+            if opens_with_metadata(text):
+                raise ValueError("opens with a `---` metadata block")
+            _refuse_cut_when(_playbook_entries_text(cfg, ours))
+            raw = entries[rel]
+        elif legacy is not None:
+            # A revision from before the move: the file's own block.
+            _refuse_cut_when(legacy.group(1))
+            raw = load_yaml(legacy.group(1))
+        else:
+            if opens_with_metadata(text):
+                raise ValueError("opens with a `---` metadata block")
+            raise ValueError(f"no {OURS_WHERE} entry `doc:{rel}`")
+        return parse_playbook(name, rel, raw)
     except Exception as exc:
         raise SystemExit(f"{rel} at {rev or 'the working tree'}: {exc}") from exc

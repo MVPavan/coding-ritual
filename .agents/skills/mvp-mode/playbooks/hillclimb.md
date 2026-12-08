@@ -1,38 +1,3 @@
----
-trigger: Sustained improvement of one measurable metric against a stop predicate, attended or stated unattended, with no settled plan to execute.
-traits: [stated-unattended-gate, one-change-one-measurement]
-steps:
-  - id: hillclimb#1
-    when: always
-    actions: [{trait: repro-before-climb}, {trait: stop-predicate-with-floor}, {trait: unattended-target-from-request}, {trait: run-limits-first}]   # stop-predicate-with-floor attended, unattended-target-from-request stated unattended, limits when the request names one or it is unattended
-    calls: [{to: "skill:how"}, {to: "skill:performance-optimization", when: this one whole call stays open through hillclimb#5; the predicate is its stop condition}]
-  - id: hillclimb#2
-    when: hillclimb#1 fixed the metric and predicate
-    actions: [{trait: attempt-isolation-gate}, {trait: climb-checkpoint}, {trait: worktree-environment-proof}, {trait: bounded-background-wait}, {trait: sensitivity-proof-then-freeze}, {trait: gate-green-baseline}]   # climb-checkpoint and worktree-environment-proof only when stated unattended; gate-green-baseline a variant of baseline-check-before-change
-    calls: [{to: "skill:wake", when: "the request is stated unattended or names a limit; this one whole call stays open through hillclimb#7"}, {to: "skill:build-a-lever", when: no existing command emits the metric}]
-    loads: [{path: hillclimb/attempt.py}, {path: hillclimb/unattended.md, when: the run is stated unattended}]
-  - id: hillclimb#3
-    when: the harness is frozen
-    calls: [{to: "skill:decision-trail", when: "extra columns seq, before, after, delta, tests, tree, index, value; this one whole call stays open through hillclimb#7"}]
-  - id: hillclimb#4
-    when: once per attempt, entered from hillclimb#3, hillclimb#5 or hillclimb#6
-    actions: [{trait: read-trail-first}, {trait: bounded-background-wait}, {trait: row-then-checkpoint}, {trait: keep-or-undo-rule}, {trait: attempt-snapshot-undo}]   # row-then-checkpoint writes its checkpoint only when stated unattended; attempt-snapshot-undo a variant of revert-ineffective-experiments
-    calls: [{to: "skill:delegation", when: an attended climb not isolated and the router's delegation rule sends the attempt to a subagent; one factor per brief; told not to stage}]
-  - id: hillclimb#5
-    when: after each attempt; in this order, predicate met, a limit hit, or no cheap untried idea left goes to hillclimb#7; several rejects in a row go to hillclimb#6; anything else returns to hillclimb#4
-    actions: [{trait: predicate-held-stop}, {trait: limit-bounded-hold}]   # the first with no card, the second with one
-  - id: hillclimb#6
-    when: hillclimb#5 found several rejects in a row with the predicate unmet; returns to hillclimb#4
-    actions: [{trait: plateau-pivot}]   # new
-  - id: hillclimb#7
-    when: every exit, including a closing return from the timer
-    actions: [{trait: climb-closeout}, {trait: climb-closing-settle}, {trait: unattended-climb-closeout}]   # the first attended, the others stated unattended
-    loads: [{path: hillclimb/unattended.md, when: the run is stated unattended}]
-  - id: hillclimb#8
-    when: an attended climb finished with one or more attempts kept and in the working tree, after hillclimb#7
-    calls: [{to: "skill:land"}]
----
-
 # Hillclimb
 
 For sustained improvement of one measurable metric from one repeatable command against

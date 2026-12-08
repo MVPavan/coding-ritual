@@ -1,36 +1,3 @@
----
-trigger: A focused structure change that must keep behaviour unchanged, with no settled plan to execute.
-traits: [structure-only-gate]   # new
-steps:
-  - id: refactoring#1
-    when: always
-    actions: [{trait: behaviour-pin-gate}]   # new
-    calls: [{to: "skill:how"}, {to: "skill:tdd", when: no existing check pins the behaviour}]
-  - id: refactoring#2
-    when: always
-    actions: [{trait: branch-deleting-reshape}]   # new
-  - id: refactoring#3
-    when: always
-    actions: [{trait: named-target-shape}]   # new
-    calls: [{to: "skill:codebase-design", when: the target crosses a function boundary}]
-  - id: refactoring#4
-    when: the pin holds
-    actions: [{trait: pin-green-moves}, {trait: rename-spot-check}, {trait: implement-against-sketch}]   # the first two new; the third when refactoring#3 sketched
-    calls: [{to: "skill:delegation", when: the edits are mechanical}]
-  - id: refactoring#5
-    when: refactoring#4 changed code
-    actions: [{trait: behaviour-equivalence-proof}]   # new
-  - id: refactoring#6
-    when: refactoring#5 passed
-    actions: [{trait: reader-load-keep-or-revert}]   # new
-  - id: refactoring#7
-    when: every exit
-    actions: [{trait: build-closeout}]   # new; shared with feature
-  - id: refactoring#8
-    when: finished, the proof held and the change was kept, after refactoring#7
-    calls: [{to: "skill:land"}]
----
-
 # Refactoring
 
 For a focused structure change that must keep behaviour unchanged, with no settled

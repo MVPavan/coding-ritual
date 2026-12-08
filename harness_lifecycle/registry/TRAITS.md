@@ -2031,7 +2031,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `artifact-owned-placement`: Place a skill at the sub-stage that owns the artifact it produces, reject a placement that needs a boundary exception, add at most two secondary tags for real spans, and make two active skills in one sub-stage each state their boundary or become merge candidates.
 - `placement-vs-description`: Record a skill's placement and boundary in the registry's skill entry, and leave what the skill does and when it fires to its own description.
 - `blind-extract-then-map`: List a skill's traits in two passes: an extraction from the skill folder alone, its brief naming no trait vocabulary, then a separate mapping that reuses a definition only for the same mechanism, splits a partial match and defines a variant with distinct_from.
-- `skill-entries-with-change`: Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's frontmatter and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record.
+- `skill-entries-with-change`: Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's traits/ours.yaml entry and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record.
 - `upstream-review-on-pin-move`: When the submodule pointer moves, write the upstream review in the same change and regenerate the catalog at the new pin.
 - `append-only-trait-analysis`: Add an upstream skill's trait list as a new proposed analysis at the new sha, giving a changed skill's added, changed and removed traits from the diff and leaving untouched traits in place, and never edit an earlier analysis.
 - `report-pairing-coverage`: Draft one report per upstream skill against one compared skill of ours or none, picked from trait overlap, placement and purpose, flagging the pairing with a reason when those signals disagree, and count a trait present only in the compared skill or AGENTS.md, never in another of our skills.
@@ -6966,7 +6966,7 @@ Keep each meaning in one authoritative place so changing it is a one-place edit.
 - `mattpocock_skills:skill:skills/productivity/writing-for-agents` — adopt → authoring-for-agents#single-source-of-truth
 
 #### `skill-entries-with-change`
-Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's frontmatter and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record.
+Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's traits/ours.yaml entry and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `skill-packaging`

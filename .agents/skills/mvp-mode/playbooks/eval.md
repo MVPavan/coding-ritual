@@ -1,36 +1,3 @@
----
-trigger: An instruction or routing variant to try on fresh Claude Code sessions and judge from what they actually did.
-traits: [candidate-blinding, judge-blinding]   # new
-steps:
-  - id: eval#1
-    when: always
-    actions: [{trait: judge-only-rubric}, {trait: eval-spend-go-ahead}]   # new
-  - id: eval#2
-    when: the go-ahead was given
-    actions: [{trait: sandbox-template-per-variant}]   # new
-  - id: eval#3
-    when: the sandbox template is ready
-    actions: [{trait: organic-prompt}]   # new
-  - id: eval#4
-    when: the prompt is written
-    actions: [{trait: top-level-candidate-runs}, {trait: candidate-run-boundary}]   # new
-    loads: [{path: eval/run.sh}]
-  - id: eval#5
-    when: every planned run has ended
-    actions: [{trait: one-judge-one-scale}]   # new
-    calls: [{to: "skill:delegation"}]
-  - id: eval#6
-    when: the candidates ran on Claude Code and the run continued past eval#5
-    actions: [{trait: chain-from-tool-events}]   # new; variant of direct-observation, scored from matched tool results
-    loads: [{path: eval/classify.py}]
-  - id: eval#7
-    when: the judge has reported
-    actions: [{trait: read-every-output}]   # new
-  - id: eval#8
-    when: every exit
-    actions: [{trait: eval-closeout}]   # new
----
-
 # Eval
 
 For a variant of agent instructions or routing to try on fresh sessions and
