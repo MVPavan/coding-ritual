@@ -40,11 +40,27 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
   `principles/<name>.md`, both in this folder. A unit citing `principle-<name>`
   means `principles/<name>.md`. They are not skills: if a skill call for one
   is refused, read the file.
-- At top level, delegate by default: hand independent work to a subagent and
-  keep your own context for coordination, integration and verification. Work
-  locally only when that has a clear advantage: a handful of tool calls, a
-  lookup whose target you know, or work that needs this conversation's context
-  or the exact text you will edit.
+- At top level you orchestrate: talk with the user, scope, brief, integrate,
+  verify primary evidence and commit. Briefs, tracker writes, integration and
+  commits are your own work. Work locally only on:
+  - trivial work: you know the exact target and edit; it changes no contract,
+    schema, concurrency or trust boundary; it needs little context; and its
+    diff plus at most one focused check proves it. Widening scope, or a first
+    fix that fails unexpectedly, ends it: delegate the rest;
+  - live iteration with the user until decisions settle;
+  - one deterministic script for a mechanical bulk edit.
+
+  "Trivial" decides local versus delegated work only; it never skips a
+  playbook's gates. Everything else goes through `delegation` to one worker at
+  a time: read-only exploration to settle scope, then one implementer owning
+  the reproduce-fix-verify loop; fix small located review findings yourself.
+  Run workers concurrently only on independent tracks (stable inputs, disjoint
+  write scopes or isolated worktrees, independent acceptance). Each non-trivial
+  unit gets one fresh review from a model family other than every author's,
+  yours included if you edited, unless the owner accepts one (`delegation`'s
+  Roster), briefed with the task, acceptance and diff, never the author's
+  conclusion. No roster entry for a needed role: start no
+  delegated work until the owner writes it (`delegation`'s Roster).
 - Inside a delegated task, route to skills and principles only and never start
   a playbook: the parent runs it, and your brief is its step.
 

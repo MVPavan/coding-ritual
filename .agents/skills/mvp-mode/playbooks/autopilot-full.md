@@ -156,14 +156,14 @@ line.
    on the chain has a mirrored issue, with a bead note saying so. Read its
    base back (`gh pr view --json baseRefName`) before any verdict: not trunk
    stops the feature and is reported.
-7. **One review, then Babysit.** Invoke `delegation` for a reviewer that did
-   not write the feature, from another model family, briefed to run the
+7. **One review, then Babysit.** Invoke `delegation` for a reviewer eligible
+   under its Review eligibility (not an author of the feature), briefed to run the
    change the way a user would against its base and to return `PASS`,
    `PASS+NOTES` or `FAIL`, failing only on a problem step 8 counts. Record
    and post the verdict the way Shipping records one (its key `verdict
    <pr>@<tree sha>#<n>`, the head SHA, the base tree, the reviewer's role and
    model family, the result), on the pull request and on the bead, invoking
-   `unslop` on its prose first. No reviewer from another family can be
+   `unslop` on its prose first. No eligible reviewer can be
    dispatched, as `delegation` says: post no verdict; the feature stops at its
    open pull request, listed under Partly finished as waiting on a reviewer.
    Never review your own feature. Each later head needs a verdict for its own

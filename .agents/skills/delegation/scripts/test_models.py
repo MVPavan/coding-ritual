@@ -5,6 +5,8 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -56,6 +58,15 @@ def fake_runner(stdout: str) -> models.Runner:
 
 def no_network(url: str, headers: dict[str, str]) -> Any:
     raise AssertionError("network called")
+
+
+T3_ROW = (
+    '[roles.implementer]\nvendor = "t3"\nmodel = "claude-opus-5-5"\n'
+    'options = { effort = "medium" }\n'
+)
+REVIEWER_ROW = (
+    '[roles.reviewer]\nvendor = "codex-cli"\nmodel = "gpt-6.1-sol"\neffort = "high"\n'
+)
 
 
 class ModelsTest(unittest.TestCase):
@@ -112,9 +123,9 @@ class ModelsTest(unittest.TestCase):
         printed = [{**e, "base_instructions": "x"} for e in CATALOG]
         return self.run_main("refresh", "codex-cli", stdout=codex_output(*printed))
 
-    def write_roster(self, text: str) -> None:
+    def write_roster(self, text: str, name: str = "roster.toml") -> None:
         (self.root / ".delegation").mkdir(parents=True, exist_ok=True)
-        (self.root / ".delegation" / "roster.toml").write_text(text)
+        (self.root / ".delegation" / name).write_text(text)
 
     def test_parse_excludes_hidden(self) -> None:
         found, hidden = models.parse_codex_models(
@@ -373,6 +384,152 @@ class ModelsTest(unittest.TestCase):
                 code, out = self.run_main("roster")
                 self.assertEqual(code, 1, out)
                 self.assertIn(f"{role.strip(chr(34))}: FAIL", out)
+
+    def test_roster_missing_gives_the_fix(self) -> None:
+        code, out = self.run_main("roster")
+        self.assertEqual(code, 3, out)
+        self.assertIn("roster.example.toml", out)
+
+    def test_roster_missing_role_named(self) -> None:
+        self.write_roster(T3_ROW)
+        code, out = self.run_main("roster")
+        self.assertEqual(code, 0, out)
+        self.assertIn("reviewer: missing: no entry", out)
+
+    def test_local_roster_replaces_committed(self) -> None:
+        self.write_roster(T3_ROW + REVIEWER_ROW)
+        self.write_roster(T3_ROW.replace("opus", "haiku"), "roster.local.toml")
+        code, out = self.run_main("roster")
+        self.assertEqual(code, 0, out)
+        self.assertIn("roster.local.toml", out)
+        self.assertIn("t3 claude-haiku-5-5", out)
+        self.assertIn("reviewer: missing", out)
+
+    def test_roster_refuses_credentials(self) -> None:
+        cases = {
+            "key": T3_ROW + 'apiKey = "x"\n',
+            "nested key": T3_ROW.replace("medium", 'medium", auth_token = "x'),
+            "value": T3_ROW.replace("claude-opus-5-5", "sk-ant-abc"),
+            "endpoint": T3_ROW.replace("claude-opus-5-5", "https://llm.internal/v1"),
+        }
+        for label, text in cases.items():
+            for name in ("roster.toml", "roster.local.toml"):
+                with self.subTest(label, file=name):
+                    self.write_roster(T3_ROW)
+                    self.write_roster(text, name)
+                    code, out = self.run_main("roster")
+                    self.assertEqual(code, 1, out)
+                    self.assertIn("credential-like", out)
+                    (self.root / ".delegation" / name).unlink()
+
+    def test_credential_values_anywhere(self) -> None:
+        jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJlLXByb2Jl"
+        cases = {
+            "leading space": " sk-ant-probe0000",
+            "prefix inside": "key=ghp_probe0000",
+            "jwt": jwt,
+            "jwt inside": f"token {jwt}",
+        }
+        for label, value in cases.items():
+            with self.subTest(label):
+                self.write_roster(
+                    T3_ROW.replace('"medium"', f'"medium", x = "{value}"')
+                )
+                code, out = self.run_main("roster", "--shape")
+                self.assertEqual(code, 1, out)
+                self.assertIn("credential-like value", out)
+                self.assertNotIn(value.strip(), out)
+
+    def test_real_model_ids_pass(self) -> None:
+        rows = "".join(
+            f'[roles.{role}]\nvendor = "t3"\nmodel = "{model}"\n'
+            f"options = {{ {options} }}\n"
+            for role, model, options in (
+                (
+                    "implementer",
+                    "claude-opus-5-5",
+                    'effort = "medium", fastMode = false',
+                ),
+                ("reviewer", "gpt-6.2-sol", 'reasoningEffort = "high"'),
+                ("critic", "gemini-4-neon", 'thinkingLevel = "high"'),
+                ("explorer", "claude-sonnet-4-5-20250929", 'serviceTier = "flex"'),
+            )
+        )
+        for role in ("critic", "explorer"):
+            (self.skill / "roles" / f"{role}.md").write_text("")
+        self.write_roster(rows)
+        code, out = self.run_main("roster", "--shape")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out.count(": ok: "), 4, out)
+
+    def test_committed_roster_required(self) -> None:
+        local = T3_ROW
+        cases: dict[str, tuple[bytes | None, str | None, int, str]] = {
+            "broken committed, valid local": (
+                T3_ROW.replace('"claude-opus-5-5"', "false").encode(),
+                local,
+                1,
+                "implementer (in .delegation/roster.toml): FAIL",
+            ),
+            "local only": (None, local, 3, "roster.local.toml alone is not one"),
+            "invalid local only": (
+                None,
+                "[roles.",
+                3,
+                "roster.local.toml alone is not one",
+            ),
+            "directory": (b"", None, 1, "roster.toml is not a regular file"),
+            "not UTF-8": (b'[roles.x]\nvendor = "\xff"\n', None, 1, "not valid UTF-8"),
+        }
+        delegation = self.root / ".delegation"
+        for label, (committed, local_text, want, message) in cases.items():
+            with self.subTest(label):
+                self.addCleanup(shutil.rmtree, delegation, True)
+                shutil.rmtree(delegation, ignore_errors=True)
+                delegation.mkdir(parents=True)
+                target = delegation / "roster.toml"
+                if label == "directory":
+                    target.mkdir()
+                elif committed is not None:
+                    target.write_bytes(committed)
+                if local_text is not None:
+                    self.write_roster(local_text, "roster.local.toml")
+                code, out = self.run_main("roster", "--shape")
+                self.assertEqual((code, "Traceback" in out), (want, False), out)
+                self.assertIn(message, out)
+
+    @unittest.skipIf(os.geteuid() == 0, "root can search any directory")
+    def test_unsearchable_roster_dir_is_named(self) -> None:
+        self.write_roster(T3_ROW)
+        delegation = self.root / ".delegation"
+        delegation.chmod(0)
+        self.addCleanup(delegation.chmod, 0o755)
+        code, out = self.run_main("roster", "--shape")
+        self.assertEqual((code, "Traceback" in out), (1, False), out)
+        self.assertIn("cannot be inspected", out)
+
+    def test_linked_roster_dir_is_invalid(self) -> None:
+        elsewhere = self.root.parent / "elsewhere"
+        elsewhere.mkdir()
+        self.root.mkdir()
+        (self.root / ".delegation").symlink_to(elsewhere)
+        code, out = self.run_main("roster", "--shape")
+        self.assertEqual(code, 1, out)
+        self.assertIn(".delegation is a link", out)
+
+    def test_same_family_review(self) -> None:
+        for value, want in (('"accepted"', 0), ('"yes"', 1), ("true", 1)):
+            with self.subTest(value):
+                self.write_roster(f"same_family_review = {value}\n" + T3_ROW)
+                code, out = self.run_main("roster")
+                self.assertEqual(code, want, out)
+
+    def test_roster_shape_skips_model_lists(self) -> None:
+        self.write_roster(REVIEWER_ROW)
+        self.assertEqual(self.run_main("roster")[0], 1)
+        code, out = self.run_main("roster", "--shape")
+        self.assertEqual(code, 0, out)
+        self.assertIn("list not checked", out)
 
 
 if __name__ == "__main__":

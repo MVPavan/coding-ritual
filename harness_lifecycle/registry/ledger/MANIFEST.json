@@ -93,7 +93,8 @@
     "2026-12-07-review-fixes.jsonl": "61a6ccdcf2e0c73a1452e98c14c9d1f91eee48a87afd979eb461c52ace1f04db",
     "2026-12-08-playbook-metadata-fixes.jsonl": "a2df224619829b361a166a2f289c0de1a954d2076fd56ebbfabd9613253de929",
     "2026-12-08-playbook-metadata.jsonl": "acbb53d61434cd80ac7145dd608a658eed95144bac0864d30d642f54f2a621c6",
-    "2026-12-08-skill-router-removal.jsonl": "63924913819d9f3e593e070f6619d3d7987b0139612059c97e23fad97782bdea"
+    "2026-12-08-skill-router-removal.jsonl": "63924913819d9f3e593e070f6619d3d7987b0139612059c97e23fad97782bdea",
+    "2026-12-09-delegation-rule.jsonl": "dc5e718556b8fd8bc432446207d3f5f675e01028784a1dc4f8f53fa6812cfab6"
   },
   "round_order": [
     "2026-10-14-migration.jsonl",
@@ -188,7 +189,8 @@
     "2026-12-07-review-fixes.jsonl",
     "2026-12-08-skill-router-removal.jsonl",
     "2026-12-08-playbook-metadata.jsonl",
-    "2026-12-08-playbook-metadata-fixes.jsonl"
+    "2026-12-08-playbook-metadata-fixes.jsonl",
+    "2026-12-09-delegation-rule.jsonl"
   ],
   "reports": {
     "harness_lifecycle/registry/reviews/2026-10-30-upstream-mattpocock_skills-5beb35b.yaml": "fb413772a75f116bd9baeaa06b6e414fe59978c654a951cb53345f17459d7597",

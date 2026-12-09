@@ -52,14 +52,15 @@ Require a report path and a short status:
 
 Transient runtime errors may merit a bounded retry after checking that the child
 is not still running. Honor provider backoff and prevent overlapping writers.
-If delegation is unavailable, use a permitted local fallback and report any
-required independent check that could not run. Do not silently substitute models.
+If delegation is unavailable, keep local only the router's listed local cases
+(trivial work, live iteration, one deterministic script), report the rest
+`not dispatched`, and report any required independent check that could not run. Do not silently substitute models.
 
 ## Review paths
 
 **Light path:** one worker or local implementation; coordinator checks acceptance,
-applicable verification and the diff. Invoke substantive code review only when
-needed. A failed check calls for diagnosis and a scoped fix, not a new reviewer chain.
+applicable verification and the diff. A non-trivial unit still gets the router's
+one fresh independent review; further substantive review only when needed. A failed check calls for diagnosis and a scoped fix, not a new reviewer chain.
 
 **Full path:** review the brief against binding constraints before implementation.
 Use the review skill's spec, quality or combined modes for independent review.

@@ -66,9 +66,12 @@ checkpoint or artifact directory are skipped, not failed.
    the change, why the hypothesis, evidence the patch, and result `kept`, `kept, simplification` or
    `undone`.
 4. **Attempt.** Read the trail first and retry nothing it already rejected. Choose one change by the
-   skill's step 4. When attended and not isolated, by the router's delegation rule, hand it over
-   through `delegation`, one factor per brief, told not to stage; an isolated climb runs its
-   attempts locally, with absolute paths, as `hillclimb/unattended.md` says. When a card is open,
+   skill's step 4. Each attempt follows the router's delegation rule: a trivial attempt, or one
+   deterministic script, stays local; any other goes through `delegation` to the implementer, one
+   factor per brief, told not to stage, and when isolated given the worktree's absolute paths. No
+   implementer can be dispatched (no roster entry for it, or unattended with an answer needed and
+   no one to ask): start no non-trivial attempt; go to step 7, the reply naming `not dispatched:
+   implementer, <why>`. When a card is open,
    `admit` immediately before the attempt; a command's lifetime comes from its seconds left, and cut short it gives no
    measurement, so the attempt is incomplete. Around the edit: `attempt.py snapshot`, edit,
    `snapshot` again, `attempt.py patch <start> <end> <a.patch>`. List its paths with `git apply

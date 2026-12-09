@@ -15,11 +15,11 @@ Risk labels: take the label the plan or bead gives. With none: `deep` when the
 change crosses a trust boundary, migrates data, changes a public interface or
 spans several modules; `small` when it changes no behavior or one local code
 path; otherwise `standard`.
-Keep work inline only when the router's exceptions allow it; use a bounded worker
-for independent standard work the router sends out. Deep work needs
+Keep work inline only for the router's local cases; the rest goes to one bounded
+worker at a time. Deep work needs
 risk-appropriate independent review; separate spec and quality reviewers only
-when the task requires them or the risks justify both. Use configured models/effort; if dispatch is unavailable, continue useful
-local work and state any required review that remains unperformed.
+when the task requires them or the risks justify both. Use configured models/effort; if dispatch is unavailable, keep
+only the router's local cases local, report the rest `not dispatched`, and state any required review that remains unperformed.
 
 If the governing plan changes or code invalidates the chosen approach, reconcile
 before dependent work continues. Preserve completed work on failure. An unresolved

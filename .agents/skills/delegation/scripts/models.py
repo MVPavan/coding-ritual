@@ -5,9 +5,14 @@ Commands:
   refresh codex-cli|claude-cli       rebuild .delegation/models/<vendor>.json
   list <vendor>                      print each model and its efforts
   check <vendor> <model> [--effort]  exit 0 when listed, 1 when not
-  roster                             validate .delegation/roster.toml
+  roster [--shape]                   validate the roster (--shape: skip model lists)
   ran codex-cli <session-id>         print the model, effort and sandbox that ran
   ran claude-cli <result.json>       print the models a Claude run reported
+
+The roster is .delegation/roster.toml, committed; .delegation/roster.local.toml,
+git-ignored, replaces it whole on this machine when present; it never stands
+in for an absent committed roster. `roster` exits 0 when every row passes, 1
+when either file is invalid, 3 when there is no committed roster.
 
 Stdlib only: the skill ships in a plugin.
 """
@@ -58,6 +63,31 @@ CLAUDE_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 CLI_VENDORS = ("codex-cli", "claude-cli")
 T3_KEYS = {"vendor", "model", "options"}
 CLI_KEYS = {"vendor", "model", "effort"}
+ROSTER = Path(".delegation") / "roster.toml"
+LOCAL_ROSTER = Path(".delegation") / "roster.local.toml"
+NO_ROSTER_CODE = 3
+NO_ROSTER_FIX = (
+    "write it with the owner from the delegation skill's roster.example.toml "
+    "(committed with the repository; never credentials), then rerun: models.py roster"
+)
+SAME_FAMILY_KEY = "same_family_review"
+# Key words that name a credential, matched against the key's words.
+CREDENTIAL_WORDS = {
+    "apikey", "auth", "bearer", "cookie", "credential", "credentials", "endpoint",
+    "key", "passwd", "password", "secret", "token", "url",
+}  # fmt: skip
+# Values that hold a key, a token or an endpoint anywhere in them: a known key
+# prefix, a bearer token, a JWT (three base64url parts), any URL, or a long
+# letter+digit token not joined by a hyphen (so long hyphenated model ids pass).
+CREDENTIAL_VALUE_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:sk-|ghp_|gho_|ghs_|ghu_|github_pat_|glpat-|xox[abposr]-"
+    r"|AKIA|AIza)"
+    r"|\b[Bb]earer\s+\S"
+    r"|(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*"
+    r"|[A-Za-z][A-Za-z0-9+.-]*://"
+    r"|(?<![A-Za-z0-9_+/=-])(?=[A-Za-z0-9_+/=]*[0-9])(?=[A-Za-z0-9_+/=]*[A-Za-z])"
+    r"[A-Za-z0-9_+/=]{32,}(?![A-Za-z0-9_+/=-])"
+)
 NOT_REFRESHABLE = {
     "t3": "t3 has no list file: its live list is the orchestrator_capabilities tool",
 }
@@ -461,6 +491,7 @@ def _check_row(
     skill_dir: Path,
     now: datetime,
     max_age_days: float,
+    shape_only: bool = False,
 ) -> str:
     roles_dir = skill_dir / "roles"
     if not _has_contract(roles_dir, role, "role", f"{role}.md"):
@@ -491,35 +522,136 @@ def _check_row(
         return f"shape ok: t3 {row['model']}; check against orchestrator_capabilities"
     if vendor not in CLI_VENDORS:
         raise ModelsError(f"vendor {vendor} has no model list to check against")
+    if shape_only:
+        return f"shape ok: {vendor} {row['model']} effort {row['effort']} (list not checked)"
     data, origin = load_list(vendor, root, skill_dir, now, max_age_days)
     return f"{check_model(data, vendor, row['model'], row['effort'])} ({origin})"
 
 
-def check_roster(
-    root: Path, skill_dir: Path, now: datetime, max_age_days: float
-) -> list[tuple[str, bool, str]]:
-    path = root / ".delegation" / "roster.toml"
-    if not path.is_file():
-        raise ModelsError(f"no roster at {path}")
+def _key_words(key: str) -> set[str]:
+    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", key)
+    words = [w.lower() for w in re.split(r"[^A-Za-z0-9]+", spaced) if w]
+    return {*words, "".join(words)}
+
+
+def _check_credentials(value: Any, where: str) -> None:
+    """Refuse any key or string value in the roster that looks like a credential."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if _key_words(str(key)) & CREDENTIAL_WORDS:
+                raise ModelsError(
+                    f"credential-like key {where}{key}: a roster never holds "
+                    "credentials (keys, tokens, secrets, endpoints)"
+                )
+            _check_credentials(item, f"{where}{key}.")
+    elif isinstance(value, list):
+        for item in value:
+            _check_credentials(item, where)
+    elif isinstance(value, str) and CREDENTIAL_VALUE_RE.search(value.strip()):
+        raise ModelsError(
+            f"credential-like value at {where.rstrip('.')}: a roster never holds "
+            "credentials (keys, tokens, secrets, endpoints)"
+        )
+
+
+def _read_roster(path: Path, root: Path) -> dict[str, Any] | None:
+    """The parsed roster at `path`, or None when absent.
+
+    A roster is a regular file reached through no link; anything else, and
+    content that is unreadable, not UTF-8 or not TOML, is invalid. Messages
+    name the file and the problem, never its content.
+    """
+    rel = path.relative_to(root)
     try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        for part in (path.parent, path):
+            if part.is_symlink():
+                raise ModelsError(
+                    f"{rel}: {part.relative_to(root)} is a link; a roster is a "
+                    "regular file in the repository"
+                )
+        if not path.exists():
+            return None
+        if not path.is_file():
+            raise ModelsError(f"{rel} is not a regular file")
+    except OSError as exc:
+        raise ModelsError(f"{rel} cannot be inspected: {exc.strerror}") from exc
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except OSError as exc:
+        raise ModelsError(f"{rel} is not readable: {exc.strerror}") from exc
+    except UnicodeDecodeError as exc:
+        raise ModelsError(f"{rel} is not valid UTF-8") from exc
+    try:
+        data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
-        raise ModelsError(f"{path} is not valid TOML: {exc}") from exc
-    extra = sorted(set(data) - {"roles"})
+        raise ModelsError(f"{rel} is not valid TOML: {exc}") from exc
+    try:
+        _check_credentials(data, "")
+    except ModelsError as exc:
+        raise ModelsError(f"{rel}: {exc}") from exc
+    extra = sorted(set(data) - {"roles", SAME_FAMILY_KEY})
     if extra:
-        raise ModelsError(f"{path}: unknown top-level key(s): {', '.join(extra)}")
+        raise ModelsError(f"{rel}: unknown top-level key(s): {', '.join(extra)}")
+    if SAME_FAMILY_KEY in data and data[SAME_FAMILY_KEY] != "accepted":
+        raise ModelsError(f'{rel}: {SAME_FAMILY_KEY} must be "accepted" or absent')
     roles = data.get("roles")
     if not isinstance(roles, dict) or not roles:
-        raise ModelsError(f"{path} has no [roles.<name>] tables")
-    results: list[tuple[str, bool, str]] = []
+        raise ModelsError(f"{rel} has no [roles.<name>] tables")
+    return data
+
+
+def check_roster(
+    root: Path,
+    skill_dir: Path,
+    now: datetime,
+    max_age_days: float,
+    shape_only: bool = False,
+) -> tuple[Path, list[tuple[str, str, str]]]:
+    """Check the roster in effect: (its path, rows of (name, status, message)).
+
+    Status is ok, FAIL or missing (a contract role with no entry). The
+    committed roster must exist; both files are checked for credentials and
+    row shape, then the local one, when present, replaces the committed one,
+    and only the rows in effect are checked against the model lists.
+    """
+    committed, local = root / ROSTER, root / LOCAL_ROSTER
+    committed_data = _read_roster(committed, root)
+    if committed_data is None:
+        # Absent wins over anything the local file holds: it is not parsed here.
+        alone = f" ({LOCAL_ROSTER} alone is not one)" if os.path.lexists(local) else ""
+        raise ModelsError(
+            f"no committed roster at {ROSTER}{alone}; {NO_ROSTER_FIX}", NO_ROSTER_CODE
+        )
+    local_data = _read_roster(local, root)
+    results: list[tuple[str, str, str]] = []
+    if local_data is not None:
+        # The replaced rows are still shape-checked: a broken committed
+        # roster must not hide behind a valid local one.
+        for role, row in committed_data["roles"].items():
+            try:
+                _check_row(role, row, root, skill_dir, now, max_age_days, True)
+            except ModelsError as exc:
+                results.append((f"{role} (in {ROSTER})", "FAIL", str(exc)))
+    path, data = (committed, committed_data)
+    if local_data is not None:
+        path, data = local, local_data
+    if SAME_FAMILY_KEY in data:
+        results.append((SAME_FAMILY_KEY, "ok", "accepted by the owner"))
+    roles = data["roles"]
     for role, row in roles.items():
         try:
-            results.append(
-                (role, True, _check_row(role, row, root, skill_dir, now, max_age_days))
+            message = _check_row(
+                role, row, root, skill_dir, now, max_age_days, shape_only
             )
+            results.append((role, "ok", message))
         except ModelsError as exc:
-            results.append((role, False, str(exc)))
-    return results
+            results.append((role, "FAIL", str(exc)))
+    for contract in sorted((skill_dir / "roles").glob("*.md")):
+        role = contract.stem
+        if role not in roles:
+            fix = f"add [roles.{role}] to {path} with the owner"
+            results.append((role, "missing", f"no entry: before dispatching, {fix}"))
+    return path, results
 
 
 def ran_codex(session_id: str, env: Mapping[str, str]) -> list[str]:
@@ -604,7 +736,9 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument("vendor")
     check.add_argument("model")
     check.add_argument("--effort")
-    sub.add_parser("roster")
+    sub.add_parser("roster").add_argument(
+        "--shape", action="store_true", help="check shape only, not model lists"
+    )
     ran = sub.add_parser("ran")
     ran.add_argument("vendor", choices=CLI_VENDORS)
     ran.add_argument("target", help="codex session id, or a Claude result.json path")
@@ -654,10 +788,13 @@ def main(
             print("\n".join(lines))
             return 0 if ok else 1
         else:
-            results = check_roster(root, skill_dir, now, args.max_age_days)
-            for role, ok, message in results:
-                print(f"{role}: {'ok' if ok else 'FAIL'}: {message}")
-            return 0 if all(ok for _, ok, _ in results) else 1
+            path, results = check_roster(
+                root, skill_dir, now, args.max_age_days, args.shape
+            )
+            print(f"# roster: {path}")
+            for name, status, message in results:
+                print(f"{name}: {status}: {message}")
+            return 1 if any(status == "FAIL" for _, status, _ in results) else 0
     except ModelsError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return exc.code

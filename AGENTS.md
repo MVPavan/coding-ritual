@@ -52,7 +52,7 @@ Deliver correct work with the smallest necessary change, done right the first ti
   reviewer needs, and keep its output. When one deterministic pass can process
   every unit, run a script rather than fanning the units out to delegates.
 - Inside a delegated task, delegate further only when your brief allows it; at
-  top level, `mvp-mode` sets when to delegate. Keep small work local.
+  top level, `mvp-mode`'s delegation rule alone decides what you do locally.
 - Give workers an outcome, owned paths, constraints, acceptance checks, and
   relevant context pointers. Require preservation of others' edits.
 - Avoid duplicating delegated work. Collect every result; the coordinator owns

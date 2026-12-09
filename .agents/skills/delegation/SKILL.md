@@ -25,15 +25,23 @@ not load this skill.
 
 ## Roster
 
-`.delegation/roster.toml` at the repository root (untracked) maps each role to a
-vendor, model and settings; start from `roster.example.toml`. A model the owner
-names in the conversation overrides the roster for that dispatch. A role with no
-entry and no named model: ask the owner, never pick one yourself.
+`.delegation/roster.toml` at the repository root, committed with the repository,
+maps each role to a vendor, model and settings; start from `roster.example.toml`.
+An optional git-ignored `.delegation/roster.local.toml` replaces it whole on that
+machine: no per-role merge. A roster never holds credentials (keys, tokens,
+secrets, private endpoints); `scripts/models.py roster` refuses them. A model the
+owner names in the conversation overrides the roster for that dispatch.
 
-A reviewer or critic should come from a different model family than the
-implementer whose work it judges. When the roster or a request puts them in the
-same family and the owner has not already approved it, ask the owner to approve
-that explicitly before dispatching.
+No roster, or no entry and no named model for a role you need: dispatch nothing
+for that role. Write the entry with the owner from the example, then check it
+with `models.py roster`; never pick a model yourself.
+
+**Review eligibility.** A reviewer or critic must come from a model family
+other than that of every author of the work it judges: the implementer, and
+the coordinator if it edited the work. A same-family reviewer needs one of two
+things: `same_family_review = "accepted"` at the top of the roster (the owner's
+standing acceptance, for an owner on a single vendor) or the owner's explicit
+approval for that dispatch. Otherwise ask the owner first.
 
 Nobody can answer (an unattended run, or a brief that forbids asking), or the
 owner declines: dispatch nothing for that role and tell the caller
@@ -106,7 +114,7 @@ and background; it needs no vendor file.
 | Claude CLI | `python3 scripts/models.py refresh claude-cli`, else a reviewed seed | `vendors/claude-cli/dispatch.md` |
 
 `python3 scripts/models.py roster` checks every roster row: CLI rows against
-their lists, T3 rows for shape. A new vendor gets a folder whose `dispatch.md`
+their lists (`--shape` skips the lists), T3 rows for shape. A new vendor gets a folder whose `dispatch.md`
 says how to list models, launch, follow up, keep a role read-only and read what
 ran, plus a lister in `scripts/models.py` when the vendor has a machine-readable
 list.

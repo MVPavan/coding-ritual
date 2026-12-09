@@ -1,0 +1,22 @@
+# Owner roster, committed with the repository (never credentials). Template: the delegation skill's roster.example.toml.
+# Everything runs through T3 for now.
+
+[roles.implementer]
+vendor = "t3"
+model = "claude-opus-5-5"
+options = { effort = "medium", fastMode = false }
+
+[roles.reviewer]
+vendor = "t3"
+model = "gpt-6.2-sol"
+options = { reasoningEffort = "high" }
+
+[roles.critic]
+vendor = "t3"
+model = "gpt-6.2-sol"
+options = { reasoningEffort = "high" }
+
+[roles.explorer]
+vendor = "t3"
+model = "gpt-6-luna"
+options = { reasoningEffort = "high" }
