@@ -1,5 +1,7 @@
 # Curation stages, status, and the `curation` package
 
+> **Retired 2026-12-10:** `trait-policy.yaml` and its live checks were removed (decision `cr-r2pa.3.32`, bead `cr-r2pa.3.33`). Sections below that describe trait policy are historical; ledger events keep `policy_basis: null`.
+
 Status: revision 7, 2026-10-30 (rounds 1–4: REVISE, 30 findings, all
 accepted; round 5: APPROVE; rounds 6–7: REVISE, 5 findings, accepted;
 round 8: APPROVE; dispositions at the end). Awaiting owner approval. Revision 6 adds owner decisions: pairing by

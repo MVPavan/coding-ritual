@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from datetime import date as date_cls
 from typing import Any, Literal
 
@@ -102,33 +101,6 @@ class GuideVerdict(StrictModel):
         return self.verdict == "ok" or self.override is not None
 
 
-Stance = Literal["avoid", "reword"]
-
-_RULE_ID_RE = re.compile(r"^[A-Z]+-\d+$")
-_DIGEST_RE = re.compile(r"^[0-9a-f]{12}$")
-
-
-def _check_rules(rules: dict[str, str], where: str) -> None:
-    """GUIDE rule IDs mapped to 12-hex digests (stages-design §Trait policy)."""
-    for rule, digest in rules.items():
-        if not _RULE_ID_RE.fullmatch(rule):
-            raise ValueError(f"{where}: {rule!r} is not a GUIDE rule ID")
-        if not _DIGEST_RE.fullmatch(digest):
-            raise ValueError(f"{where}: {rule} digest {digest!r} is not 12 hex chars")
-
-
-class PolicyBasis(StrictModel):
-    """The trait policy a trait event was recorded under (`policy_basis`)."""
-
-    stance: Stance
-    rules: dict[str, str]
-
-    @model_validator(mode="after")
-    def _check(self) -> PolicyBasis:
-        _check_rules(self.rules, "policy_basis")
-        return self
-
-
 class Event(StrictModel):
     type: Literal["event"]
     id: str
@@ -171,9 +143,9 @@ class Event(StrictModel):
     target_tree_hash: str | None = None
     guide: GuideVerdict | None = None  # a rewording completion's confirmation
     revisit_when: str | None = None  # when a defer is reconsidered (3.5)
-    # --- trait policy (stages-design §Trait policy) ---
     override: str | None = None  # why an `avoid` trait is adopted anyway (3.5a)
-    policy_basis: PolicyBasis | None = None  # the policy the event was recorded under
+    # Trait policy was retired (cr-r2pa.3.33); older events carry `null`.
+    policy_basis: None = None
 
     @model_validator(mode="after")
     def _check(self) -> Event:
@@ -284,8 +256,6 @@ class Event(StrictModel):
             raise ValueError(f"{self.id}: `rewording` is only for a trait adopt")
         if self.override is not None and not adopt:
             raise ValueError(f"{self.id}: `override` is only for a trait adopt")
-        if self.policy_basis is not None and not trait:
-            raise ValueError(f"{self.id}: `policy_basis` is only for trait events")
         playbook = self.kind in PLAYBOOK_KINDS and self.subject.startswith("doc:")
         if self.target_tree_hash is not None and not (
             playbook or (adopt and self.pending and self.rewording)
@@ -606,13 +576,6 @@ class Pairing(StrictModel):
 Holding = Literal["present", "variant"]
 
 
-class PolicyPrefill(StrictModel):
-    """A row's `policy`: the trait's live trait-policy.yaml stance (2.9)."""
-
-    stance: Stance
-    rules: list[str]
-
-
 class ReportRow(StrictModel):
     """One upstream trait's comparison row (2.2-2.9)."""
 
@@ -630,7 +593,7 @@ class ReportRow(StrictModel):
     modification: str | None
     rewording: str | None
     revisit_when: str | None
-    policy: PolicyPrefill | None  # pre-filled from trait-policy.yaml
+    policy: None  # trait policy, retired (cr-r2pa.3.33); always null
     guide: GuideVerdict | None
     reason: str | None
 
@@ -681,43 +644,7 @@ class Report(StrictModel):
         )
 
 
-# --- trait policy and sharing (stages-design §Trait policy, §Shared traits) -----
-
-
-class PolicyEntry(StrictModel):
-    """One `trait-policy.yaml` entry: a standing stance on a trait."""
-
-    stance: Stance
-    rules: dict[str, str]
-    why: str
-    decided: str
-    reviewed: str
-    ledger: str
-    from_: list[str] = Field(alias="from")
-    # On a retired key only: replacement → `carried` or why not.
-    reconciled: dict[str, str] | None = None
-
-    @model_validator(mode="after")
-    def _check(self) -> PolicyEntry:
-        _check_rules(self.rules, "rules")
-        _require_iso(self.decided, "decided")
-        _require_iso(self.reviewed, "reviewed")
-        for name in ("why", "ledger"):
-            if not getattr(self, name).strip():
-                raise ValueError(f"`{name}` is empty")
-        _check_trait_ids(self.from_, "from")
-        if self.reconciled is not None:
-            _check_trait_ids(self.reconciled, "reconciled")
-            for tid, how in self.reconciled.items():
-                if not how.strip():
-                    raise ValueError(f"reconciled {tid}: empty")
-        return self
-
-    def basis(self) -> PolicyBasis:
-        return PolicyBasis(stance=self.stance, rules=dict(self.rules))
-
-    def prefill(self) -> PolicyPrefill:
-        return PolicyPrefill(stance=self.stance, rules=sorted(self.rules))
+# --- trait sharing (stages-design §Shared traits) ---------------------------------
 
 
 class SharingEntry(StrictModel):

@@ -117,8 +117,8 @@ ours:model-council:
   tree_hash: "7e09622ab4bdd721e25f04ab45bab506b9df9f8b8df51bcfd75693ea32479be4"
   traits: [member-resolution, runtime-capability-check, neutral-framing, member-isolation, report-preservation, independent-synthesis, consolidated-delivery, identity-recording, failed-member-recovery, no-silent-substitution, artifact-named-up-front, task-rubric-criteria, rubric-withheld-from-candidates, own-output-location, rationale-names-rejected, dropout-proceeds-noted, read-only-judge, judge-other-family-or-stated, rubric-given-to-judge, path-labelled-candidates, judge-criterion-scores, judge-recommends-base, full-read-before-pick, picker-criterion-scores, pick-compared-with-judge, disagreement-rereads-rationales, base-chosen-for-extensibility, near-tie-smaller-surface, loser-graft-pass, sparse-grafts, hand-folded-grafts, converged-shape-no-graft, divergence-reframes-once, graft-change-rerun, verify-miss-returns-once, single-synthesized-artifact, synthesis-decision-record, note-judge-status, note-convergence-dropouts, note-verification-result, no-judge-no-pick, sketch-by-parallel-runners]
 ours:mvp-mode:
-  tree_hash: "739bca1580b3e1a39f088a879f742808b0d85df17805d9774644e0cfa86837e7"
-  traits: [unit-kind-lines, playbook-pick, need-to-skill-routing, overlap-arbitration, layered-catalog, platform-skill-invocation, no-playbook-in-delegate, delegate-independent-by-default, no-onward-delegation, playbook-steps-as-todos, recorded-step-skip, whole-callee, playbook-exit, legacy-entrypoint-flagging, catalog-trust-boundary, per-unit-review-gate]
+  tree_hash: "30471a3e846fddd573157aec20ea3f99649c1e99e462d99db8b812327f8c78b7"
+  traits: [unit-kind-lines, playbook-pick, need-to-skill-routing, overlap-arbitration, layered-catalog, platform-skill-invocation, no-playbook-in-delegate, delegate-independent-by-default, no-onward-delegation, playbook-steps-as-todos, recorded-step-skip, evidence-backed-step-skip, whole-callee, playbook-exit, legacy-entrypoint-flagging, catalog-trust-boundary, per-unit-review-gate, explorer-when-flooding, brief-carries-found-facts]
 ours:performance-optimization:
   tree_hash: "51fa72a156f815f7a9fd45f68b8ca7f2332a9b9fe809dff11aede9b61d1e2096"
   traits: [define-metric, baseline, representative-baseline, locate-cost, one-factor, like-for-like-comparison, noise-inconclusive, benefit-justifies-complexity, revert-ineffective-experiments, attempt-ledger, regression-guard, measurement-recipes, frontend-performance, ordered-cost-mantras, caller-stop-condition, mechanism-named-hypothesis, single-factor-brief, no-ceiling-without-run, caller-measurable-outcome, located-cost-branch, run-evidence-answers, ballpark-path, choice-never-ballpark, shipped-claim-first, script-reading-first, machine-load-check, interleave-unstoppable-load, unreported-profile-run, per-process-cpu-read, runtime-profiler-read, io-wait-read, kernel-time-syscall-count, load-generator-saturation, limiter-before-dismissal, production-parity-sides, config-mismatch-comparison, settings-limiter-untuned, tuned-claim-gate, no-narrowing-for-adoption, capacity-arithmetic, share-bound-on-gain, failure-count, correct-output-check, comparison-run-floor, alternated-sides, median-and-range-report, resolved-no-difference, close-call-statistics, end-to-end-share, work-ran-check, one-verdict-first, measurement-unit, no-limiter-inconclusive, unchecked-run-inconclusive, inconclusive-names-gap, harness-prints-counts, live-capture-consent-boundary]
@@ -582,7 +582,7 @@ doc:.claude/skills/mvp-mode/playbooks/babysit.md:
     - id: babysit#6
       when: in drive or threads-only, a fix is verified or any thread disposition is ready to publish
       actions: [{trait: edit-pass-before-posting}, {trait: reply-from-file}, {trait: thread-replies-confirmed}]
-      calls: [{to: "skill:land", when: a fix is verified}, {to: "skill:unslop", when: "on each drafted reply, before it is posted"}]
+      calls: [{to: "skill:review", when: "the router's review gate, for a verified non-trivial CI fix in drive, before land; a gate that cannot close keeps the fix in the tree unpushed and the run takes Stopped"}, {to: "skill:land", when: "a fix is verified and, for a non-trivial CI fix in drive, the router's review gate closed"}, {to: "skill:unslop", when: "on each drafted reply, before it is posted"}]
     - id: babysit#7
       when: drive or background, until the frontier is ready, the stack is complete, the run waits on a person, or the person stops it
       actions: [{trait: bounded-background-wait}, {trait: event-wait-with-fresh-read}]
@@ -613,15 +613,16 @@ doc:.claude/skills/mvp-mode/playbooks/bug-fix.md:
       when: around bug-fix#3 and bug-fix#4
       actions: [{trait: attempt-log}, {trait: revert-ineffective-experiments}, {trait: two-failure-stop}]
     - id: bug-fix#6
-      when: bug-fix#4 passed and the confirmed cause was invalid data or wrong state that crossed several layers
-      actions: [{trait: defense-in-depth-hardening}]
-      loads: [{path: bug-fix/hardening.md}]
+      when: bug-fix#4 passed
+      actions: [{trait: defense-in-depth-hardening}]   # only when the confirmed cause was invalid data or wrong state that crossed several layers
+      calls: [{to: "skill:review", when: "before the Fixed exit, the router's review gate on the retained fix, hardening included; a confirmed finding returns to bug-fix#3; a gate that cannot close goes to bug-fix#7 as Changed, verification incomplete, with the fix kept"}]
+      loads: [{path: bug-fix/hardening.md, when: the confirmed cause was invalid data or wrong state that crossed several layers}]
     - id: bug-fix#7
-      when: every exit
+      when: every exit; on an exit other than Fixed, a closeout edit to the retained code or an approved instruction stays in the tree, named as pending review, and the exit stands
       actions: [{trait: closeout}, {trait: preserve-reproducers}, {trait: always-on-signal}, {trait: post-fix-prevention}]   # always-on-signal only when finding the cause took a deep investigation; post-fix-prevention, new, only when the cause was confirmed
-      calls: [{to: "skill:build-a-lever", when: the person approves a proposed type or check}, {to: "skill:authoring-for-agents", when: the person approves a proposed instruction}]
+      calls: [{to: "skill:build-a-lever", when: the person approves a proposed type or check}, {to: "skill:authoring-for-agents", when: the person approves a proposed instruction}, {to: "skill:review", when: "only on a run still headed for Fixed: the router's review gate on the final retained change, closeout edits included (an approved prevention check or instruction, removed scaffolding), only the closeout delta where a review already covered the fix, before Fixed or land; not for removing diagnostic output that leaves behaviour unchanged; a gate that cannot close makes the exit Changed, verification incomplete, with the change kept"}]
     - id: bug-fix#8
-      when: the Fixed exit, after bug-fix#7
+      when: the Fixed exit with the review gate closed, closeout delta included, after bug-fix#7
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/eval.md:
   trigger: An instruction or routing variant to try on fresh Claude Code sessions and judge from what they actually did.
@@ -659,7 +660,7 @@ doc:.claude/skills/mvp-mode/playbooks/feature.md:
   traits: [lead-owns-design, contested-design-gate]   # new
   steps:
     - id: feature#1
-      when: always
+      when: this session does not already hold current primary evidence of the affected subsystem's callers, behaviour and verification surface (a skip cites that evidence)
       calls: [{to: "skill:how"}]
     - id: feature#2
       when: the change crosses a function boundary, two shapes pass the two-shape test, the person named a shape, or a person asked for a council
@@ -749,11 +750,11 @@ doc:.claude/skills/mvp-mode/playbooks/hillclimb.md:
       when: the harness is frozen
       calls: [{to: "skill:decision-trail", when: "extra columns seq, before, after, delta, tests, tree, index, value; this one whole call stays open through hillclimb#7"}]
     - id: hillclimb#4
-      when: once per attempt, entered from hillclimb#3, hillclimb#5 or hillclimb#6
+      when: once per attempt, entered from hillclimb#3, hillclimb#5, hillclimb#6, or hillclimb#7 for a review finding that needs a repair (attended)
       actions: [{trait: read-trail-first}, {trait: bounded-background-wait}, {trait: row-then-checkpoint}, {trait: keep-or-undo-rule}, {trait: attempt-snapshot-undo}]   # row-then-checkpoint writes its checkpoint only when stated unattended; attempt-snapshot-undo a variant of revert-ineffective-experiments
-      calls: [{to: "skill:delegation", when: an attended climb not isolated and the router's delegation rule sends the attempt to a subagent; one factor per brief; told not to stage}]
+      calls: [{to: "skill:delegation", when: "the router's delegation rule sends the attempt to the implementer, attended or stated unattended; one factor per brief; told not to stage; when isolated, the brief names the worktree's absolute paths"}]
     - id: hillclimb#5
-      when: after each attempt; in this order, predicate met, a limit hit, or no cheap untried idea left goes to hillclimb#7; several rejects in a row go to hillclimb#6; anything else returns to hillclimb#4
+      when: after each attempt; in this order, an attempt that repaired a review finding (kept or undone) goes back to hillclimb#7, predicate met, a limit hit, or no cheap untried idea left goes to hillclimb#7; several rejects in a row go to hillclimb#6; anything else returns to hillclimb#4
       actions: [{trait: predicate-held-stop}, {trait: limit-bounded-hold}]   # the first with no card, the second with one
     - id: hillclimb#6
       when: hillclimb#5 found several rejects in a row with the predicate unmet; returns to hillclimb#4
@@ -761,9 +762,10 @@ doc:.claude/skills/mvp-mode/playbooks/hillclimb.md:
     - id: hillclimb#7
       when: every exit, including a closing return from the timer
       actions: [{trait: climb-closeout}, {trait: climb-closing-settle}, {trait: unattended-climb-closeout}]   # the first attended, the others stated unattended
+      calls: [{to: "skill:review", when: "only on the Finished path with attempts kept, the router's review gate on the retained diff; attended, first in closeout, and a finding needing a repair returns to hillclimb#4 as the next attempt (snapshot, measure, keep-or-undo, log), then a re-review of only a kept repair's delta, after which hillclimb#5's ordinary decision runs again and any further kept attempt gets the same delta review, an undone repair leaving the finding open (Stopped, review gate open unless another admissible repair will run), closeout itself making no edit; stated unattended, after the trail's review, its critic counting only when it meets the gate's per-unit condition, terminal stops taking no gate; a gate that cannot close, or no room in a limit or the time for a repair, makes the exit Stopped, review gate open, with the kept attempts or the patch and worktree kept"}]
       loads: [{path: hillclimb/unattended.md, when: the run is stated unattended}]
     - id: hillclimb#8
-      when: an attended climb finished with one or more attempts kept and in the working tree, after hillclimb#7
+      when: an attended climb finished with one or more attempts kept and in the working tree, and the review gate closed, after hillclimb#7
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/implement.md:
   trigger: "Settled work to build: a bead with acceptance, a standalone plan, a roadmap phase, all remaining phases, or a spec whose tickets are in Beads with blocking edges."
@@ -793,7 +795,7 @@ doc:.claude/skills/mvp-mode/playbooks/implement.md:
     - id: implement#6
       when: Phase scope, or each phase implement#8 selects
       actions: [{trait: phase-loop}]
-      calls: [{to: "skill:to-plan", when: a deep phase whose packet needs a plan}, {to: "skill:tracker", when: "the phase's epic, rendering after a stage (with implement/contractor.md, also before a contractor call that coordinator writes precede), and the close gate"}, {to: "skill:land", when: "only with implement/contractor.md: the handoff commits it names"}]
+      calls: [{to: "skill:to-plan", when: a deep phase whose packet needs a plan}, {to: "skill:tracker", when: "the phase's epic, rendering after a stage (with implement/contractor.md, also before a contractor call that coordinator writes precede), and the close gate"}, {to: "skill:land", when: "only with implement/contractor.md: the handoff commits it names"}, {to: "skill:delegation", when: "only with implement/contractor.md, before each contractor call: the configured graph's role bindings put the review role in a model family other than the implementer's, or the owner accepted a same-family review (its Roster); if neither holds, no contractor call and a stop with the stage open"}]
     - id: implement#7
       when: the coordinator runs independent graphs in parallel and implement/contractor.md exists
       actions: [{trait: child-workflows}]
@@ -838,7 +840,7 @@ doc:.claude/skills/mvp-mode/playbooks/pause-safely.md:
     - id: pause-safely#3
       when: this run left uncommitted edits, commit authority covers them, and nothing bars a commit
       actions: [{trait: authorized-wip-commit}]   # new; variant of commit-push-authority
-      calls: [{to: "skill:land", when: "the request asked for commits and land has not already run for this request"}]
+      calls: [{to: "skill:land", when: "the request asked for commits and land has not already run for this request; only for work whose owning playbook's review gate has closed or that the gate exempts as trivial, work with that gate open staying in the checkpoint or an authorized wip: commit"}]
     - id: pause-safely#4
       when: there is work to resume
       actions: [{trait: resume-note-tree-state}, {trait: checkpoint-by-work-identity}, {trait: frozen-tree-checkpoint}]   # new; the first a variant of resume-line
@@ -926,18 +928,20 @@ doc:.claude/skills/mvp-mode/playbooks/refactoring.md:
     - id: refactoring#4
       when: the pin holds
       actions: [{trait: pin-green-moves}, {trait: rename-spot-check}, {trait: implement-against-sketch}]   # the first two new; the third when refactoring#3 sketched
-      calls: [{to: "skill:delegation", when: the edits are mechanical}]
+      calls: [{to: "skill:delegation", when: "the router's delegation rule sends the edits to a subagent; one deterministic script for a mechanical bulk edit stays local"}]
     - id: refactoring#5
       when: refactoring#4 changed code
       actions: [{trait: behaviour-equivalence-proof}]   # new
     - id: refactoring#6
       when: refactoring#5 passed
       actions: [{trait: reader-load-keep-or-revert}]   # new
+      calls: [{to: "skill:review", when: "the change is kept: the router's review gate before it is called finished; a confirmed finding returns to refactoring#4; a gate that cannot close goes to refactoring#7 and the Stopped reply, with the change kept"}]
     - id: refactoring#7
-      when: every exit
+      when: every exit; on a stopped exit, a closeout removal of scaffolding or an adapter stays in the tree, named as pending review, and the stop stands
       actions: [{trait: build-closeout}]   # new; shared with feature
+      calls: [{to: "skill:review", when: "only on a run still headed for Finished with the change kept: the router's review gate on the final retained change, closeout edits included (removed scaffolding or a temporary adapter), only the closeout delta where a review already covered the change, before Finished or land; not for removing diagnostic output that leaves behaviour unchanged; a gate that cannot close takes the Stopped reply, with the change kept"}]
     - id: refactoring#8
-      when: finished, the proof held and the change was kept, after refactoring#7
+      when: finished, the proof held, the change was kept and the review gate closed, closeout delta included, after refactoring#7
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/runtime-forensics.md:
   trigger: A symptom in a process running now (spinning, leaking, stuck) to diagnose from what it is doing, with no fix wanted.
@@ -1004,12 +1008,12 @@ doc:.claude/skills/mvp-mode/playbooks/skill-curation.md:
       actions: [{trait: curation-intake-bead}]   # new
     - id: skill-curation#2
       when: always; read only the references the applicable branches need
-      actions: [{trait: artifact-owned-placement}, {trait: placement-vs-description}, {trait: blind-extract-then-map}, {trait: skill-entries-with-change}, {trait: upstream-review-on-pin-move}, {trait: append-only-trait-analysis}, {trait: report-pairing-coverage}, {trait: row-recommendation-rules}, {trait: prompting-guide-check}, {trait: failure-first-update}, {trait: withdraw-on-local-update}]   # all new but upstream-review-on-pin-move; the first two for Place and Add, the third for Place, Add and an upstream release, the fourth for Place, Add and an update from our own failure, the next five for an upstream release, the last two for an update from our own failure
+      actions: [{trait: artifact-owned-placement}, {trait: placement-vs-description}, {trait: blind-extract-then-map}, {trait: skill-entries-with-change}, {trait: upstream-review-on-pin-move}, {trait: append-only-trait-analysis}, {trait: report-pairing-coverage}, {trait: row-recommendation-rules}, {trait: guide-wording-check}, {trait: failure-first-update}, {trait: withdraw-on-local-update}]   # all new but upstream-review-on-pin-move; the first two for Place and Add, the third for Place, Add and an upstream release, the fourth for Place, Add and an update from our own failure, the next five for an upstream release, the last two for an update from our own failure
       calls: [{to: "skill:harness-skill-compare", when: "Compare, Merge or split, or two skills in one sub-stage"}, {to: "skill:harness-evaluate", when: "Add with an upstream source, or a new non-skill capability in an upstream release"}, {to: "skill:authoring-for-agents", when: "an update from our own failure: picking the form of the fix"}]
       loads: [{path: skill-curation/placing.md, when: "Place, Add, or finding the owning skill of a failure"}, {path: skill-curation/upstream-review.md, when: "an upstream release; for Place or Add, only its step 2 (extract blind, then map)"}, {path: skill-curation/skill-review.md, when: "Compare, Merge or split, or placing.md step 4 finding two skills in one sub-stage"}, {path: skill-curation/candidate-evaluation.md, when: "Add with an upstream source, or a new non-skill capability in an upstream release"}, {path: skill-curation/failure-update.md, when: an update from our own failure}]
     - id: skill-curation#3
       when: the evidence is ready
-      actions: [{trait: ruling-before-change}, {trait: record-command}, {trait: per-trait-ruling}, {trait: mechanism-rule-policy-entry}]   # the first, third and fourth new; the last two for an upstream release
+      actions: [{trait: ruling-before-change}, {trait: record-command}, {trait: per-trait-ruling}]   # the first and third new; the last for an upstream release
     - id: skill-curation#4
       when: the owner's ruling calls for a change, recorded first unless it is a whole-capability adoption
       actions: [{trait: isolated-skill-build}, {trait: skill-entries-with-change}, {trait: rewrite-borrowed-ideas}, {trait: writing-idea-destination}, {trait: merge-split-reference-fix}, {trait: retire-stub-one-release}, {trait: pending-adoption-completion}]   # new; the fifth for Merge or split, the sixth for Retire, the last when a pending adoption's edit lands
@@ -1060,13 +1064,13 @@ doc:.claude/skills/mvp-mode/playbooks/visual-parity.md:
       when: visual-parity#1 holds a baseline for every component in scope, and the migration changes shared primitives
       actions: [{trait: shared-primitives-first}]
     - id: visual-parity#3
-      when: once per component, after visual-parity#2 or once the baseline holds when no shared primitive changes
+      when: once per component, after visual-parity#2 or once the baseline holds when no shared primitive changes; again for a component a red integrated rerun in visual-parity#4 traces to, with those failing integrated states as the pass condition
       actions: [{trait: one-component-at-a-time}, {trait: baseline-surface-image-diff}, {trait: parallel-components-on-request}]   # the third only when the owner asks for parallel work
       calls: [{to: "skill:systematic-debugging", when: a failing diff's cause is not clear from the delta}, {to: "skill:delegation", when: the owner asked for components to run in parallel}]
     - id: visual-parity#4
-      when: a component or a batch of them passed visual-parity#3
+      when: a component or a batch of them passed visual-parity#3; a red integrated rerun returns to visual-parity#3 for the components its failing states trace to, or, with no supported correction or the batch's integrated rerun still red after two correction rounds (whichever states fail), goes to visual-parity#5 and Stopped, partial proof, with the affected diff and the work kept
       actions: [{trait: integrated-tree-rediff}, {trait: publish-requested-pr}]   # the second only when the request authorizes a pull request
-      calls: [{to: "skill:land"}, {to: "skill:pr", when: the request asks for a pull request}]
+      calls: [{to: "skill:review", when: "only after a green integrated rerun, the router's review gate on the integrated change before land; a confirmed finding returns to visual-parity#3 for that component; a gate that cannot close goes to visual-parity#5 and Stopped, review gate open"}, {to: "skill:land", when: the integrated rerun green and the review gate closed}, {to: "skill:pr", when: the request asks for a pull request}]
     - id: visual-parity#5
       when: every exit
       actions: [{trait: visual-migration-closeout}]

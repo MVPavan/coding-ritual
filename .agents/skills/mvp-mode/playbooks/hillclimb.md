@@ -87,7 +87,8 @@ checkpoint or artifact directory are skipped, not failed.
    directory, a write error) may leave part of it applied and exits 1. Either exit is a stop, and
    the tree stays untouched from then on. Log the row either way, after any undo and a fresh
    snapshot, with its seq.
-5. **Hold the predicate.** After each attempt, in this order: predicate met, a limit hit (`check`,
+5. **Hold the predicate.** After each attempt, in this order: an attempt that repaired a
+   review finding, kept or undone, goes back to step 7; predicate met, a limit hit (`check`,
    when a card is open), or no cheap untried idea left goes to step 7; several rejects in a row go to
    step 6; anything else returns to step 4. Never relax the predicate; with no card, never quit while
    a cheap untried hypothesis remains; with one, a limit stops new work even with an idea left, and
@@ -97,9 +98,18 @@ checkpoint or artifact directory are skipped, not failed.
    combine near-misses and reread the source before concluding. Then return to step 4.
 7. **Close out**, on every exit. A stated unattended climb, whichever exit brought it here, takes
    the closing return and closeout in `hillclimb/unattended.md` instead of this step, and brings
-   nothing back. When a card is open, `close` and cancel, as `wake` says. After a non-zero exit from
-   `attempt.py`, or a path you did not mean to change, change no file: name the state and the
-   patches. Otherwise, when isolated, write the patch from the first tree to the last and put it on
+   nothing back. Attended, an exit that would be Finished with attempts kept first passes the
+   router's review gate on the retained diff, the first tree to the last, before anything below.
+   Closeout makes no edit for a finding: one that needs a repair returns to step 4 as the next
+   attempt, through its snapshot, measure, keep-or-undo and log, and step 5 brings the run back
+   here: a kept repair gets a re-review of only its delta; once that passes, step 5's ordinary
+   decision runs again before finishing, and any further kept attempt gets the same delta review
+   here. An undone repair leaves the finding open, and unless another admissible repair will run,
+   the exit is Stopped, review gate open. When a limit or the time leaves no room
+   for that attempt, or the gate cannot close, the exit is Stopped, review gate open, with the
+   work kept and the finding named. Then, when a card is open, `close` and cancel, as `wake` says.
+   After a non-zero exit from `attempt.py`, or a path you did not mean to change, change no file:
+   name the state and the patches. Otherwise, when isolated, write the patch from the first tree to the last and put it on
    the main working tree with plain `git apply`. If that refuses, or a kept path now holds someone
    else's edits, stop: name the patch and the worktree and take nothing further. Otherwise reverse
    both patches in the worktree with `attempt.py undo`, ending at `HEAD`'s tree, and run `git
@@ -107,8 +117,8 @@ checkpoint or artifact directory are skipped, not failed.
    patches and the harness. When step 3 opened the trail, its audit and review run now. A stopped
    run leaves kept attempts uncommitted and named, and gains no authority.
 8. **Land.** Only an attended climb finished with one or more attempts kept and in the working
-   tree, after step 7: invoke `land`, passing the kept attempts in order.
-   `principle-sequence-verifiable-units` applies. No stopped path lands.
+   tree, and the review gate closed, after step 7: invoke `land`, passing the kept attempts in
+   order. `principle-sequence-verifiable-units` applies. No stopped path lands.
    A stated unattended climb never reaches this step, whatever commit authority exists.
 
 **What brings a run back, with a card open.** A command's notice: `check`. With a checkpoint, a
@@ -118,15 +128,15 @@ hand, even past the deadline, with no `admit`, and the loop then sees the limit.
 nothing and does not reenter closeout: one line of late evidence, in the final reply if still owed,
 else a short note, never a second result. The closing timer: `wake`'s `check`, then the closing
 return in `hillclimb/unattended.md`, at any time left. The critic's notice takes no card call and
-completes the reply.
+resumes closeout after the trail's review.
 
 ## Reply
 
 - **Finished:** metric and target, whether the predicate held, baseline to final with the
-  percent delta, attempts kept and undone, each kept fix on one line, trail path, the best
-  next idea, and `land`'s commits or plan, or its refusal and the gap it named. Attempts
-  whose paths overlap or depend on each other can collapse into one commit, while the
-  trail keeps their order: name any that did.
+  percent delta, attempts kept and undone, each kept fix on one line, trail path, the review
+  gate's disposition, the best next idea, and `land`'s commits or plan, or its refusal and the
+  gap it named. Attempts whose paths overlap or depend on each other can collapse into one
+  commit, while the trail keeps their order: name any that did.
 - **Stopped:** where, the kept attempts uncommitted with their patches, and what is needed.
 - **Stopped, undo unavailable or an unmeant path:** the refusal, failure, mismatch or path, the
   tree's state, perhaps partly applied, and the patches, with the tree untouched further and no
@@ -135,7 +145,12 @@ completes the reply.
 - **Finished, unattended:** metric, target, predicate held or not on the handed-over tree, baseline
   to that tree's value, attempts kept and undone with each kept fix on one line, the patch and
   worktree paths, the command to bring it back (`git apply <patch>`), that `land` follows on request,
-  the timer and what it survived, whether the review ran, and any interrupted patch with its paths.
+  the timer and what it survived, the review gate's disposition, and any interrupted patch with its
+  paths.
+- **Stopped, review gate open:** the finished reply that fits, without `land`'s output, plus why
+  the gate could not close (no reviewer, the blocking finding still open, or no room left in a
+  limit or the time for its repair, the finding named), with the kept
+  attempts uncommitted or, unattended, the patch, worktree and bring-back command kept.
 - **Stopped, limit:** the finished reply that fits, plus which limit, and what was undone or still runs.
 - **Stopped, trail and checkpoint disagree:** both, nothing touched, no result claimed.
 - **Stopped, red gate:** the gate command, its failing tests named as pre-existing, and that a

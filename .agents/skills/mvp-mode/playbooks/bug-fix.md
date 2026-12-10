@@ -60,11 +60,14 @@ Waiting on a command: run it in the background with a finite lifetime and take t
    change and result, and reverse a failed attempt's own edits before the
    next, preserving other work (no `git restore` or `checkout`). When a
    failure puts the cause in doubt, return to step 2 with the log. After two failed fixes, stop and go to step 7 with the log.
-6. **Harden.** Only after step 4 passes, and only when the confirmed cause was
-   invalid data or wrong state that crossed several layers: read
+6. **Harden, then review.** Only after step 4 passes. When the confirmed cause
+   was invalid data or wrong state that crossed several layers: read
    `bug-fix/hardening.md` and harden that path, then rerun step 4 on any
-   executable change it made before calling it Fixed. Record any other
-   boundary problem as follow-up.
+   executable change it made. Record any other boundary problem as follow-up.
+   Before calling it Fixed, the retained fix, hardening included, passes the
+   router's review gate. A confirmed finding returns to step 3; a gate that
+   cannot close goes to step 7 as `Changed, verification incomplete`, with the
+   fix kept.
 7. **Close out**, on every exit, fixed or not. Remove the temporary
    instrumentation added (search its tag), keep reproducers and user
    artifacts, and record the cause or the status reached, the proving check
@@ -78,20 +81,31 @@ Waiting on a command: run it in the background with a finite lifetime and take t
    Propose only what would change future work, and apply only what the person
    approves. If what this run found shows the same kind of defect happened
    before, suggest `/reflect` across history.
-8. **Land.** Only on the Fixed exit, after step 7: invoke `land`. No stopped or
-   unverified path lands, and neither does `Changed, verification incomplete`.
+   On a run still headed for Fixed, the router's review gate applies to the
+   final retained change, closeout edits included (an approved prevention check
+   or instruction, removed scaffolding): where a review already covered the
+   fix, only the closeout delta is reviewed, before Fixed or Land. A gate that
+   cannot close makes the exit `Changed, verification incomplete`, with the
+   change kept. On any other exit such an edit stays in the tree, named as
+   pending review, and the exit stands. Removing diagnostic output that leaves
+   behaviour unchanged needs no review.
+8. **Land.** Only on the Fixed exit, with the review gate closed, closeout
+   delta included, after step 7:
+   invoke `land`. No stopped or unverified path lands, and neither does
+   `Changed, verification incomplete`.
 
 ## Reply
 
-- **Fixed**, only when the original scenario passed its rerun: what was
-  broken, the cause and what confirmed it, the fix, the proving check with
+- **Fixed**, only when the original scenario passed its rerun and the review
+  gate closed: what was broken, the cause and what confirmed it, the fix, the proving check with
   its failing and passing output (or the missing proof), the rerun's result,
   limits and follow-ups, and `land`'s commits or plan, or its refusal and the
   gap it named.
 - **Changed, verification incomplete**, when the rerun was inconclusive, the
-  original scenario unavailable or required regression proof blocked: the cause, the change, the proof
-  available, which scenario could not be verified and why, and the evidence
-  still needed to call it fixed.
+  original scenario unavailable, required regression proof blocked or the
+  review gate unable to close: the cause, the change, kept, the proof
+  available, which scenario could not be verified or why the gate could not
+  close, and the evidence still needed to call it fixed.
 - **Stopped at step 2, provisional:** the reproduction if there is one, the analysis, the
   remaining hypotheses, the evidence requested, any proposed fix labelled unproven, and that
   no production code changed.

@@ -33,7 +33,8 @@ the moves depend on it.
    steps, each keeping the pin green. Read every rename against the real files,
    strings and prose included. When step 3 sketched, build against that sketch as the
    contract: surface any departure, and revise the sketch first when the code must
-   diverge. When the edits are mechanical, hand them over through `delegation`.
+   diverge. Mechanical edits follow the router's delegation rule: one deterministic script
+   for a mechanical bulk edit stays local.
 5. **Prove.** On the real artifact, run what shows the behaviour is unchanged. When
    the pin leaves a moved path unexercised, run inputs that exercise it through the old
    and new versions and compare their observable results; if that cannot be done, go to
@@ -41,12 +42,20 @@ the moves depend on it.
 6. **Keep or revert.** Judge the result by `principle-minimize-reader-load`. When
    reader load did not drop, reverse this run's own edits, preserving other work (no
    `git restore` or `checkout`), unless the request named the target: then keep it and
-   report the judgement for the person.
+   report the judgement for the person. A kept change passes the router's review gate
+   before it is called finished. A confirmed finding returns to step 4; a gate that
+   cannot close goes to step 7 and the Stopped reply, with the change kept.
 7. **Close out**, on every exit. Remove temporary scaffolding, name what is unfinished
-   in the tree and list the open decisions.
-8. **Land.** Only when finished, with the proof held and the change kept, after step
-   7: invoke `land`. `principle-sequence-verifiable-units` applies to its split. No
-   stopped or reverted path lands.
+   in the tree and list the open decisions. On a run still headed for Finished with the change kept, the router's review gate
+   applies to the final retained change, closeout edits included (removed scaffolding or
+   a temporary adapter): where a review already covered the change, only the closeout
+   delta is reviewed, before Finished or Land, and a gate that cannot close takes the
+   Stopped reply, with the change kept. On any other exit such a removal stays in the
+   tree, named as pending review, and the stop stands. Removing diagnostic output that
+   leaves behaviour unchanged needs no review.
+8. **Land.** Only when finished, with the proof held, the change kept and the review
+   gate closed, closeout delta included, after step 7: invoke `land`. `principle-sequence-verifiable-units` applies
+   to its split. No stopped or reverted path lands.
 
 ## Reply
 
@@ -54,7 +63,8 @@ the moves depend on it.
   reader load, what was kept and what reverted, that no behaviour is new, anything
   split out, and `land`'s commits or plan, or its refusal and the gap it named.
 - **Reverted at step 6:** why, and that the tree is restored.
-- **Stopped:** where, and the state of the pin.
+- **Stopped:** where, and the state of the pin; when the review gate could not close,
+  why, and that the change is kept.
 - **Split out:** the bug or feature, named as the next request through the router, and
   why the structure change depends on it.
 

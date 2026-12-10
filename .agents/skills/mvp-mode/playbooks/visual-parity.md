@@ -63,7 +63,15 @@ with no user interface has no use for this playbook.
    still change an earlier one (a global style, a shared selector). On the
    exact tree to be committed, rerun every state the batch could affect, or
    every in-scope state when that set is unclear, and judge it by the pass
-   predicate. Only then invoke `land`. When the request asks for a pull
+   predicate. A red integrated rerun returns to step 3's correction loop for
+   each component its failing states trace to, with those failing integrated
+   states as the loop's pass condition, then reruns here; when no supported correction exists, or the batch's integrated rerun is still red after
+   two correction rounds, whichever states fail, go to step 5
+   and Stopped, partial proof, with the affected diff and the work kept. Only a green integrated rerun goes on: the
+   integrated change passes the router's review gate; a confirmed finding
+   returns to step 3 for that component, and a gate that cannot close goes to
+   step 5 and Stopped, review gate open. Only with that rerun green and the
+   gate closed, invoke `land`. When the request asks for a pull
    request, invoke `pr` for its body; when the request also authorizes
    publishing, push the branch and open the pull request (`gh pr create
    --body-file <file>`) after the commits.
@@ -80,8 +88,13 @@ with no user interface has no use for this playbook.
   how to rerun them, `land`'s commits or plan, the pull request's URL or the
   exact reason it was not published, and what is left.
 - **Stopped, partial proof:** the components that passed, with their deltas;
-  the one that did not, with its delta, the kept images or command, and what
+  the one that did not, or the integrated states that failed, with its delta,
+  the kept images or command, and what
   was found about its cause; and whether anything landed.
+- **Stopped, review gate open:** the integrated rerun's result, why the gate
+  could not close, the stopped batch's components kept uncommitted, that
+  nothing of that batch landed or was published, and whatever earlier batches
+  of this run delivered.
 - **Stopped, baseline:** the baseline that looks wrong, what looks wrong about
   it, and the owner's decision needed; nothing migrated past it.
 - **Stopped, no harness:** why a harness could not be built, and that no parity

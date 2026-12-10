@@ -26,11 +26,14 @@ Use at the start of every task to pick the playbook, principle or skill that fit
 - `no-onward-delegation`: A delegated worker does not hand its work on to further agents unless its brief allows it.
 - `playbook-steps-as-todos`: Copy a playbook's steps into the todo list before any task-specific todos.
 - `recorded-step-skip`: Keep a playbook step that will not run in the todo list, marked with its reason, instead of dropping it.
+- `evidence-backed-step-skip`: Skip a playbook step on primary evidence already observed in this session that supplies the step's complete outcome, citing it, but never a gate, verification or rerun step, required review, closeout or reply contract.
 - `whole-callee`: Invoke each unit a playbook step calls whole, never skipping or overriding its core.
 - `playbook-exit`: End every playbook run, finished or stopped early, by running its closeout and then giving the reply its contract names for that exit.
 - `legacy-entrypoint-flagging`: Flag thin aliases and retired workflows so their retired steps are not recommended as automatic.
 - `catalog-trust-boundary`: Treat the generated skill catalog as canonical but not proof, verifying actual runtime discovery before relying on availability.
 - `per-unit-review-gate`: Before a retained non-trivial unit is accepted, closed, called finished or landed, give it one fresh review from another model family (or one the owner accepts) briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; a playbook whose owner ruling names one feature-level review in place of its units' reviews (autopilot-full) runs that review instead.
+- `explorer-when-flooding`: At top level, read what you need to scope and brief yourself, and send exploration to a read-only explorer only when broad discovery would flood your context.
+- `brief-carries-found-facts`: Put the facts the coordinator already found into the worker's brief so the worker does not re-find them.
 <!-- /registry:generated traits -->
 
 <!-- registry:generated lineage -->
@@ -43,6 +46,7 @@ Use at the start of every task to pick the playbook, principle or skill that fit
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-10` **update** (2026-12-10-unhobbling-cleanup:001): Router (cr-r2pa.3.34): a step may also skip on primary evidence already observed this session that supplies its complete outcome, cited, never for gates, verif…
 - `2026-12-10` **update** (2026-12-10-review-rule-r5:001): Round 5 (cr-r2pa.3.30): trait per-unit-review-gate (new, uncommitted) now names the owner-ruled exception where a playbook's one feature-level review (autopilo…
 - `2026-12-10` **update** (2026-12-10-review-rule-r4:001): Round 4 (cr-r2pa.3.30): the review gate's stopped or verification-incomplete exit applies only when a required review cannot run or a blocking finding stays op…
 - `2026-12-10` **update** (2026-12-10-review-rule-r3:001): Round 3 (cr-r2pa.3.30): the delegation rule's review sentence becomes the router's review gate: one fresh other-family review per retained non-trivial unit, br…

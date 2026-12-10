@@ -677,11 +677,14 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `no-onward-delegation`: A delegated worker does not hand its work on to further agents unless its brief allows it.
 - `playbook-steps-as-todos`: Copy a playbook's steps into the todo list before any task-specific todos.
 - `recorded-step-skip`: Keep a playbook step that will not run in the todo list, marked with its reason, instead of dropping it.
+- `evidence-backed-step-skip`: Skip a playbook step on primary evidence already observed in this session that supplies the step's complete outcome, citing it, but never a gate, verification or rerun step, required review, closeout or reply contract.
 - `whole-callee`: Invoke each unit a playbook step calls whole, never skipping or overriding its core.
 - `playbook-exit`: End every playbook run, finished or stopped early, by running its closeout and then giving the reply its contract names for that exit.
 - `legacy-entrypoint-flagging`: Flag thin aliases and retired workflows so their retired steps are not recommended as automatic.
 - `catalog-trust-boundary`: Treat the generated skill catalog as canonical but not proof, verifying actual runtime discovery before relying on availability.
 - `per-unit-review-gate`: Before a retained non-trivial unit is accepted, closed, called finished or landed, give it one fresh review from another model family (or one the owner accepts) briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; a playbook whose owner ruling names one feature-level review in place of its units' reviews (autopilot-full) runs that review instead.
+- `explorer-when-flooding`: At top level, read what you need to scope and brief yourself, and send exploration to a read-only explorer only when broad discovery would flood your context.
+- `brief-carries-found-facts`: Put the facts the coordinator already found into the worker's brief so the worker does not re-find them.
 
 #### core · X · Coordination — perspective-council
 - `declared-scale`: Choose and state the council's scale before dispatch, naming membership and whether peer review is included.
@@ -2037,13 +2040,12 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `append-only-trait-analysis`: Add an upstream skill's trait list as a new proposed analysis at the new sha, giving a changed skill's added, changed and removed traits from the diff and leaving untouched traits in place, and never edit an earlier analysis.
 - `report-pairing-coverage`: Draft one report per upstream skill against one compared skill of ours or none, picked from trait overlap, placement and purpose, flagging the pairing with a reason when those signals disagree, and count a trait present only in the compared skill or AGENTS.md, never in another of our skills.
 - `row-recommendation-rules`: Fill each upstream report row with our file:line citations for a present or variant row and a recommendation set by its presence: present adopts as delivered; a deliberate variant adopts modified, saying how; any other variant adopts pending an edit; absent adopts pending an edit, defers with a revisit condition, rejects with a reason or rule, or is out of scope.
-- `prompting-guide-check`: Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection, and follow a pre-filled trait-policy stance or argue to change it.
+- `guide-wording-check`: Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection.
 - `failure-first-update`: Record the failure (the task, what the agent did, what it should have done) before changing anything, fix it in the skill that owns it, and keep a rerun of the task or a fresh-context test as the update's evidence.
 - `withdraw-on-local-update`: When a fix from our own failure drops a trait adopted from upstream, name that trait in the update event's withdraws, since an upstream ruling never removes it for us.
 - `ruling-before-change`: Record the owner's ruling before the unit changes, and record an adopt or adopt-merged only once the adopted state exists.
 - `record-command`: Append a curation decision with the registry record command carrying its kind, subject, reason and evidence.
 - `per-trait-ruling`: Rule an upstream release trait by trait from a sealed report that two critics checked, one for the extraction and mapping and one for the facts and recommendations, recording one event per in-scope trait and one checkpoint per reviewed skill, ruling a skill not analysed only whole as defer, reject or out-of-scope, promoting each decided analysis to accepted, and never re-deciding an earlier take or decline.
-- `mechanism-rule-policy-entry`: When a rejection or rewording follows a prompting-guide rule that holds for the mechanism itself, add a trait-policy entry in the same change.
 - `isolated-skill-build`: Build a skill change in a git worktree on its own branch, so running sessions keep the current skills until the merge promotes it.
 - `rewrite-borrowed-ideas`: Rewrite every idea borrowed from a reference harness in our own words, never pasting upstream text.
 - `writing-idea-destination`: Put a writing idea taken from a reference harness into the authoring skill's writing principles, never into the prompting guide.
@@ -7158,6 +7160,10 @@ State a trial's prompts, runs, model, turn limit and permission mode, and start 
 Run the gap report for capabilities never ruled on, changed upstream since their ruling, or held but never ruled on.
 - ours: `harness-scan`
 
+#### `guide-wording-check`
+Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `inspected-vs-executed`
 Distinguish inspected code from executed behaviour and never infer invocation frequency from description text.
 - ours: `harness-skill-compare`
@@ -7176,7 +7182,6 @@ Report the material drift and useful candidates against existing equivalents.
 
 #### `mechanism-rule-policy-entry`
 When a rejection or rewording follows a prompting-guide rule that holds for the mechanism itself, add a trait-policy entry in the same change.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `minimal-borrowing`
 Borrow only the smallest justified pattern from a reference repository.
@@ -7204,7 +7209,6 @@ Tabulate one row per component and one column per skill, marking present, varian
 
 #### `prompting-guide-check`
 Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection, and follow a pre-filled trait-policy stance or argue to change it.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `read-every-output`
 Read every candidate's output end to end and compare with the judge, reporting a disagreement as a biased judge or an ambiguous rubric.
@@ -9471,6 +9475,10 @@ Choose the base a later maintainer could extend most easily while keeping invari
 Refuse a pass won by weakening a check, undo only attributable edits within authority, and retry on a hardened brief inside the existing retry limit.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md`
 
+#### `brief-carries-found-facts`
+Put the facts the coordinator already found into the worker's brief so the worker does not re-find them.
+- ours: `mvp-mode`
+
 #### `brief-from-file`
 Pass a worker's prompt to a command-line launcher by reading it from a file, so the shell does not interpret its contents.
 - `mattpocock_skills:skill:skills/in-progress/claude-handoff` — adopt, pending cr-r2pa.2.13.1 → delegation#brief-from-file
@@ -9667,6 +9675,10 @@ Treat every task and user message as a prompt to look first for improvements to 
 Have a worker reporting issues list every defect it can prove, not only the first.
 - `cursor_plugins:skill:pstack/skills/swarm` — reject
 
+#### `evidence-backed-step-skip`
+Skip a playbook step on primary evidence already observed in this session that supplies the step's complete outcome, citing it, but never a gate, verification or rerun step, required review, closeout or reply contract.
+- ours: `mvp-mode`
+
 #### `evidence-calibration`
 Require each role to give evidence and calibrated uncertainty rather than forced certainty or ignored risk.
 - ours: `perspective-council`
@@ -9698,6 +9710,10 @@ Optionally run an exploration subagent that saves markdown notes outside the rep
 #### `explorer-report-template`
 Have each explorer report a component inventory, an ordered step trace, the files it read, the boundaries and the non-obvious behaviour.
 - `cursor_plugins:skill:pstack/skills/how` — reject
+
+#### `explorer-when-flooding`
+At top level, read what you need to scope and brief yourself, and send exploration to a read-only explorer only when broad discovery would flood your context.
+- ours: `mvp-mode`
 
 #### `extra-runners-per-direction`
 Add candidates when the work must explore several design directions.

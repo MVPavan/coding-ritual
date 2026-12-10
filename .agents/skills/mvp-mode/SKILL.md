@@ -51,9 +51,12 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
   - one deterministic script for a mechanical bulk edit.
 
   "Trivial" decides local versus delegated work only; it never skips a
-  playbook's gates. Everything else goes through `delegation` to one worker at
-  a time: read-only exploration to settle scope, then one implementer owning
-  the reproduce-fix-verify loop; fix small located review findings yourself.
+  playbook's gates. Read what you need to scope and brief; send exploration to
+  an explorer through `delegation` only when broad discovery would flood your
+  context. Everything else goes through `delegation` to one implementer at a
+  time owning the reproduce-fix-verify loop, with facts you already found put
+  in the brief so it does not re-find them; fix small located review findings
+  yourself.
   Run workers concurrently only on independent tracks (stable inputs, disjoint
   write scopes or isolated worktrees, independent acceptance).
   **The router's review gate:** each retained non-trivial unit gets one fresh
@@ -70,8 +73,8 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
   work kept. Trivial work gets none; delegation neither triggers nor waives it;
   risk labels add depth only. By owner ruling, the autopilot-full playbook's
   step-7 feature review stands in for its task beads' reviews.
-  No roster entry for a needed role: start no
-  delegated work until the owner writes it (`delegation`'s Roster).
+  No roster entry for a needed role: dispatch nothing for that role until the
+  owner writes it (`delegation`'s Roster).
 - Inside a delegated task, route to skills and principles only and never start
   a playbook: the parent runs it, and your brief is its step.
 
@@ -81,7 +84,10 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
   With no todo tool, write the numbered step list in your first message and
   mark each step done or `skip: <reason>` as you go.
 - A step that will not run stays in the list as `skip: <reason>`. The reason
-  is a skip condition the playbook itself states; size or simplicity counts
+  is a skip condition the playbook itself states, or primary evidence already
+  observed in this session that supplies the step's complete outcome (cite
+  it). Gates, verification or rerun steps, required reviews, closeouts and
+  reply contracts never take that second reason. Size or simplicity counts
   only where the playbook names it.
 - Make each call a step names, and run that unit whole: never skip or
   override its core. Where the step names the behaviour, you may do it by

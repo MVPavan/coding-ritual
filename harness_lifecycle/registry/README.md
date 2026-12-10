@@ -20,7 +20,6 @@ registry/
 │   ├── ours.yaml                  # our skills' trait lists, plus doc: entries (§4a, §4b)
 │   └── <harness>.yaml             # one per reference harness: entries and analyses (§4a)
 ├── trait-sharing.yaml             # why our skills share a trait (§4a)
-├── trait-policy.yaml              # standing stances on traits (§4a)
 ├── ledger/
 │   ├── <yyyy-mm-dd>-<slug>.jsonl  # one file per round (§5)
 │   └── MANIFEST.json              # sha256 of sealed rounds, sealed reports and cited analyses; recording order of the rounds
@@ -295,34 +294,15 @@ glossary-format:
 entry whose `skills` differ from the computed set fails. `TRAITS.md` lists
 them.
 
-**Trait policy** (`trait-policy.yaml`). A standing stance on a mechanism,
-usually from the prompting guide (`../prompting-guides/GUIDE.md`), kept apart
-from the definition and from any one skill:
+`registry.py overlap <unit>` shows one unit's overlap on demand: its traits
+other active units hold, its cross-unit `distinct_from` neighbours, and those
+of either a `.repo-context` doc holds. It is information only; `check` adds
+no warning for it.
 
-```yaml
-approval-pause-on-routine-step:
-  stance: avoid                    # avoid | reword
-  rules: {U-02: "3f9a1c0b7d2e"}    # GUIDE rule ID → digest of the text reviewed
-  why: "No approval pause on a routine step."
-  decided: "2026-11-05"
-  reviewed: "2026-11-05"
-  ledger: 2026-11-05-pocock-5beb35b:042   # the decision that set it
-  from: []                         # retired traits whose policy moved here
-```
-
-- Recording an adopt of an `avoid` trait needs `override: "<reason>"`; a
-  `reword` trait's adopt needs a report row whose guide check cites the
-  entry's rules. Each new event stores the policy it was recorded under
-  (`policy_basis`) and is checked against that, never the current file.
-- One of our skills listing an `avoid` trait warns, until an ours-side
-  `update` removes it.
-- Retiring a definition that has an entry reconciles it in the same change
-  (`reconciled: {<replacement>: carried | "<why not>"}`, and `from` on each
-  carried replacement).
-- A rule's digest is the first 12 hex characters of the sha256 of its text
-  (citations stripped). When GUIDE.md changes, `status` shows the entry as
-  *guide changed* until the owner re-reviews it and updates `rules`; the
-  stance holds meanwhile.
+**Trait policy, retired.** `trait-policy.yaml` held standing stances on
+traits; it stayed empty and was retired with its checks (cr-r2pa.3.33).
+Older events still carry `policy_basis: null` and older report rows
+`policy: null`; both fields accept only `null`.
 
 ## 4b. Playbooks and steps
 
@@ -518,8 +498,8 @@ An upstream review round sets `"trait_level": true` (§5b); every round outside
 | `rewording`, `target_tree_hash` | trait `adopt`, optional | a wording edit still to make, and the target's hash when it was recorded (§5b) |
 | `target_tree_hash` | playbook `add` or `update` | the playbook's hash at this event; `record` fills it (§4b) |
 | `guide` | completion of a rewording | `{verdict: ok, rules}`: the delivered wording passes the guide check |
-| `override` | trait `adopt`, optional | why an `avoid` trait is adopted anyway (§4a) |
-| `policy_basis` | trait events | the trait-policy stance and rule digests when recorded (`record` fills it) |
+| `override` | trait `adopt`, optional | why an `avoid` trait is adopted anyway; from the retired trait policy (§4a) |
+| `policy_basis` | older trait events | always `null`; the trait policy is retired (§4a) |
 | `withdraws` | optional, ours-side `update` | upstream trait subjects adopted into this skill or playbook that it no longer provides |
 | `family`, `relation` | optional | capability family; `substitutes`, `complements`, `pipeline`, `genus` or `singleton` |
 | `commit`, `bead` | optional | the change's commit and tracker ID |
@@ -572,8 +552,7 @@ are in §5c.
   matches today's facts (fact, provider, candidates, `via`, `also_in`), a new
   delivered adopt whose row's guide verdict is not `ok` (or a `conflict` with
   an owner override, §5c), a new pending adopt from a row without a guide
-  verdict or (unless either of those) without `rewording`, and the
-  trait-policy refusals (§4a). `check` validates structure only, so
+  verdict or (unless either of those) without `rewording`. `check` validates structure only, so
   a later change never invalidates history.
 - **Defer** needs `revisit_when`; it never counts as adopted or rejected.
 - **Reconsideration.** A new decision that supersedes an effective decision
@@ -621,7 +600,7 @@ are in §5c.
   - **Complete** it with an `adopt` without `pending` that supersedes the
     effective pending adopt, with the same `skill` and `into`; **cancel** it
     with a `reject` or `defer` that supersedes it, with a reason. Both
-    inherit the pending event's `report`, `source` and `policy_basis`
+    inherit the pending event's `report` and `source`
     exactly and need no new row; `record --supersedes <id>` fills them.
     Anything else is a new decision.
   - **Rewording.** When the guide check asks for a wording change, the adopt
@@ -727,8 +706,7 @@ full rules and their rationale are in
    says why. The author writes `ours` citations, a recommendation per row
    (`adopt` delivered or pending, `defer` with `revisit_when`, `reject`,
    `out-of-scope`) and, for every adopt row, the prompting-guide check
-   (`guide: {verdict: ok | reword | conflict, rules}`); trait-policy stances
-   are pre-filled. A `conflict` row is never an adopt unless the owner keeps
+   (`guide: {verdict: ok | reword | conflict, rules}`). A `conflict` row is never an adopt unless the owner keeps
    the adoption anyway: then the guide check stays `conflict` and carries
    `override: {ruling, date}`, citing the ruling and its date, and the
    adopt may rest on it. A partial match is a gap, never coverage. Critics
@@ -760,16 +738,17 @@ is a thin entry for the `curation` package at the repo root
 | Command | Does |
 |---|---|
 | `gap <harness> [--kind K] [--beads]` | Lists capabilities never ruled on, those ruled on whose upstream content changed since (§5b, with the `git diff` command and the traits or adaptation already ruled), and those removed upstream. Capabilities we already have under the same logical ID or normalized name, but never ruled on, are listed separately as `present, unruled`. `--beads` prints `bd create` lines for review; it never runs them |
-| `status <harness> [--skill X] [--traits]` | Each upstream skill's stage, and per trait its stage, ruling and provision (§5c); trait-policy entries whose guide rules changed |
+| `status <harness> [--skill X] [--traits]` | Each upstream skill's stage, and per trait its stage, ruling and provision (§5c) |
 | `ours` | Catalogs our capabilities: root `.claude/` and `.codex/` plus every `mvp-harness/plugins/*`, excluding each plugin's `template/` copy |
 | `round open <slug>` / `round seal <round_id>` | Starts a round file with its header; seals it into `MANIFEST.json`, appending it to `round_order`, with the hashes of the analyses it cites |
 | `report draft <harness> --skill <id> --with <skill\|none> [--report P] [--reconsider T …] [--refresh]` | Creates or extends a draft report with computed facts and pairing; `--refresh` recomputes them and keeps the judged fields |
 | `report seal <path>` | Freezes a report once both critic fields are `pass` or `accepted` (§5c) and every in-scope trait has its row and evidence |
-| `record … [--supersedes <id>] [--whole-skill <kind>]` | Appends one validated event to the open round (§5b); fills `source`, lifecycle inheritance, `policy_basis` and a playbook's `target_tree_hash` |
+| `record … [--supersedes <id>] [--whole-skill <kind>]` | Appends one validated event to the open round (§5b); fills `source`, lifecycle inheritance and a playbook's `target_tree_hash` |
+| `overlap <unit>` | Information only: a skill's, playbook's (by name) or `doc:` holder's traits other active units hold, its cross-unit `distinct_from` neighbours and their `.repo-context` co-holders (§4a, T6) |
 | `steps diff <playbook> [<base>] [<head>]` | Lists a playbook's per-step changes between two git revisions; `base` defaults to `HEAD`, `head` to the working tree (§4b) |
 | `build` | Regenerates `INDEX.md`, `TRAITS.md`, `STEPS.md`, `references/*.md`, every skill record and every report's `.md` |
 | `viewer [--out PATH]` | Writes one self-contained HTML page (default `viewer/index.html`, untracked): every upstream unit of every harness with rulings beside our skills, playbooks and principles, by lifecycle stage, with verdicts, trait rulings, adoption targets, playbook–skill–principle links and the router. All text is pulled from the registry, the units and the router; two runs on the same tree give the same bytes |
-| `check` | Validates the ledger (schema, unique IDs, `supersedes`, sealed rounds and reports unchanged, `round_order`, trait rules of §5b), `skills.yaml` and the records, the trait files (§4a), the playbooks and their ledger hashes (§4b), sharing and policy, the reports, and that generated files are current. Warnings (retired traits still listed, unjustified shared traits, `avoid` traits we still list, changed guide rules) do not fail it |
+| `check` | Validates the ledger (schema, unique IDs, `supersedes`, sealed rounds and reports unchanged, `round_order`, trait rules of §5b), `skills.yaml` and the records, the trait files (§4a), the playbooks and their ledger hashes (§4b), sharing, the reports, and that generated files are current. Warnings (retired traits still listed, unjustified shared traits) do not fail it |
 
 ## 7. Changing skills
 

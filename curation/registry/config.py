@@ -39,11 +39,6 @@ class RegistryConfig(StrictModel):
         return self.registry_dir / "reviews"
 
     @property
-    def trait_policy_path(self) -> Path:
-        """Standing stances on traits (stages-design §Trait policy)."""
-        return self.registry_dir / "trait-policy.yaml"
-
-    @property
     def trait_sharing_path(self) -> Path:
         """Why our skills share a trait (stages-design §Shared traits)."""
         return self.registry_dir / "trait-sharing.yaml"

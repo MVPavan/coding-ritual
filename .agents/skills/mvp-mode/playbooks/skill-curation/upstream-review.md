@@ -46,8 +46,7 @@ keep one ruling per capability. Traits and their rules:
    - **the prompting-guide check** on every adopt row: the wording our
      target will carry, against `harness_lifecycle/prompting-guides/GUIDE.md` rule IDs and
      the writing principles of `authoring-for-agents` (`ok`; `reword`, an
-     adopt pending with `rewording`; `conflict`, recommend reject). Follow a
-     pre-filled trait-policy stance or argue to change it.
+     adopt pending with `rewording`; `conflict`, recommend reject).
 5. **Critics.** One checks the blind lists against the folders (nothing
    missed or bundled) and the mappings (nothing forced); one checks the
    facts against the files, the recommendations against step 4 and the
@@ -57,9 +56,7 @@ keep one ruling per capability. Traits and their rules:
    event per in-scope trait, citing the report (`record` refuses a stale row
    or a broken rule), and one checkpoint per reviewed skill at the new pin
    whose kind agrees with its traits (README §5b). A skill not analysed may
-   be ruled whole (`defer`, `reject`, `out-of-scope`). When a rejection or
-   rewording follows a guide rule that holds for the mechanism itself, add a
-   `harness_lifecycle/registry/trait-policy.yaml` entry in the same change. Promote each
+   be ruled whole (`defer`, `reject`, `out-of-scope`). Promote each
    decided entry (`accepted` ← the proposed sha, `proposed` ← null). Then
    `build`, `check` and `status`.
 7. Move the submodule pointer in the same commit as the report, the round,

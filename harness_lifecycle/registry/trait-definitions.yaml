@@ -1064,6 +1064,21 @@ recorded-step-skip:
   placement: {domain: core, stage: X, substage: Coordination}
   distinct_from: [justified-phase-skip]
   note: "justified-phase-skip guards the phases of one diagnosis; this keeps any skipped playbook step visible with its reason."
+evidence-backed-step-skip:
+  definition: "Skip a playbook step on primary evidence already observed in this session that supplies the step's complete outcome, citing it, but never a gate, verification or rerun step, required review, closeout or reply contract."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [recorded-step-skip, justified-phase-skip]
+  note: "recorded-step-skip keeps a skipped step visible with its reason; this admits one further reason, evidence in hand, and names the steps it never covers. justified-phase-skip guards the phases of one diagnosis."
+explorer-when-flooding:
+  definition: "At top level, read what you need to scope and brief yourself, and send exploration to a read-only explorer only when broad discovery would flood your context."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [bulk-to-subagents, delegation-threshold]
+  note: "bulk-to-subagents sends all bulk reading away; delegation-threshold is the general bar for any delegation; this conditions only the exploration handoff, on context flooding."
+brief-carries-found-facts:
+  definition: "Put the facts the coordinator already found into the worker's brief so the worker does not re-find them."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [worker-brief-contents, self-contained-subagent-brief]
+  note: "worker-brief-contents lists a brief's outcome, paths, constraints, checks and pointers; self-contained-subagent-brief makes the brief stand alone; this forbids sending a worker to rediscover what the coordinator already holds."
 whole-callee:
   definition: "Invoke each unit a playbook step calls whole, never skipping or overriding its core."
   placement: {domain: core, stage: X, substage: Coordination}
@@ -7833,6 +7848,11 @@ blind-extract-then-map:
 prompting-guide-check:
   definition: "Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection, and follow a pre-filled trait-policy stance or argue to change it."
   placement: {domain: core, stage: Improvement, substage: Evaluation}
+guide-wording-check:
+  definition: "Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection."
+  placement: {domain: core, stage: Improvement, substage: Evaluation}
+  distinct_from: [prompting-guide-check]
+  note: "prompting-guide-check also followed a pre-filled trait-policy stance; trait-policy.yaml was retired on 2026-12-10 (decision cr-r2pa.3.32), so this check has no stance to follow."
 per-trait-ruling:
   definition: "Rule an upstream release trait by trait from a sealed report that two critics checked, one for the extraction and mapping and one for the facts and recommendations, recording one event per in-scope trait and one checkpoint per reviewed skill, ruling a skill not analysed only whole as defer, reject or out-of-scope, promoting each decided analysis to accepted, and never re-deciding an earlier take or decline."
   placement: {domain: core, stage: Improvement, substage: Evaluation}

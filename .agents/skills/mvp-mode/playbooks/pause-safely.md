@@ -3,8 +3,10 @@
 For an explicit request to stop now so that a later session can resume: "stop for today",
 "save this for later". "Keep going" or "going to bed, keep going" asks for no pause, and
 compaction alone is none. Finished work to commit is `land`. A request to commit and stop runs
-`land` first for what is verified, then this playbook for the rest; if work is still running,
-reach step 1's safe stopping point before any commit call. An idea to keep is a deferred bead.
+`land` first for what is verified with its owning playbook's review gate closed (trivial work has
+none to close), then this
+playbook for the rest; if work is still running, reach step 1's safe stopping point before any
+commit call. An idea to keep is a deferred bead.
 
 **The gates:** nothing irreversible happens in order to pause: no push, pull request, merge,
 amend or rewrite, and no work destroyed. Being asked to pause grants no authority.
@@ -19,13 +21,17 @@ amend or rewrite, and no work destroyed. Being asked to pause grants no authorit
    review, which "begin nothing else" does not cover. The owner's explicit "don't wait"
    declines that review: `not reviewed`, with that reason. When that review cannot run (no
    roster entry, no reviewer, no answer), record `not reviewed: <why>` in the note as pending
-   for the resume, and go on. Mark what the resume needs as kept.
+   for the resume, and go on. Pausing does not close the owning playbook's review gate: work
+   whose gate is still open never goes to `land`; it stays in the checkpoint, or in a `wip:`
+   commit step 3 authorizes, and the note names that gate as pending.
+   Mark what the resume needs as kept.
 3. **Commit only with authority.** Authority is the owner's own words covering commits on this
    work: in this conversation, a `bd human` response, or a workflow invocation that grants
    it. Without it, commit nothing. Also commit nothing under a playbook gate that commits
    nothing (Hillclimb's) or on a frozen tree (step 4). When the request asked for commits and
-   `land` has not already run for this request, invoke `land` first; the `wip:` commit holds
-   only what `land` left uncommitted. A `wip:` commit needs authority that covers the
+   `land` has not already run for this request, invoke `land` first, only for work whose owning
+   playbook's review gate has closed or that the gate exempts as trivial; the `wip:` commit holds only what `land` left
+   uncommitted. A `wip:` commit needs authority that covers the
    unfinished paths; otherwise they stay in the checkpoint. With authority, make one commit
    of only what this run changed, on the current branch: `git add` each file this run
    created, then `git commit -m "wip: <what stands>" -- <paths>`, with one body line if the

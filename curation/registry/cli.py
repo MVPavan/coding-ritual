@@ -56,7 +56,6 @@ from curation.registry.checks.ledger import (
     reuse_errors,
 )
 from curation.registry.checks.playbooks import playbook_errors, playbook_ledger_errors
-from curation.registry.checks.policy import policy_problems
 from curation.registry.checks.records import (
     _check_block_pairing,
     _check_boundaries,
@@ -95,7 +94,6 @@ from curation.registry.loaders import (
     load_reports,
     load_skills,
     load_trait_definitions,
-    load_trait_policy,
     load_trait_sharing,
     load_traits,
     record_path,
@@ -108,11 +106,15 @@ from curation.registry.models import (
     RoundHeader,
     UpstreamTraitEntry,
 )
-from curation.registry.policy import guide_changes, guide_rules
 from curation.registry.status import skill_statuses
 from curation.registry.steps import load_playbooks, playbook_at, step_changes
 from curation.registry.text import _one_line
-from curation.registry.traits import _ours_traits, _upstream_traits, shared_traits
+from curation.registry.traits import (
+    _ours_traits,
+    _upstream_traits,
+    holders,
+    shared_traits,
+)
 from curation.registry.vocab import EVENT_KINDS
 from curation.scan.catalog import render_catalog_summary
 from curation.scan.models import Catalog
@@ -489,18 +491,6 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     )
     errors += sharing_errors
     warnings += sharing_warnings
-    policies, policy_load_errors = load_trait_policy(cfg)
-    errors += policy_load_errors
-    policy_errors, policy_warnings = policy_problems(
-        policies,
-        definitions,
-        seen,
-        _ours_traits(traits),
-        skills,
-        guide_rules(cfg.guide_path),
-    )
-    errors += policy_errors
-    warnings += policy_warnings
     errors += _check_trait_level(
         cfg, headers, events, ours, forward, retired, definitions, traits, playbooks
     )
@@ -560,7 +550,7 @@ def _status_table(rows: list[list[str]], indent: str = "  ") -> list[str]:
 def cmd_status(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     """Stage 4: each upstream skill's stage (its least advanced trait's), with
     `--traits` each trait's stage, ruling and provision; the harness's other
-    capabilities; trait-policy entries whose GUIDE rules changed."""
+    capabilities."""
     path = cfg.catalogs_dir / f"{args.harness}.json"
     if not path.is_file():
         raise SystemExit(f"no catalog for {args.harness!r}: {_rel(cfg, path)}")
@@ -626,10 +616,63 @@ def cmd_status(cfg: RegistryConfig, args: argparse.Namespace) -> int:
         if others:
             lines += ["", "### other capabilities"]
             lines += _status_table([["capability", "state"], *sorted(others)])
-    changes = guide_changes(ctx.live_policy, guide_rules(cfg.guide_path))
-    lines += ["", f"### guide changed (trait-policy.yaml): {len(changes)}"]
-    for tid, notes in changes.items():
-        lines.append(f"  {tid}: {'; '.join(notes)}")
+    print("\n".join(lines))
+    return 0
+
+
+def cmd_overlap(cfg: RegistryConfig, args: argparse.Namespace) -> int:
+    """Info only (T6), never a `check` warning: a unit's traits other active
+    units also hold, its cross-unit `distinct_from` neighbours, and those of
+    either held by a `.repo-context` doc."""
+    definitions, _ = load_trait_definitions(cfg)
+    traits, _ = load_traits(cfg)
+    skills, _ = load_skills(cfg)
+    playbooks, _ = load_playbooks(cfg)
+    sharing, _ = load_trait_sharing(cfg)
+    held = {
+        h: ids
+        for h, ids in holders(traits, playbooks).items()
+        if h.startswith("doc:") or (h in skills and skills[h].status == "active")
+    }
+    by_name = {b.name: b.holder for b in playbooks.values()}
+    unit = (
+        args.unit if args.unit in held else by_name.get(args.unit, f"doc:{args.unit}")
+    )
+    if unit not in held:
+        raise SystemExit(f"no unit {args.unit!r} holds traits")
+
+    def others(tid: str) -> list[str]:
+        return sorted(h for h, ids in held.items() if h != unit and tid in ids)
+
+    linked: dict[str, set[str]] = {}
+    for tid, d in definitions.items():
+        for other in d.distinct_from:
+            linked.setdefault(tid, set()).add(other)
+            linked.setdefault(other, set()).add(tid)
+    shares = [(t, others(t)) for t in sorted(held[unit]) if others(t)]
+    near = [
+        (t, n, others(n))
+        for t in sorted(held[unit])
+        for n in sorted(linked.get(t, set()))
+        if others(n)
+    ]
+    lines = [f"## overlap: {unit} ({len(held[unit])} traits)", ""]
+    lines.append(f"### exact shares: {len(shares)}")
+    lines += [
+        f"  {t}: {', '.join(hs)}"
+        + ("" if t in sharing else "  [no trait-sharing.yaml entry]")
+        for t, hs in shares
+    ]
+    lines += ["", f"### distinct_from neighbours: {len(near)}"]
+    lines += [f"  {t} ~ {n}: {', '.join(hs)}" for t, n, hs in near]
+    rows = [(t, hs) for t, hs in shares] + [(f"{t} ~ {n}", hs) for t, n, hs in near]
+    repo = [
+        (t, ctx)
+        for t, hs in rows
+        if (ctx := [h for h in hs if h.startswith("doc:.repo-context/")])
+    ]
+    lines += ["", f"### .repo-context co-holders: {len(repo)}"]
+    lines += [f"  {t}: {', '.join(hs)}" for t, hs in repo]
     print("\n".join(lines))
     return 0
 
@@ -765,6 +808,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_status.add_argument("--skill", help="one upstream skill (logical id or name)")
     p_status.add_argument("--traits", action="store_true", help="per trait")
     p_status.set_defaults(func=cmd_status)
+
+    p_overlap = sub.add_parser(
+        "overlap", help="info: a unit's shared and distinct_from-linked traits"
+    )
+    p_overlap.add_argument("unit", help="a skill, a playbook's name or a doc: key")
+    p_overlap.set_defaults(func=cmd_overlap)
 
     p_steps = sub.add_parser("steps", help="a playbook's step changes")
     steps_sub = p_steps.add_subparsers(dest="steps_command", required=True)

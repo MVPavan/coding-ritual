@@ -7,9 +7,8 @@ A new flag, option or code path is new behaviour, whatever its size.
 
 **The gate:** the lead settles the design and reviews the result, whoever writes the
 code. This playbook does not call `implement`, so a Feature build keeps no run
-ledger. A council runs only when a person asks; this playbook never starts one. Each
-step runs whatever the change's size; a step whose condition is false stays
-`skip: <reason>`.
+ledger. A council runs only when a person asks; this playbook never starts one. A step
+whose condition is false stays `skip: <reason>`.
 
 **Two-shape test.** Two shapes means you can write, in one sentence each, two shapes that
 both meet the brief and differ materially to a caller, in behaviour or in maintenance cost,
@@ -25,7 +24,8 @@ and evidence in hand does not settle it. The lead's own doubt never fires it: th
 resolves that itself and says so. The reply quotes the objection and who raised it. Being
 small waives nothing.
 
-1. **Explain.** Invoke `how` on the affected subsystem.
+1. **Explain.** Invoke `how` on the affected subsystem unless this session already holds
+   current primary evidence of its callers, behaviour and verification surface (skip: cites it).
 2. **Design.** A person's request for a council comes first, whatever the shapes: its rows
    below decide. With none, a shape the person names takes its row. Otherwise, one clear shape across a function boundary: invoke
    `codebase-design` for a sketch, with no comparison. One shape inside one function:

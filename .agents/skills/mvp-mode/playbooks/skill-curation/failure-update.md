@@ -11,6 +11,12 @@
    the `update` event's evidence.
 5. Update the skill's traits in `harness_lifecycle/registry/traits/ours.yaml` and its
    `tree_hash`.
+   Before naming a new trait, check existing definitions (T6 in
+   `.repo-context/unit-kinds.md`), then run
+   `harness_lifecycle/registry/registry.py overlap <unit>`: it lists the
+   unit's traits other units hold, its cross-unit `distinct_from` neighbours
+   and its `.repo-context` co-holders. Act on any overlap it shows before
+   recording.
    If the fix drops a trait we adopted from upstream, the `update` event
    lists that upstream trait in `withdraws`; an upstream ruling never removes
    it for us. A playbook's trait list is in its own `traits/ours.yaml` entry

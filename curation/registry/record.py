@@ -93,11 +93,10 @@ def _single(cfg: RegistryConfig, data: dict[str, Any], events: list[Event]) -> E
         _check_playbook_rename(cfg, subject, data.get("skill"))
     elif subject.startswith("doc:") and data.get("kind") == "retire":
         _check_playbook_retire(cfg, subject)
+    # Loading the context refuses any trait event while the registry has errors.
     ctx = report_files.load_context(cfg) if "#" in subject else None
-    if ctx is not None:
-        _set_policy_basis(data, subject, pending, ctx)
-        if pending is None and data.get("kind") == "defer":
-            _copy_revisit_when(data, subject, ctx)
+    if ctx is not None and pending is None and data.get("kind") == "defer":
+        _copy_revisit_when(data, subject, ctx)
     event = Event.model_validate(data)
     # Any reuse error the append introduces, including one it pins on an
     # earlier event (a correction that leaves a live `retire` with no
@@ -221,26 +220,6 @@ def _inherit(data: dict[str, Any], pending: Event) -> None:
     data["source"] = pending.source.model_dump(exclude_none=True)
     if pending.report is not None:
         data["report"] = pending.report
-
-
-def _set_policy_basis(
-    data: dict[str, Any],
-    subject: str,
-    pending: Event | None,
-    ctx: report_files.Context,
-) -> None:
-    """Every new trait event stores the policy it is recorded under: the
-    trait's live entry now, or `null`; a lifecycle event copies its pending
-    event's exactly (stages-design §Trait policy)."""
-    if pending is not None:
-        basis = pending.policy_basis
-    else:
-        entry = ctx.live_policy.get(subject.split("#", 1)[1])
-        basis = entry.basis() if entry else None
-    want = basis.model_dump() if basis else None
-    if "policy_basis" in data and data["policy_basis"] != want:
-        raise SystemExit(f"`policy_basis` is computed by `record`; it is {want}")
-    data["policy_basis"] = want
 
 
 def _copy_revisit_when(

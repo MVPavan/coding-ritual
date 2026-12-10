@@ -48,7 +48,12 @@ Inside this section, "step N" names these numbered steps.
    authorized and refresh the export, then `land` them by path. Without commit
    authority, preserve the work and stop with step 4's handoff. Before the call,
    check that the invocation's authority covers the contractor landing this
-   stage; stop with step 4's handoff if it does not.
+   stage; stop with step 4's handoff if it does not. Then check that the router's
+   review gate can hold inside the contractor: the configured graph's role
+   bindings put its review role in a model family other than the implementer's,
+   or the owner has accepted a same-family review (`delegation`'s Roster). If
+   neither holds, do not call the contractor: stop with the stage open and report
+   the binding that fails.
    `uv run python -m workflow_interpreter.foreman --config <foreman-config.toml> contract <epic_id> <stage_id>`.
    The contractor claims atomically and owns execution through closure; do not
    claim or close the stage separately.

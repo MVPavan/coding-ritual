@@ -95,12 +95,21 @@
     "2026-12-08-playbook-metadata.jsonl": "acbb53d61434cd80ac7145dd608a658eed95144bac0864d30d642f54f2a621c6",
     "2026-12-08-skill-router-removal.jsonl": "63924913819d9f3e593e070f6619d3d7987b0139612059c97e23fad97782bdea",
     "2026-12-09-delegation-rule.jsonl": "dc5e718556b8fd8bc432446207d3f5f675e01028784a1dc4f8f53fa6812cfab6",
+    "2026-12-10-review-gate-babysit.jsonl": "9820b67dfeab4769cf728d824f5974bad67bc08ec468f85bd5e97c441d2afc94",
+    "2026-12-10-review-gate-wiring-r2.jsonl": "b4233345328e582161836b953ec09cf879357328ac12583de8f0d1e57b3af5e3",
+    "2026-12-10-review-gate-wiring-r3.jsonl": "242f20ef9ceda2d233c53840624e00824d6fa0cff30c52b8f3e17810f1df435c",
+    "2026-12-10-review-gate-wiring-r4.jsonl": "3e78f5fa1f9b0a93b89efe1a78a5724eba1f25b3107fc6a3afec79454536aa5f",
+    "2026-12-10-review-gate-wiring-r5.jsonl": "a28fc3364e3e104cfc8f76307a508e3f6dcae5f37324941a0fd6df89b733b4b9",
+    "2026-12-10-review-gate-wiring.jsonl": "808f929fbc9f1ec348daf0b69b696c00017ca35da30ce065b873a4b9126228bd",
     "2026-12-10-review-rule-r2.jsonl": "5e777022aec64ce514e8ab3e9af0e9aa3b347d7b705f38a9d850f8a6998dc958",
     "2026-12-10-review-rule-r3.jsonl": "bd601dfc98c33d5fa087bb4b3e318025a6a5dcd1f928c06f3c13da7b50c1722e",
     "2026-12-10-review-rule-r4.jsonl": "56e50589be7bb2addbab930eb18bdf6875d8c9338211a7d43a84416535b743cc",
     "2026-12-10-review-rule-r5.jsonl": "076bb8017305ef45ba0a69389437a76f3e79f15d401fb80f3cbe05d7a680f0f2",
     "2026-12-10-review-rule-r6.jsonl": "0bb277d4aea69e1267798bac57978d694652af628908ab4bc5eb3814ca137fe9",
-    "2026-12-10-review-rule.jsonl": "68b473b565abc055fa55c6e14342f7e8a0ddf593e072a2f1a5bf1770ecedbe21"
+    "2026-12-10-review-rule.jsonl": "68b473b565abc055fa55c6e14342f7e8a0ddf593e072a2f1a5bf1770ecedbe21",
+    "2026-12-10-trait-policy-leftovers.jsonl": "0bea05615b783e0b7b628ba9faaef10bdfd526e42840a86dc8578ed8d9b2b88b",
+    "2026-12-10-trait-policy-retire.jsonl": "88c8e2840cf249519b75698ace2cd2e8514d40d58edd38f10c60dbac6e58044c",
+    "2026-12-10-unhobbling-cleanup.jsonl": "973a3a60f845aae02d94e68213ee53a79828c222f5450d6774db7dabd19a80dc"
   },
   "round_order": [
     "2026-10-14-migration.jsonl",
@@ -202,7 +211,16 @@
     "2026-12-10-review-rule-r3.jsonl",
     "2026-12-10-review-rule-r4.jsonl",
     "2026-12-10-review-rule-r5.jsonl",
-    "2026-12-10-review-rule-r6.jsonl"
+    "2026-12-10-review-rule-r6.jsonl",
+    "2026-12-10-unhobbling-cleanup.jsonl",
+    "2026-12-10-trait-policy-retire.jsonl",
+    "2026-12-10-trait-policy-leftovers.jsonl",
+    "2026-12-10-review-gate-wiring.jsonl",
+    "2026-12-10-review-gate-babysit.jsonl",
+    "2026-12-10-review-gate-wiring-r2.jsonl",
+    "2026-12-10-review-gate-wiring-r3.jsonl",
+    "2026-12-10-review-gate-wiring-r4.jsonl",
+    "2026-12-10-review-gate-wiring-r5.jsonl"
   ],
   "reports": {
     "harness_lifecycle/registry/reviews/2026-10-30-upstream-mattpocock_skills-5beb35b.yaml": "fb413772a75f116bd9baeaa06b6e414fe59978c654a951cb53345f17459d7597",

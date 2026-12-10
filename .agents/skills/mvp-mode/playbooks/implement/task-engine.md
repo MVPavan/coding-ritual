@@ -52,8 +52,8 @@ Require a report path and a short status:
 
 Transient runtime errors may merit a bounded retry after checking that the child
 is not still running. Honor provider backoff and prevent overlapping writers.
-If delegation is unavailable, keep local only the router's listed local cases
-(trivial work, live iteration, one deterministic script), report the rest
+If delegation is unavailable, do yourself only what the router's delegation
+rule keeps local, report the rest
 `not dispatched`, and report any required independent check that could not run. Do not silently substitute models.
 
 ## Review paths

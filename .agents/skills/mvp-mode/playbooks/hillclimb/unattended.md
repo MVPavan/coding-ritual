@@ -4,9 +4,10 @@ Read this for a stated unattended climb only, before step 2 and again after a co
 playbook keeps the gates, the limits, the terminal stops and every reply.
 
 - **Isolation.** Always, by step 2's recipe, counting as "another may write": artifact directory,
-  worktree, environment proof, then the card. Attempts follow step 4: a non-trivial one goes to the
-  implementer, whose brief names the worktree's absolute paths, since `delegation` cannot bind this
-  worktree; with no implementer to dispatch the climb stops before it, `not dispatched`. Every local
+  worktree, environment proof, then the card. Attempts follow step 4, which applies the router's delegation
+  rule: an attempt the rule sends to the implementer gets a brief naming the worktree's absolute
+  paths, since `delegation` cannot bind this worktree; with no implementer to dispatch, step 4's
+  `not dispatched` stop applies. Every local
   edit and command names its absolute path too. Writing to the right folder is an instruction, not
   enforced.
 - **Environment.** Name what the command needs. Establish it with the project's own commands and
@@ -62,9 +63,15 @@ playbook keeps the gates, the limits, the terminal stops and every reply.
 
 - **Then, once settled, the result:** the patch from the first tree to the checkpoint's tree; the
   checkpoint's `value` against target, direction and floor, never a best from an earlier row:
-  Finished, unattended or Stopped, limit.
+  Finished, unattended or Stopped, limit. Finished, unattended stands only once Closeout's review
+  gate closes.
 - **Closeout**, where every row above ends. `close` and cancel, if a row has not. Write nothing to the
   main tree; keep the worktree; name patch and folder. Then the
   trail's audit and review: one critic, one try, 30 minutes, which may run past the deadline. A wait
   saying to end the turn does so, and the critic's notice brings it back. Critic or roster
-  unreachable: `not reviewed` with a reason, never a self-review or a silent substitute.
+  unreachable: `not reviewed` with a reason, never a self-review or a silent substitute. Then, only
+  when the result above reached Finished, unattended with attempts kept, the patch passes the
+  router's review gate; the critic counts only when it meets the gate's per-unit condition. A gate
+  that cannot close, a blocking finding included, turns Finished, unattended into Stopped, review
+  gate open, with the patch and worktree kept. Every other exit, a terminal stop from a row above
+  or Stopped, limit, takes no review gate and keeps its own state and reply.

@@ -10,10 +10,10 @@ from itertools import combinations
 from curation.registry.config import RegistryConfig
 from curation.registry.ledger import manifest_reports
 from curation.registry.models import Report, ReportRow, ReportSkill, UpstreamTraitEntry
-from curation.registry.policy import guide_rules
 from curation.registry.reports import supersede_closure
 
 _CITE_RE = re.compile(r"^\S+:\d+(-\d+)?$")
+_GUIDE_RULE_RE = re.compile(r"^- \*\*([A-Z]+-\d+)\*\*", re.MULTILINE)
 
 # Sealed rows with no mapped blind line, from before the backward check
 # (harness review 2026-11-20). Listed, never inferred, and never added to: a
@@ -30,7 +30,9 @@ UNMAPPED_SEALED_ROWS: frozenset[tuple[str, str, str]] = frozenset(
 
 def guide_rule_ids(cfg: RegistryConfig) -> set[str]:
     """The rule IDs of GUIDE.md, from its `- **X-NN**` lines."""
-    return set(guide_rules(cfg.guide_path))
+    if not cfg.guide_path.is_file():
+        return set()
+    return set(_GUIDE_RULE_RE.findall(cfg.guide_path.read_text(encoding="utf-8")))
 
 
 def check_reports(

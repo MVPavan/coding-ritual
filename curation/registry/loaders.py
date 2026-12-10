@@ -16,7 +16,6 @@ from curation.registry.models import (
     Event,
     Frontmatter,
     OursTraitEntry,
-    PolicyEntry,
     Report,
     RoundHeader,
     SharingEntry,
@@ -196,7 +195,7 @@ def load_skills(cfg: RegistryConfig) -> tuple[dict[str, SkillEntry], list[str]]:
     return out, errors
 
 
-def _load_trait_keyed[M: (PolicyEntry, SharingEntry)](
+def _load_trait_keyed[M: SharingEntry](
     path: Path, model: type[M]
 ) -> tuple[dict[str, M], list[str]]:
     """A YAML mapping of trait ID → `model`; absent or `{}` means empty."""
@@ -222,13 +221,6 @@ def _load_trait_keyed[M: (PolicyEntry, SharingEntry)](
         except Exception as exc:  # noqa: BLE001 - surfaced as a validation error
             errors.append(f"{name}: {tid}: {exc}")
     return out, errors
-
-
-def load_trait_policy(
-    cfg: RegistryConfig,
-) -> tuple[dict[str, PolicyEntry], list[str]]:
-    """Parse `trait-policy.yaml` (stages-design §Trait policy)."""
-    return _load_trait_keyed(cfg.trait_policy_path, PolicyEntry)
 
 
 def load_trait_sharing(
