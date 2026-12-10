@@ -45,7 +45,9 @@ Deliver correct work with the smallest necessary change, done right the first ti
   differences. Document material limitations and their revisit conditions.
 - Match planning, research, and review to uncertainty and consequences. Honor
   explicit workflows and budgets; use configured models and reasoning effort.
-- Batch independent operations; serialize dependent work and overlapping writes.
+- Batch independent operations (reads, searches, status checks, test runs) into
+  one request, since each request re-reads the whole context; serialize
+  dependent work and overlapping writes.
   Change approach when repeated attempts produce no new evidence.
 - Use existing deterministic tools and checks where they suffice. Build a
   rerunnable tool when it materially reduces repeated work or supplies proof a
@@ -56,7 +58,8 @@ Deliver correct work with the smallest necessary change, done right the first ti
 - Give workers an outcome, owned paths, constraints, acceptance checks, and
   relevant context pointers. Require preservation of others' edits.
 - Avoid duplicating delegated work. Collect every result; the coordinator owns
-  integration, disposition of findings, and final verification.
+  integration, disposition of findings, and final verification: one gate run
+  before accepting or committing, not a rerun of each worker's checks.
 
 ## Verification
 
