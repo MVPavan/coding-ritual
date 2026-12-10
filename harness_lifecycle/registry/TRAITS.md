@@ -681,6 +681,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `playbook-exit`: End every playbook run, finished or stopped early, by running its closeout and then giving the reply its contract names for that exit.
 - `legacy-entrypoint-flagging`: Flag thin aliases and retired workflows so their retired steps are not recommended as automatic.
 - `catalog-trust-boundary`: Treat the generated skill catalog as canonical but not proof, verifying actual runtime discovery before relying on availability.
+- `per-unit-review-gate`: Before a retained non-trivial unit is accepted, closed, called finished or landed, give it one fresh review from another model family (or one the owner accepts) briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; a playbook whose owner ruling names one feature-level review in place of its units' reviews (autopilot-full) runs that review instead.
 
 #### core · X · Coordination — perspective-council
 - `declared-scale`: Choose and state the council's scale before dispatch, naming membership and whether peer review is included.
@@ -1924,7 +1925,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 #### implement — `doc:.claude/skills/mvp-mode/playbooks/implement.md`
 - `stop-on-failure`: Let a failed gate, exit criterion or material blocker stop advancement and diagnose instead of re-dispatching without new evidence.
 - `scope-selector`: Pick task, phase or workstream scope from the request and route unresolved material scope back to to-plan or settle-open-questions.
-- `risk-sized-review`: Size work small, standard or deep and match inline work, delegation and independent review to that size.
+- `risk-sized-review-depth`: Size work small, standard or deep and scale review depth beyond the router's one review to that size.
 - `dependency-edges`: Encode real blocking edges in the tracker and let the ready frontier drive execution rather than listing order.
 - `single-integration-branch`: Land every ticket of a multi-ticket build on one integration branch.
 - `worktree-per-significant-change`: Use a worktree only for a significant change: a spec's work usually is one and runs in one worktree on the integration branch, small tickets inside it get none of their own, and implementers never run in parallel.
@@ -1936,7 +1937,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `attempt-log`: Record each debugging attempt as hypothesis, change and result.
 - `two-failure-stop`: After two failed fixes, stop and bring the attempt log to whoever started the task before trying another.
 - `finding-adjudication`: Verify each incoming review finding against requirements, code and primary evidence before acting, and give each a visible disposition: fix a confirmed in-scope defect, answer an incorrect one with a retained ruling, record an out-of-scope follow-up.
-- `no-reused-implementer`: Give each ticket, and the closing round of review fixes, a newly started implementer rather than one that already finished other work.
+- `fresh-implementer-per-delegated-ticket`: Start a new implementer for each ticket sent to a worker, and a new fix implementer only for that ticket's outstanding review findings sent to a worker, never handing a second ticket to one that finished a ticket.
 - `bounded-fix-loop`: Group compatible confirmed findings into one fix unit, re-review only the delta plus any breakage it caused, adjudicate every round, and treat a small fixed count of completed fix/re-review rounds as a ceiling rather than a target.
 - `scope-base-review-package`: Review uncommitted working-tree and untracked changes against a recorded base revision by passing the authorized owned-path list, never attributing a baseline-dirty file's whole diff to the task.
 - `delegated-report-recovery`: Interpret each delegated worker's status (done, done-with-concerns, needs-context, blocked) and recover by supplying context, splitting, debugging or replanning, since bare repetition is not recovery.
@@ -2050,7 +2051,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `retire-stub-one-release`: Retire a skill by leaving a stub for one plugin release, then removing its folder.
 - `pending-adoption-completion`: When a pending adoption's edit lands, record the completing adopt superseding the pending event in the same change as the edit, and refresh the skill's hash.
 - `skill-catalog-check`: After changing a skill, run the catalog check that validates the generated catalog, its pointers and invocation metadata.
-- `curation-verify`: Before delivering a skill change, run the registry build and check, and put every new or rewritten skill body before a critic.
+- `curation-registry-gates`: Before delivering a skill change, run the registry build and check.
 - `authority-separation`: Confirm publication and commit authority separately, treating a no-commit instruction as binding.
 - `curation-delivery-order`: Deliver a skill change in order: commits, then the merge that promotes it, then the .codex sync, then the publish.
 - `curation-closeout`: On every exit of a curation run, note the bead with the evidence and a resume line or close it with the evidence, name the ledger state reached, and confirm nothing was built without a recorded ruling.
@@ -6595,9 +6596,12 @@ Sharpen a vague completion criterion before considering hiding the later steps.
 - ours: `authoring-for-agents`
 - `mattpocock_skills:skill:skills/productivity/writing-for-agents` — adopt → authoring-for-agents#criterion-before-isolation
 
+#### `curation-registry-gates`
+Before delivering a skill change, run the registry build and check.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `curation-verify`
 Before delivering a skill change, run the registry build and check, and put every new or rewritten skill body before a critic.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `daily-ratchet-task`
 On a daily clock, take one file off the exception list, fix it until the check passes and open a pull request that starts an automated review run, ending when the list is empty.
@@ -10055,6 +10059,10 @@ Have workers report pass, issues or blocked with evidence.
 Show the judge each candidate under its path label.
 - ours: `model-council`
 - `cursor_plugins:skill:pstack/skills/arena` — adopt → model-council#path-labelled-candidates
+
+#### `per-unit-review-gate`
+Before a retained non-trivial unit is accepted, closed, called finished or landed, give it one fresh review from another model family (or one the owner accepts) briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; a playbook whose owner ruling names one feature-level review in place of its units' reviews (autopilot-full) runs that review instead.
+- ours: `mvp-mode`
 
 #### `phase-todos`
 Open a task list with one item per phase before beginning.
@@ -17728,6 +17736,10 @@ Give each automated target three outcomes: fix it, add it to the tool's ignore c
 Give each loop target two outcomes, fixed or skipped with a reason for the person, never cleared by silencing the measuring tool.
 - ours: `control-loop`
 
+#### `fresh-implementer-per-delegated-ticket`
+Start a new implementer for each ticket sent to a worker, and a new fix implementer only for that ticket's outstanding review findings sent to a worker, never handing a second ticket to one that finished a ticket.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
+
 #### `headless-agent-choice`
 Pick the coding agent an automation runs, with its stored credential and its non-interactive command.
 - `humanlayer_skills:skill:plugins/design-control-loop/skills/design-control-loop` — adopt → control-loop#allowlisted-headless-actuator
@@ -17768,7 +17780,6 @@ Start nothing when a run that was fixing a failed run fails itself.
 #### `no-reused-implementer`
 Give each ticket, and the closing round of review fixes, a newly started implementer rather than one that already finished other work.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md`
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
 - `mattpocock_skills:skill:skills/engineering/implement-spec` — adopt → doc:.claude/skills/mvp-mode/playbooks/implement.md#no-reused-implementer
 
 #### `noted-target-exclusion`
@@ -17858,6 +17869,9 @@ Have a loop's controller choose the next increment from the measurement, ordered
 
 #### `risk-sized-review`
 Size work small, standard or deep and match inline work, delegation and independent review to that size.
+
+#### `risk-sized-review-depth`
+Size work small, standard or deep and scale review depth beyond the router's one review to that size.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
 
 #### `run-chaining-channels`
@@ -18224,7 +18238,6 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `no-cross-project-transcript-search` | decision-trail, reflect | decision-trail states it for an audit of a long run, reflect for reviewing past sessions; each reads transcripts on its own, and one line does not earn a pointer. |
 | `no-onward-delegation` | delegation, doc:AGENTS.md, mvp-mode | AGENTS.md holds it as policy every agent loads, so a delegate stops fanning out even when its brief was written by hand; the delegation skill writes it into each role block of the briefs it produces, so a delegate on a vendor or project without our AGENTS.md still receives it; the mvp-mode router states it beside its delegate-independent-by-default rule for plugin users who skip the optional AGENTS.md, so a router that tells them to delegate also tells their delegates not to fan out. |
 | `no-preamble` | brief-me, pr | brief-me states it for a status briefing, pr for a pull request body; each is read alone, and one line does not earn a pointer. |
-| `no-reused-implementer` | doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md, doc:.claude/skills/mvp-mode/playbooks/implement.md | Autopilot-full's build step gives each bead a newly started implementer when it delegates, as implement's Task loop does (bead cr-p3em.4). |
 | `no-silent-substitution` | model-council, perspective-council | Either council can lose a member, and each must report the gap rather than fill it. |
 | `no-stale-code-snippets` | to-plan, to-spec | Each owns a different durable artifact, a spec or a plan, and its own template must keep code out. |
 | `no-target-points-to-create` | maintain-formal-verification-skill, maintain-verification-skill | With no target, each maintenance unit stops and points to its generator: maintain-verification-skill to create-verification-skill, maintain-formal-verification-skill to /create-formal-verification-skill. |

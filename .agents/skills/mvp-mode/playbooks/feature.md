@@ -54,13 +54,16 @@ small waives nothing.
    choices inside one function, returns to step 2 and does not choose alone. When step
    2 sketched, build against that sketch as the contract: surface any departure, and
    revise the sketch first when the code must diverge. Port a fix to shared code to
-   every consumer and verify each one. When step 2 ran, invoke `review` on the result
-   against the sketch: departures from it, and cases the brief's success criteria miss.
+   every consumer and verify each one.
 5. **Verify.** Run the change on the surface where it will be used. An inconclusive
    result, or a pass on another surface, is not a pass. A failure returns to step 4.
    When the matching surface is unavailable or the result stays inconclusive, say so
    and go to step 7.
    When the project has a verify skill for this surface, drive the change through it; with none, suggest `/create-verification-skill` to the person.
+   On a pass, the verified change passes the router's review gate, briefed against any
+   step-2 sketch (departures from it, cases the success criteria miss). A confirmed
+   finding returns to step 4; a gate that cannot close goes to step 7, verification
+   incomplete.
 6. **Dispute.** When a dispute by the dispute test is open, invoke `interrogate`:
    adversaries try to break the design and only a run counts. A verified finding against
    the design returns to step 2, and one against the build to step 4. After a fix, rerun the
@@ -90,7 +93,7 @@ small waives nothing.
 - **Stopped at step 6:** the objection, why it could not be tested or which finding stands,
   and what is needed.
 - **Verification incomplete:** the change, and which surface was unavailable or
-  inconclusive.
+  inconclusive, or why the review gate could not close.
 
 Every reply also names Feature, says what the closeout removed and what it left unfinished,
 gives each skipped step with its reason, and quotes any dispute with who raised it.

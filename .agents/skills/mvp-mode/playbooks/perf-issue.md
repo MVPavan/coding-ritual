@@ -22,7 +22,7 @@ the code. A change with no comparison behind it is not a fix.
    boundary, first invoke `codebase-design` for a sketch, then build against that sketch
    as the contract: surface any departure, and revise the sketch first when the code
    must diverge. By the router's delegation rule, hand the code-writing over through
-   `delegation`, one brief per factor. When a sketch ran, invoke `review` on the result.
+   `delegation`, one brief per factor.
    When no candidate is left, or a sketch or delegate cannot go on, go to step 5.
 4. **Compare.** This is the skill's step 5, and it runs after any attempted change to
    code, configuration or runtime settings. Keep the baseline's and the candidate's
@@ -35,7 +35,12 @@ the code. A change with no comparison behind it is not a fix.
    to step 3 with the next. Until the target is met, return to step 3 with the next
    candidate. With no valid comparison on the matching surface, go to step 5 with no
    finished claim. The skill's attempt record and any regression guard finish before
-   its call closes.
+   its call closes. Once the stop condition holds, the retained change passes the
+   router's review gate, briefed against any sketch. A confirmed finding gets a scoped
+   repair of the retained change, not a new candidate: rerun the correctness checks,
+   compare the repair with the original baseline and the target (a lost target returns
+   to step 3), then re-review the repair delta. A gate that cannot close: step 5 as
+   unavailable, with no finished claim.
 5. **Close out**, on every exit. Remove temporary scaffolding, name what is unfinished
    in the tree and list the open decisions.
 6. **Land.** Only when finished, with a comparison past noise on the matching surface,
@@ -49,8 +54,8 @@ the code. A change with no comparison behind it is not a fix.
 - **Stopped at step 1:** the target was already met, or the claim did not reproduce,
   with the vetted number.
 - **Stopped at step 3:** the sketch or diff state, what was tried and what is needed.
-- **Inconclusive or unavailable:** the numbers, which gap made it so and what stays in
-  the tree.
+- **Inconclusive or unavailable:** the numbers, which gap made it so (a comparison, or
+  the open review gate) and what stays in the tree.
 
 Every reply also says what the closeout removed and what it left unfinished. When
 sustained work is wanted, the reply names it as the next request, which goes back

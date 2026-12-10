@@ -1030,6 +1030,11 @@ no-onward-delegation:
 cross-family-review:
   definition: "Have work reviewed by a model from a different family than its author's, and get the owner's explicit approval before a same-family review."
   placement: {domain: core, stage: X, substage: Coordination}
+per-unit-review-gate:
+  definition: "Before a retained non-trivial unit is accepted, closed, called finished or landed, give it one fresh review from another model family (or one the owner accepts) briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; a playbook whose owner ruling names one feature-level review in place of its units' reviews (autopilot-full) runs that review instead."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [cross-family-review]
+  note: "cross-family-review sets only who may review; this fixes which units need one, what its brief carries, when a shared review counts for several units, and that a missing review or a blocking finding still open after disposition blocks acceptance."
 session-resume-followup:
   definition: "Send a follow-up to a worker by resuming its own session rather than starting a fresh one."
   placement: {domain: core, stage: X, substage: Coordination}
@@ -2973,6 +2978,11 @@ phase-loop:
 risk-sized-review:
   definition: "Size work small, standard or deep and match inline work, delegation and independent review to that size."
   placement: {domain: engineering, stage: X, substage: Coordination}
+risk-sized-review-depth:
+  definition: "Size work small, standard or deep and scale review depth beyond the router's one review to that size."
+  placement: {domain: engineering, stage: X, substage: Coordination}
+  distinct_from: [risk-sized-review]
+  note: "risk-sized-review lets size decide inline work, delegation and whether review happens at all; here a separate rule fixes those and size sets only the extra depth."
 scope-selector:
   definition: "Pick task, phase or workstream scope from the request and route unresolved material scope back to to-plan or settle-open-questions."
   placement: {domain: engineering, stage: X, substage: Coordination}
@@ -7750,6 +7760,11 @@ no-reused-implementer:
   placement: {domain: engineering, stage: X, substage: Coordination}
   distinct_from: [ticket-per-fresh-context, session-resume-followup]
   note: "ticket-per-fresh-context clears one session between tickets and takes blockers first; session-resume-followup resumes a worker for a follow-up on its own unit, which this leaves alone."
+fresh-implementer-per-delegated-ticket:
+  definition: "Start a new implementer for each ticket sent to a worker, and a new fix implementer only for that ticket's outstanding review findings sent to a worker, never handing a second ticket to one that finished a ticket."
+  placement: {domain: engineering, stage: X, substage: Coordination}
+  distinct_from: [no-reused-implementer]
+  note: "no-reused-implementer gives every ticket and the closing round of fixes a fresh implementer; this applies only to tickets and findings that go to a worker, leaving local work alone."
 shared-wiki-first:
   definition: "Look for a wiki that the user or other agents keep already, and write into it before starting a separate one."
   placement: {domain: core, stage: X, substage: Continuity}
@@ -7850,6 +7865,12 @@ curation-verify:
   secondary: [Validation]
   distinct_from: [skill-catalog-check, material-risk-review]
   note: "skill-catalog-check validates the generated catalog; material-risk-review sends a change to a critic by its risk. This runs the registry gates and sends every new or rewritten skill body to a critic."
+curation-registry-gates:
+  definition: "Before delivering a skill change, run the registry build and check."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+  secondary: [Validation]
+  distinct_from: [curation-verify, skill-catalog-check]
+  note: "curation-verify also sends every new or rewritten skill body to a critic; here which edits get a review is decided elsewhere. skill-catalog-check validates the generated catalog."
 curation-closeout:
   definition: "On every exit of a curation run, note the bead with the evidence and a resume line or close it with the evidence, name the ledger state reached, and confirm nothing was built without a recorded ruling."
   placement: {domain: core, stage: X, substage: Coordination}

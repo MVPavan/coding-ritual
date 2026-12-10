@@ -101,8 +101,13 @@ named; over 24 hours only in the request's words. With a card open, a command's 
      silent substitute. The closeout critic also reads the run's whole diff cold, against the
      project's written standards and the request, and the reply carries its findings. Name what
      changed, what was discarded, each deferred discovery and anything still running.
-7. **Land.** On an attended Met only: invoke `land`. Being called grants no commit authority, so with
-   none it returns the plan. A stopped path and an unattended path never land.
+   - Then the router's review gate, per retained unit: the cold read counts for a unit only
+     when it meets the gate's per-unit condition, and each unit it does not cover gets the gate
+     here. If the gate cannot close, the exit is Stopped, verification incomplete, never Met,
+     whatever the predicate gave, and it takes precedence over any other stop reason, which the
+     reply still carries.
+7. **Land.** On an attended Met only, with the review gate closed: invoke `land`. Being called
+   grants no commit authority, so with none it returns the plan. A stopped path and an unattended path never land.
 
 **After a compaction, when stated unattended:** `show` the card and read the recipe. A `command` on
 the checkpoint is the iteration in hand: its id or the recipe gives its invocation and output file.
@@ -113,8 +118,8 @@ unless the run started that command for the iteration in hand. Exit 0 or 3 finis
 hand, even past the deadline, with no `admit`, and the loop then sees the limit. Exit 4 resumes
 nothing and does not reenter closeout: one line of late evidence, in the final reply if still owed,
 else a short note, never a second result. The closing timer: `wake`'s `check`, then step 6, at any
-time left. The critic's notice takes no card call and completes the reply; a wait that says to end
-the turn does so, and the notice brings it back.
+time left. The critic's notice takes no card call and resumes step 6 at the review gate, then step 7
+and the reply as they apply; a wait that says to end the turn does so, and the notice brings it back.
 
 **What counts as changed**, every iteration: `git symbolic-ref -q --short HEAD || echo detached`;
 `git rev-parse HEAD`; the tree, from
@@ -126,7 +131,8 @@ Met with an unexplained change does not prove that change verified; `land`'s gat
 
 | State | Exit |
 |---|---|
-| Predicate holds | Met, naming any unexplained change |
+| Review gate cannot close, whatever the predicate or other stop reason | Stopped, verification incomplete, carrying the exit it replaces |
+| Predicate holds, review gate closed | Met, naming any unexplained change |
 | `check` says a limit (card open) | Stopped, limit |
 | `check` or `admit` exits 2 or 5 (card open) | Stopped, card: start nothing, name it |
 | Own command still running | start nothing; its notice brings the run back |
@@ -146,6 +152,12 @@ session. A stopped exit leaves changes uncommitted and named.
   discoveries deferred, the timer and what it survived, `land`'s commits, plan or refusal.
   **Stated unattended, instead of `land`:** the patch, the folder, and the command to take it,
   `git apply <patch>`.
+- **Stopped, verification incomplete:** the predicate's result and final output (`not claimed`
+  when trail and checkpoint disagree), each unit whose
+  review could not run or whose blocking finding stays open, and the saved work: the uncommitted
+  changes named or, when stated unattended, the patch and folder. It also names the exit the
+  gate replaced (Met, limit, dead end and so on) with that exit's own items below, except
+  `land`'s output and the apply command. `land` is held; no apply command is given.
 - **Stopped, limit:** which limit, the checkpoint's predicate, the best next idea, any half iteration
   and running command.
 - **Stopped, dead end:** what was tried, by category.

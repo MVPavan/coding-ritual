@@ -58,11 +58,12 @@ If delegation is unavailable, keep local only the router's listed local cases
 
 ## Review paths
 
-**Light path:** one worker or local implementation; coordinator checks acceptance,
-applicable verification and the diff. A non-trivial unit still gets the router's
-one fresh independent review; further substantive review only when needed. A failed check calls for diagnosis and a scoped fix, not a new reviewer chain.
+**Light path,** the baseline (`implement.md` §5): the coordinator checks
+acceptance, applicable verification and the diff, and the unit passes the
+router's review gate; further substantive review only when needed. A failed check calls for diagnosis and a scoped fix, not a new reviewer chain.
 
-**Full path:** review the brief against binding constraints before implementation.
+**Full path,** for `deep` work or a plan that requires it (`implement.md` §5):
+review the brief against binding constraints before implementation.
 Use the review skill's spec, quality or combined modes for independent review.
 If separate spec and quality reviewers were required, collect both verdicts.
 Independent reviews may run concurrently on a stable snapshot when permitted.

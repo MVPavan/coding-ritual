@@ -436,10 +436,6 @@ regression-proof-and-rerun:
   skills: [doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md, doc:.claude/skills/mvp-mode/playbooks/implement.md]
   why: "Autopilot-full's build step is implement's Task loop, which proves a fix with a regression check and reruns the failing scenario (bead cr-p3em.4)."
   reviewed: "2026-11-23"
-no-reused-implementer:
-  skills: [doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md, doc:.claude/skills/mvp-mode/playbooks/implement.md]
-  why: "Autopilot-full's build step gives each bead a newly started implementer when it delegates, as implement's Task loop does (bead cr-p3em.4)."
-  reviewed: "2026-11-23"
 completion-criteria-clarity:
   skills: [authoring-for-agents, control-loop]
   why: "authoring-for-agents asks every written step to end on a checkable criterion; control-loop applies it to its own build steps, each ending on a Done when line, adopted with the loop design from its upstream unit (bead cr-p3em.6)."

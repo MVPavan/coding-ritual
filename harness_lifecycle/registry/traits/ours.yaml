@@ -117,8 +117,8 @@ ours:model-council:
   tree_hash: "7e09622ab4bdd721e25f04ab45bab506b9df9f8b8df51bcfd75693ea32479be4"
   traits: [member-resolution, runtime-capability-check, neutral-framing, member-isolation, report-preservation, independent-synthesis, consolidated-delivery, identity-recording, failed-member-recovery, no-silent-substitution, artifact-named-up-front, task-rubric-criteria, rubric-withheld-from-candidates, own-output-location, rationale-names-rejected, dropout-proceeds-noted, read-only-judge, judge-other-family-or-stated, rubric-given-to-judge, path-labelled-candidates, judge-criterion-scores, judge-recommends-base, full-read-before-pick, picker-criterion-scores, pick-compared-with-judge, disagreement-rereads-rationales, base-chosen-for-extensibility, near-tie-smaller-surface, loser-graft-pass, sparse-grafts, hand-folded-grafts, converged-shape-no-graft, divergence-reframes-once, graft-change-rerun, verify-miss-returns-once, single-synthesized-artifact, synthesis-decision-record, note-judge-status, note-convergence-dropouts, note-verification-result, no-judge-no-pick, sketch-by-parallel-runners]
 ours:mvp-mode:
-  tree_hash: "ee199bd6042db05b73f9b0675b4b6c1f1ed1aa038400727777d78c550c143bdd"
-  traits: [unit-kind-lines, playbook-pick, need-to-skill-routing, overlap-arbitration, layered-catalog, platform-skill-invocation, no-playbook-in-delegate, delegate-independent-by-default, no-onward-delegation, playbook-steps-as-todos, recorded-step-skip, whole-callee, playbook-exit, legacy-entrypoint-flagging, catalog-trust-boundary]
+  tree_hash: "739bca1580b3e1a39f088a879f742808b0d85df17805d9774644e0cfa86837e7"
+  traits: [unit-kind-lines, playbook-pick, need-to-skill-routing, overlap-arbitration, layered-catalog, platform-skill-invocation, no-playbook-in-delegate, delegate-independent-by-default, no-onward-delegation, playbook-steps-as-todos, recorded-step-skip, whole-callee, playbook-exit, legacy-entrypoint-flagging, catalog-trust-boundary, per-unit-review-gate]
 ours:performance-optimization:
   tree_hash: "51fa72a156f815f7a9fd45f68b8ca7f2332a9b9fe809dff11aede9b61d1e2096"
   traits: [define-metric, baseline, representative-baseline, locate-cost, one-factor, like-for-like-comparison, noise-inconclusive, benefit-justifies-complexity, revert-ineffective-experiments, attempt-ledger, regression-guard, measurement-recipes, frontend-performance, ordered-cost-mantras, caller-stop-condition, mechanism-named-hypothesis, single-factor-brief, no-ceiling-without-run, caller-measurable-outcome, located-cost-branch, run-evidence-answers, ballpark-path, choice-never-ballpark, shipped-claim-first, script-reading-first, machine-load-check, interleave-unstoppable-load, unreported-profile-run, per-process-cpu-read, runtime-profiler-read, io-wait-read, kernel-time-syscall-count, load-generator-saturation, limiter-before-dismissal, production-parity-sides, config-mismatch-comparison, settings-limiter-untuned, tuned-claim-gate, no-narrowing-for-adoption, capacity-arithmetic, share-bound-on-gain, failure-count, correct-output-check, comparison-run-floor, alternated-sides, median-and-range-report, resolved-no-difference, close-call-statistics, end-to-end-share, work-ran-check, one-verdict-first, measurement-unit, no-limiter-inconclusive, unchecked-run-inconclusive, inconclusive-names-gap, harness-prints-counts, live-capture-consent-boundary]
@@ -506,8 +506,9 @@ doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md:
     - id: autonomous-run#6
       when: every exit, including a closing return from the timer
       actions: [{trait: autonomous-closing-settle}, {trait: autonomous-closeout}, {trait: cold-automated-review-run}]
+      calls: [{to: "skill:review", when: "the router's review gate, per retained unit: the closeout critic's cold read counts for a unit only when it meets the gate's per-unit condition, and each uncovered unit gets the gate; the critic's notice resumes here; a gate that cannot close makes the exit Stopped, verification incomplete (never Met), taking precedence over any other stop reason and carrying the predicate result (not claimed when trail and checkpoint disagree), the exit it replaces with that exit's items except land's output and the apply command, and the saved work, and holds autonomous-run#7"}]
     - id: autonomous-run#7
-      when: an attended Met exit with this run's changes in the working tree, after autonomous-run#6
+      when: an attended Met exit with this run's changes in the working tree and the review gate closed, after autonomous-run#6
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md:
   trigger: A set of settled beads (a feature, several, or an epic's features) handed over to build unattended, each through one review to a merge-ready pull request, never merging.
@@ -524,7 +525,7 @@ doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md:
       calls: [{to: "skill:delegation", when: "features run in parallel: one worker per feature, in its own worktree"}]
     - id: autopilot-full#3
       when: each feature, once its branch exists
-      actions: [{trait: task-loop}, {trait: unit-bead-execution}, {trait: confirmed-cause-fix}, {trait: regression-proof-and-rerun}, {trait: attempt-log}, {trait: two-failure-stop}, {trait: finding-adjudication}, {trait: no-reused-implementer}, {trait: run-owned-review-loop}]   # implement's Task loop (implement#4) without its per-unit review (implement#5)
+      actions: [{trait: task-loop}, {trait: unit-bead-execution}, {trait: confirmed-cause-fix}, {trait: regression-proof-and-rerun}, {trait: attempt-log}, {trait: two-failure-stop}, {trait: finding-adjudication}, {trait: no-reused-implementer}, {trait: run-owned-review-loop}]   # implement's Task loop (implement#4); by owner ruling, named in the router's review gate, autopilot-full#7's feature review stands in for the task beads' per-unit reviews
       calls: [{to: "skill:tdd", when: risk calls for test-first or characterization}, {to: "skill:security", when: a material boundary change}, {to: "skill:systematic-debugging", when: a failure's cause is unclear}, {to: "skill:delegation", when: "a unit goes to a worker: a newly started implementer per bead"}, {to: "skill:land", when: "each build commit, after step 4's gate"}]
     - id: autopilot-full#4
       when: before every commit a feature makes, at every commit point (a build commit, a trunk merge, babysit's publish), a worker's included
@@ -669,10 +670,11 @@ doc:.claude/skills/mvp-mode/playbooks/feature.md:
     - id: feature#4
       when: always
       actions: [{trait: build-brief-shape}, {trait: implement-against-sketch}, {trait: shared-fix-ported}]   # the first and third new; the second when feature#2 sketched
-      calls: [{to: "skill:delegation", when: the router's delegation rule sends the code-writing to a subagent}, {to: "skill:review", when: feature#2 ran}]
+      calls: [{to: "skill:delegation", when: the router's delegation rule sends the code-writing to a subagent}]
     - id: feature#5
-      when: feature#4 changed code
+      when: feature#4 made a change to verify, code or configuration
       actions: [{trait: matching-surface-verify}]   # new
+      calls: [{to: "skill:review", when: "on a pass, the router's review gate on the verified change, briefed against the sketch when feature#2 sketched; a confirmed finding returns to feature#4; a gate that cannot close goes to feature#7, verification incomplete"}]
     - id: feature#6
       when: a dispute by the dispute test is open after feature#5
       calls: [{to: "skill:interrogate", needs: [run-proven-finding], when: "a verified finding against the design returns to feature#2 and one against the build to feature#4"}]
@@ -723,7 +725,7 @@ doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md:
         - {trait: fix-wrong-gate-separately}          # T5: follows sealed row 2026-11-06-batch-p1:255, fixes a wrong gate in its own change within authority, or else reports it; logged in .repo-context/unit-kinds.md (if present) §5
         - {trait: three-value-verdict}
         - {trait: no-hidden-negatives}
-      calls: [{to: "skill:delegation", when: a unit goes to a worker}, {to: "skill:review", when: a delegated unit's judge is a critic}]
+      calls: [{to: "skill:delegation", when: a unit goes to a worker}, {to: "skill:review", when: "the router's review gate, closed before a unit is accepted, the final one included; a blocking finding first takes the gate's fix or evidenced-answer path, within authority; the Stopped exit only if the gate still cannot close"}]
     - id: figure-it-out#6
       when: every exit
       actions: [{trait: whole-result-on-real-product}, {trait: designed-run-reply-fields}]
@@ -769,7 +771,7 @@ doc:.claude/skills/mvp-mode/playbooks/implement.md:
   steps:
     - id: implement#1
       when: always
-      actions: [{trait: scope-selector}, {trait: risk-sized-review}]
+      actions: [{trait: scope-selector}, {trait: risk-sized-review-depth}]
       calls: [{to: "skill:settle-open-questions", when: material scope or behaviour is unresolved; nothing else starts}]
     - id: implement#2
       when: the units will span sessions and have no beads, or the scope is Phase or Workstream
@@ -780,14 +782,14 @@ doc:.claude/skills/mvp-mode/playbooks/implement.md:
       loads: [{path: implement/spec-run.md, when: "its Setup, steps 1-4"}]
     - id: implement#4
       when: Task scope, each Spec ticket, and each coordinator-run stage from implement#6
-      actions: [{trait: task-loop}, {trait: unit-bead-execution}, {trait: confirmed-cause-fix}, {trait: regression-proof-and-rerun}, {trait: attempt-log}, {trait: two-failure-stop}, {trait: finding-adjudication}, {trait: no-reused-implementer}]
+      actions: [{trait: task-loop}, {trait: unit-bead-execution}, {trait: confirmed-cause-fix}, {trait: regression-proof-and-rerun}, {trait: attempt-log}, {trait: two-failure-stop}, {trait: finding-adjudication}, {trait: fresh-implementer-per-delegated-ticket}]
       calls: [{to: "skill:tdd", when: risk calls for test-first or characterization}, {to: "skill:security", when: a material boundary change}, {to: "skill:systematic-debugging", when: a failure's cause is unclear}, {to: "skill:delegation", when: the router's delegation rule sends a unit to a worker}, {to: "skill:tracker", when: "a one-phase epic: its stage mapping and close gate"}, {to: "skill:land", when: "Spec scope: landing a ticket on the integration branch"}]
       loads: [{path: implement/task-engine.md, when: delegated units or multi-round review}, {path: implement/spec-run.md, when: "Spec scope: each ticket, steps 5-7"}]
     - id: implement#5
-      when: "around each implement#4 run that delegates a unit or whose requirements or unresolved risk require independent review: a required brief review before it implements, the implementation review and fix rounds before it closes the unit or invokes land"
+      when: "around each implement#4 run on a unit the router's review gate covers: the light path as baseline, the full path with its brief review before it implements for deep work or a plan that requires it; the gate closed before it closes the unit or invokes land"
       actions: [{trait: bounded-fix-loop}, {trait: scope-base-review-package}, {trait: delegated-report-recovery}]
       calls: [{to: "skill:review"}]
-      loads: [{path: implement/task-engine.md}]
+      loads: [{path: implement/task-engine.md, when: delegated units or multi-round review}]
     - id: implement#6
       when: Phase scope, or each phase implement#8 selects
       actions: [{trait: phase-loop}]
@@ -856,11 +858,11 @@ doc:.claude/skills/mvp-mode/playbooks/perf-issue.md:
     - id: perf-issue#3
       when: the vetted baseline misses the target; this is the skill's step 4, one candidate at a time
       actions: [{trait: implement-against-sketch}]   # when perf-issue#3 sketched
-      calls: [{to: "skill:codebase-design", when: the change crosses a function boundary}, {to: "skill:delegation", when: the router's delegation rule sends the code-writing to a subagent; one brief per factor}, {to: "skill:review", when: a sketch ran}]
+      calls: [{to: "skill:codebase-design", when: the change crosses a function boundary}, {to: "skill:delegation", when: the router's delegation rule sends the code-writing to a subagent; one brief per factor}]
     - id: perf-issue#4
       when: perf-issue#3 attempted a change to code, configuration or runtime settings; this is the skill's step 5; until the target is met on the retained state, the next candidate (a within-noise one reversed) returns to perf-issue#3; with no valid matching-surface comparison, perf-issue#5
       actions: [{trait: paired-artifact-diff}]   # new
-      calls: [{to: "skill:delegation", when: parsing the artifacts would flood this session's context}]
+      calls: [{to: "skill:delegation", when: parsing the artifacts would flood this session's context}, {to: "skill:review", when: "once the stop condition holds, the router's review gate on the retained change, briefed against any sketch; a confirmed finding gets a scoped repair of the retained change (correctness checks rerun, compared with the original baseline and target, a lost target back to perf-issue#3), then a re-review of the repair delta; a gate that cannot close goes to perf-issue#5 as unavailable"}]
     - id: perf-issue#5
       when: every exit
       actions: [{trait: build-closeout}]
@@ -1014,8 +1016,8 @@ doc:.claude/skills/mvp-mode/playbooks/skill-curation.md:
       calls: [{to: "skill:authoring-for-agents"}]
     - id: skill-curation#5
       when: skill-curation#4 changed something
-      actions: [{trait: skill-catalog-check}, {trait: curation-verify}]   # the second new
-      calls: [{to: "skill:authoring-for-agents", needs: [verification]}]
+      actions: [{trait: skill-catalog-check}, {trait: curation-registry-gates}]
+      calls: [{to: "skill:authoring-for-agents", needs: [verification]}, {to: "skill:review", when: "the router's review gate for the edit; its reviewer is the critic"}]
     - id: skill-curation#6
       when: skill-curation#5 passed, each part only with the owner's approval for this change; after skill-curation#5 passes, call land for its commit plan even when commits await approval
       actions: [{trait: authority-separation}, {trait: curation-delivery-order}]   # the second new

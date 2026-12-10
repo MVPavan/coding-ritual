@@ -32,7 +32,7 @@ The owner picks which agent or model fills the author and critic roles.
 | 2. Evidence | The method for the operation (its reference in the table below; read only the references the applicable branches need, such as `placing.md` then `candidate-evaluation.md` for an upstream source) | A review or sealed report in `harness_lifecycle/registry/reviews/`, or the observed failure |
 | 3. Ruling | The owner decides; the author then records each ruling with `registry.py record`, giving its kind, subject, reason (`--why`) and evidence (one event per trait for an upstream skill) | Ledger events citing the evidence |
 | 4. Building | In a git worktree on its own branch, so running sessions keep the current skills. Edit the skill, its `harness_lifecycle/registry/skills.yaml` entry when placement or boundary change, and its `harness_lifecycle/registry/traits/ours.yaml` entry (a playbook's `doc:<its path>` entry holds its trigger, traits and steps; the playbook file never opens with a `---` block), then `registry.py build`; records are generated, never edited. Rewrite every borrowed idea in our words by `authoring-for-agents`; never paste upstream text. Writing ideas from a reference harness go into its `writing-principles.md`, never into `harness_lifecycle/prompting-guides/GUIDE.md` | A diff |
-| 5. Verify | The behaviour checks: those in `authoring-for-agents`, `skill-catalog.py --check`, and a critic for new or rewritten skill bodies. Then any adoption event its branch records last (below), then `registry.py build` and `check` | Recorded results |
+| 5. Verify | The behaviour checks: those in `authoring-for-agents`, `skill-catalog.py --check`, and the router's review gate for the edit, whose reviewer is this playbook's critic. Then any adoption event its branch records last (below), then `registry.py build` and `check` | Recorded results |
 | 6. Delivery | Commits through `land`, then merge (the promotion), then `.codex` sync, then suggest `/harness-publish` to the owner, who runs it. Without approval for commits, invoke `land` for its commit plan and give it in Awaiting the owner | A merged commit, or the commit plan |
 
 A `reject`, `defer` or `out-of-scope` is recorded when the owner rules.
@@ -77,9 +77,9 @@ for a whole-capability adoption, reporting anything that was.
 
 - **Done**, only when its rulings are recorded, its skill, `skills.yaml`
   entry and trait list agree (`build` regenerates the record),
-  `registry.py check` and `skill-catalog.py --check` pass, the critic's findings
-  are closed, and the owner has approved the merge: the merged commit, the
-  rulings recorded, each check with its result, and the critic's verdict.
+  `registry.py check` and `skill-catalog.py --check` pass, step 5's review gate
+  is closed, and the owner has approved the merge: the merged commit, the
+  rulings recorded, each check with its result, and that review's verdict.
 - **Recommendation only, or declined:** the evidence (the review or sealed
   report), the recommendation, any ruling recorded (`reject`, `defer`,
   `out-of-scope`), and that nothing was built.

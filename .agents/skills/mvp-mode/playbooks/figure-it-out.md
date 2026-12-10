@@ -68,9 +68,10 @@ written down in step 3. This playbook commits only through step 7.
      (`principle-sequence-verifiable-units`).
    - When a check passes more easily than the change warrants, confirm it can fail before counting
      it.
-   - A unit may go to a worker through `delegation`. Give each delegated unit a judge: a check that
-     can fail, or a critic through `review`. With no second agent available, the coordinator judges
-     it and says so.
+   - A unit may go to a worker through `delegation`; give each delegated unit a check that can fail.
+   - Accept a unit, the final one included, only when its check passes and the router's review
+     gate is closed for it. A blocking finding first takes the gate's fix or evidenced-answer
+     path, within authority; take the Stopped exit only if the gate still cannot close.
    - A pass won by weakening or routing around its check does not count. Undo only the edits you
      can attribute to that and have authority to undo, keep or report the rest, harden its brief
      and retry within the retry limit `delegation` sets; once that is spent, take its existing

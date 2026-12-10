@@ -55,11 +55,22 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
   a time: read-only exploration to settle scope, then one implementer owning
   the reproduce-fix-verify loop; fix small located review findings yourself.
   Run workers concurrently only on independent tracks (stable inputs, disjoint
-  write scopes or isolated worktrees, independent acceptance). Each non-trivial
-  unit gets one fresh review from a model family other than every author's,
-  yours included if you edited, unless the owner accepts one (`delegation`'s
-  Roster), briefed with the task, acceptance and diff, never the author's
-  conclusion. No roster entry for a needed role: start no
+  write scopes or isolated worktrees, independent acceptance).
+  **The router's review gate:** each retained non-trivial unit gets one fresh
+  review from a model family other than every author's, yours included if you
+  edited, unless the owner accepts one (`delegation`'s Roster), briefed with that
+  unit's task, acceptance and diff, never the author's conclusion; one review
+  covers several units only when its brief carries each unit's task and
+  acceptance and it returns a disposition per unit. Before a unit is accepted,
+  closed, called finished or landed, fix every blocking finding or answer it with
+  evidence (a fix round may re-review only the fix delta); a non-blocking
+  finding may be deferred as the review contract allows. A review that cannot
+  run, or a blocking finding still open after that disposition, leaves the unit
+  open: the playbook takes its stopped or verification-incomplete exit with the
+  work kept. Trivial work gets none; delegation neither triggers nor waives it;
+  risk labels add depth only. By owner ruling, the autopilot-full playbook's
+  step-7 feature review stands in for its task beads' reviews.
+  No roster entry for a needed role: start no
   delegated work until the owner writes it (`delegation`'s Roster).
 - Inside a delegated task, route to skills and principles only and never start
   a playbook: the parent runs it, and your brief is its step.

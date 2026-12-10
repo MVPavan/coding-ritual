@@ -16,9 +16,8 @@ change crosses a trust boundary, migrates data, changes a public interface or
 spans several modules; `small` when it changes no behavior or one local code
 path; otherwise `standard`.
 Keep work inline only for the router's local cases; the rest goes to one bounded
-worker at a time. Deep work needs
-risk-appropriate independent review; separate spec and quality reviewers only
-when the task requires them or the risks justify both. Use configured models/effort; if dispatch is unavailable, keep
+worker at a time. Review and its depth by risk label follow §5; separate spec and
+quality reviewers only when the task requires them or the risks justify both. Use configured models/effort; if dispatch is unavailable, keep
 only the router's local cases local, report the rest `not dispatched`, and state any required review that remains unperformed.
 
 If the governing plan changes or code invalidates the chosen approach, reconcile
@@ -94,8 +93,8 @@ them from `tracker` first.
    spend fix rounds implementing unverified feedback.
 4. Run applicable project/plan checks and inspect the scoped final diff. Reuse
    valid evidence while its code, inputs and environment remain applicable.
-   Small work needs no mandatory reviewer pair. Independent review is driven by
-   explicit requirements or unresolved risk, not the act of closing a task.
+   Then close the router's review gate through §5 before the next item closes
+   the unit.
 5. When the task has a bead, close it with evidence and material limitations in
    `--reason`; report the result. Create durable follow-up work for discoveries
    outside scope, linked to origin when one exists.
@@ -110,13 +109,14 @@ commit, so invoke `land` for it (`implement/spec-run.md` step 7).
 
 ## 5. Review loop
 
-When step 4 delegates a unit, or the requirements or unresolved risk require
-independent review. This step wraps each such step-4 run, every Spec ticket and
-coordinator-run stage included: a required brief review comes before step 4
-implements, and the implementation review and its fix rounds finish before step 4
-closes the unit or invokes `land`; then step 4 resumes at its close. Small work
-keeps step 4's rule: no mandatory reviewer. A required review that cannot run
-leaves the unit open and the run ends **Changed, verification incomplete**.
+For every unit the router's review gate covers. Risk labels add depth only: the
+light path (`implement/task-engine.md`, Review paths) is the baseline, the gate's
+one review of the finished diff, for `small` and `standard` work; the full path,
+with its brief review before step 4 implements, applies to `deep` work or when
+the plan requires it. This step wraps each such step-4 run, every Spec ticket and
+coordinator-run stage included: the gate closes before step 4 closes the unit or
+invokes `land`, then step 4 resumes at its close. A gate that cannot close leaves
+the unit open and the run ends **Changed, verification incomplete**.
 For delegated units or multi-round review, read `implement/task-engine.md`.
 It holds the scoped snapshots, the review paths, the bounded fix loop and the
 final review. Invoke `review` for each independent review.

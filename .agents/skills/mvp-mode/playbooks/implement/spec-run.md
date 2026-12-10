@@ -36,8 +36,11 @@ spec with no tickets or no blocking edges.
    keeping direct children), one at a time, in the spec's worktree. Each runs
    through the task loop; a delegated implementer works in that worktree, and
    only one implementer runs at a time: none in parallel. On this scope, start a
-   new implementer for each ticket and another for the final review's fixes;
-   never hand a second ticket to one that has finished a ticket.
+   new implementer for each ticket the router sends to a worker, and a new fix
+   implementer only for outstanding findings of that ticket's review
+   (`implement.md` §5) that go to a worker; never hand a second ticket to one
+   that has finished a ticket. The steps below add no review beyond the ticket's
+   §5 path, its fix rounds included.
 6. On this scope the spec's worktree replaces the shared checkout of
    `task-engine.md` (Dispatch): tell each worker it works in the worktree, not
    the shared checkout, and that the shared checkout's edits are not its own.

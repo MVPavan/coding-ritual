@@ -100,8 +100,9 @@ line.
    the checks, inspect the diff, and close each task bead with its evidence;
    the feature's own bead closes through `tracker` once its pull request
    merges, not here. `delegation` chooses implementers, a newly started one
-   per bead. Implement's per-unit review (its section 5) does not run: by the
-   owner's ruling of one review per feature, step 7's review replaces it. A
+   per bead. The router's review gate applies with its named exception: by
+   owner ruling, step 7's feature review stands in for these task beads'
+   reviews, so none runs per bead here. A
    bead that itself requires another review keeps it: run it as the bead
    says, or hold it at step 9 when it needs the owner. Every commit passes
    step 4, then `land`.
