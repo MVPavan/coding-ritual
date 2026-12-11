@@ -42,7 +42,8 @@ def _recurrence(title: str, where: dict[str, dict[str, list[str]]]) -> list[str]
     return [*lines, ""]
 
 
-def render_steps(playbooks: dict[str, Playbook]) -> str:
+def render_steps(playbooks: dict[str, Playbook], purposes: dict[str, str]) -> str:
+    """STEPS.md; `purposes` holds each playbook's router line, by name."""
     lines = [
         "# Steps",
         "",
@@ -50,7 +51,8 @@ def render_steps(playbooks: dict[str, Playbook]) -> str:
         "",
         (
             "Every playbook's steps, read from each playbook's entry in "
-            "`traits/ours.yaml` (`.repo-context/unit-kinds.md` St2). Traits are a step's "
+            "`traits/ours.yaml` (`.repo-context/unit-kinds.md` St2), and its purpose "
+            "from its line in the router. Traits are a step's "
             "own actions (T3); calls name the units it invokes; loads name the "
             "references it reads, by repository path (St1)."
         ),
@@ -60,7 +62,7 @@ def render_steps(playbooks: dict[str, Playbook]) -> str:
     calls_where: dict[str, dict[str, list[str]]] = {}
     for name, book in sorted(playbooks.items()):
         lines += [f"## {name}", "", f"`{book.path}`", ""]
-        lines.append(f"Trigger: {_cell(book.trigger)}")
+        lines.append(f"Purpose (router line): {_cell(purposes.get(name, ''))}")
         lines.append("")
         if book.traits:
             lines.append("Playbook traits: " + ", ".join(f"`{t}`" for t in book.traits))

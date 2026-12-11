@@ -41,6 +41,24 @@ IN_PROGRESS_DIR = "in-progress"
 # `principle-<name>` is a unit's name in `skills.yaml` and the ledger; its file is
 # `<principles_dir>/<name>.md`, not a skill folder (unit-kinds P5, P7).
 PRINCIPLE_PREFIX = "principle-"
+# `playbook-<name>` is a playbook's name in `skills.yaml`; its file is
+# `<playbooks_dir>/<name>.md` and its ledger subject stays `doc:<path>` (README §4b).
+PLAYBOOK_PREFIX = "playbook-"
+
+
+def unit_kind(name: str) -> str:
+    """A `skills.yaml` entry's kind, from its name: principle, playbook or skill."""
+    if name.startswith(PRINCIPLE_PREFIX):
+        return "principle"
+    if name.startswith(PLAYBOOK_PREFIX):
+        return "playbook"
+    return "skill"
+
+
+# An ours-side `add` dated on or after this cites its nearest existing
+# alternative as a repo-local `path:line` in `evidence` (README §5); sealed
+# rounds before it stay valid.
+ADD_ALTERNATIVE_FROM = "2026-12-11"
 
 
 REFERENCE_KINDS = frozenset(

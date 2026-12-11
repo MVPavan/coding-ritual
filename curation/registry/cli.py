@@ -26,7 +26,7 @@ import re
 import shlex
 import sys
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from curation.registry import record as record_events
@@ -52,8 +52,10 @@ from curation.registry.checks.ledger import (
     _check_structure,
     _check_supersession,
     _check_withdraws,
+    add_alternative_errors,
     check_immutable,
     reuse_errors,
+    unsealed_events,
 )
 from curation.registry.checks.playbooks import playbook_errors, playbook_ledger_errors
 from curation.registry.checks.records import (
@@ -76,6 +78,7 @@ from curation.registry.ledger import (
     _dump,
     _event_dict,
     _is_grandfathered,
+    _manifest_rounds,
     _round_of,
     build_lifecycle,
     effective_by_subject,
@@ -91,6 +94,7 @@ from curation.registry.ledger import (
 )
 from curation.registry.loaders import (
     load_ledger,
+    load_owners,
     load_reports,
     load_skills,
     load_trait_definitions,
@@ -107,7 +111,12 @@ from curation.registry.models import (
     UpstreamTraitEntry,
 )
 from curation.registry.status import skill_statuses
-from curation.registry.steps import load_playbooks, playbook_at, step_changes
+from curation.registry.steps import (
+    load_playbooks,
+    playbook_at,
+    purpose_at,
+    step_changes,
+)
 from curation.registry.text import _one_line
 from curation.registry.traits import (
     _ours_traits,
@@ -115,7 +124,7 @@ from curation.registry.traits import (
     holders,
     shared_traits,
 )
-from curation.registry.vocab import EVENT_KINDS
+from curation.registry.vocab import EVENT_KINDS, PLAYBOOK_PREFIX
 from curation.scan.catalog import render_catalog_summary
 from curation.scan.models import Catalog
 
@@ -330,7 +339,13 @@ def cmd_round(cfg: RegistryConfig, args: argparse.Namespace) -> int:
         )
         print(f"opened {path}")
         return 0
-    # seal
+    # seal: a round not yet sealed is held to the dated-add citation rule
+    # first, as `check` holds it while open; a sealed round keeps its skip.
+    if f"{args.round_id}.jsonl" not in _manifest_rounds(cfg):
+        events = [e for e in load_ledger(cfg)[1] if _round_of(e) == args.round_id]
+        refused = add_alternative_errors(cfg, events)
+        if refused:
+            raise SystemExit("refused to seal:\n" + "\n".join(refused))
     seal(cfg, args.round_id)
     print(f"sealed {args.round_id}")
     return 0
@@ -397,7 +412,8 @@ def cmd_build(cfg: RegistryConfig, args: argparse.Namespace) -> int:
 
 def _gone_skills(live: list[Event]) -> set[str]:
     """Skills whose latest live lifecycle event (`add`, `retire`, `rename`,
-    `merge`) retires them or moves them away. Unlike `build_lifecycle`'s
+    `merge`) retires them or moves them away, and playbooks (`playbook-<name>`)
+    whose effective event retires or renames them. Unlike `build_lifecycle`'s
     timeless `retired` set, a later `add` brings a skill back."""
     lifecycle = [
         e
@@ -406,11 +422,19 @@ def _gone_skills(live: list[Event]) -> set[str]:
         and "#" not in e.subject
         and e.kind in {"add", "retire", "rename", "merge"}
     ]
-    return {
+    gone = {
         subject[len("ours:") :]
         for subject, event in effective_by_subject(lifecycle).items()
         if event.kind != "add"
     }
+    # A playbook retired or renamed away: its `playbook-<name>` entry may stay.
+    books = [e for e in live if e.subject.startswith("doc:") and "#" not in e.subject]
+    gone |= {
+        PLAYBOOK_PREFIX + PurePosixPath(subject).stem
+        for subject, event in effective_by_subject(books).items()
+        if event.kind in {"retire", "rename"}
+    }
+    return gone
 
 
 def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
@@ -440,6 +464,7 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
 
     skills, skill_errors = load_skills(cfg)
     errors += skill_errors
+    errors += load_owners(cfg)[1]
     records: dict[str, Frontmatter] = {
         name: entry.frontmatter(name) for name, entry in skills.items()
     }
@@ -452,6 +477,9 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
             )
 
     aliases = {alias for fm in records.values() for alias in fm.aliases}
+    # Plain names a call, adoption or `ours:` key may use: never a playbook's
+    # placement key, whose identity is `doc:<path>` (README §3).
+    skill_names = {n for n in records if not n.startswith(PLAYBOOK_PREFIX)}
     ours = build_ours(cfg)
     definitions, def_errors = load_trait_definitions(cfg)
     traits, trait_errors = load_traits(cfg)
@@ -470,7 +498,7 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     errors += _check_skill_coverage(cfg, records, _gone_skills(live))
     warnings: list[str] = []
     errors += _check_effective_targets(
-        cfg, live, set(records), aliases, ours, forward, retired
+        cfg, live, skill_names, aliases, ours, forward, retired
     )
     errors += _check_carried_from(
         events
@@ -480,9 +508,10 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     )  # raw: superseded adopt still withdrawable
     errors += _check_adopt_merged_adaptation(headers, live)
     errors += reuse_errors(events)
+    errors += add_alternative_errors(cfg, unsealed_events(cfg, events))
     errors += _check_block_pairing(cfg)
     errors += _check_trait_definitions(definitions)
-    errors += _check_traits_yaml(cfg, traits, definitions, set(records), ours, events)
+    errors += _check_traits_yaml(cfg, traits, definitions, skill_names, ours, events)
     warnings += _retired_trait_warnings(traits, definitions)
     sharing, sharing_load_errors = load_trait_sharing(cfg)
     errors += sharing_load_errors
@@ -508,7 +537,9 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     lazy = sum(
         1
         for skill, fm in records.items()
-        if fm.status == "active" and skill not in ours_traits
+        if fm.status == "active"
+        and skill not in ours_traits
+        and not skill.startswith(PLAYBOOK_PREFIX)  # traits under its `doc:` key
     )
 
     if not errors:
@@ -634,7 +665,9 @@ def cmd_overlap(cfg: RegistryConfig, args: argparse.Namespace) -> int:
         for h, ids in holders(traits, playbooks).items()
         if h.startswith("doc:") or (h in skills and skills[h].status == "active")
     }
-    by_name = {b.name: b.holder for b in playbooks.values()}
+    by_name = {b.name: b.holder for b in playbooks.values()} | {
+        f"{PLAYBOOK_PREFIX}{b.name}": b.holder for b in playbooks.values()
+    }
     unit = (
         args.unit if args.unit in held else by_name.get(args.unit, f"doc:{args.unit}")
     )
@@ -708,7 +741,11 @@ def cmd_steps(cfg: RegistryConfig, args: argparse.Namespace) -> int:
         print(f"error: no playbook {args.playbook!r} at either side", file=sys.stderr)
         return 1
     span = f"{args.base} → {args.head or 'working tree'}"
-    changes = step_changes(old, new)
+    purposes = (
+        purpose_at(cfg, args.playbook, args.base),
+        purpose_at(cfg, args.playbook, args.head),
+    )
+    changes = step_changes(old, new, purposes)
     if not changes:
         print(f"{args.playbook} ({span}): no step changes")
         return 0

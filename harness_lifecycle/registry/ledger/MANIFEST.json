@@ -109,7 +109,9 @@
     "2026-12-10-review-rule.jsonl": "68b473b565abc055fa55c6e14342f7e8a0ddf593e072a2f1a5bf1770ecedbe21",
     "2026-12-10-trait-policy-leftovers.jsonl": "0bea05615b783e0b7b628ba9faaef10bdfd526e42840a86dc8578ed8d9b2b88b",
     "2026-12-10-trait-policy-retire.jsonl": "88c8e2840cf249519b75698ace2cd2e8514d40d58edd38f10c60dbac6e58044c",
-    "2026-12-10-unhobbling-cleanup.jsonl": "973a3a60f845aae02d94e68213ee53a79828c222f5450d6774db7dabd19a80dc"
+    "2026-12-10-unhobbling-cleanup.jsonl": "973a3a60f845aae02d94e68213ee53a79828c222f5450d6774db7dabd19a80dc",
+    "2026-12-11-adlc-placement-r2.jsonl": "da8751759f2ca7ccb01bab2b3fc5aa37d3673b220234a03bc87131a41880d98f",
+    "2026-12-11-adlc-placement.jsonl": "05f0b4e837996096a650dbb5bdd777521df48b59b217ef09c671cc1c3e1f86f7"
   },
   "round_order": [
     "2026-10-14-migration.jsonl",
@@ -220,7 +222,9 @@
     "2026-12-10-review-gate-wiring-r2.jsonl",
     "2026-12-10-review-gate-wiring-r3.jsonl",
     "2026-12-10-review-gate-wiring-r4.jsonl",
-    "2026-12-10-review-gate-wiring-r5.jsonl"
+    "2026-12-10-review-gate-wiring-r5.jsonl",
+    "2026-12-11-adlc-placement.jsonl",
+    "2026-12-11-adlc-placement-r2.jsonl"
   ],
   "reports": {
     "harness_lifecycle/registry/reviews/2026-10-30-upstream-mattpocock_skills-5beb35b.yaml": "fb413772a75f116bd9baeaa06b6e414fe59978c654a951cb53345f17459d7597",

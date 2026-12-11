@@ -25,7 +25,7 @@ from curation.registry.steps import (
     playbook_tree_hash,
 )
 from curation.registry.traits import _trait_satisfied, holders
-from curation.registry.vocab import PLAYBOOK_KINDS
+from curation.registry.vocab import PLAYBOOK_KINDS, PLAYBOOK_PREFIX
 
 _NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
@@ -46,6 +46,12 @@ def _call_errors(
         kinds = ", ".join(f"{k}:<name>" for k in CALL_KINDS)
         return [f"{where}: call {to!r} is not {kinds}; a reference is a load"]
     if kind == "skill":
+        if name.startswith(PLAYBOOK_PREFIX):
+            reserved = (
+                f"{where}: call {to!r}: `{PLAYBOOK_PREFIX}` names a playbook's "
+                f"placement key, never a skill; call `playbook:<name>`"
+            )
+            return [reserved]
         if "/" in name or not unit_file(cfg, name).is_file():
             return [f"{where}: call {to!r}: no skill folder {name!r}"]
     elif name not in playbooks:

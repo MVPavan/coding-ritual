@@ -478,12 +478,12 @@ ours:maintain-formal-verification-skill:
     fixed-command-driven-as-written: "Held (owner rulings of 2026-11-15, item 5; coordinator's ruling, round 2026-11-15-maintain-verification-two-rules Round 2): every command the refresh changed or added runs as written before hand-over, whatever the refresh changed (SKILL.md:174-175); the definition's \"drive\" is that run, and a formal skill marks no case not yet driven, so the exemption never applies. The ruling's other half, the evidence hash across teardown and the generated-credential scan before cleanup, has no counterpart: a formal pass tears nothing down and generates no credential."
 
 # --- Playbooks ---------------------------------------------------------------
-# doc:<playbook path>: each playbook's trigger, own traits and ordered steps
-# (unit-kinds St1-St3), held here rather than in the playbook file. No
+# doc:<playbook path>: each playbook's own traits and ordered steps
+# (unit-kinds St1-St3), held here rather than in the playbook file; its
+# purpose is its router line in mvp-mode/SKILL.md (or routes.md). No
 # tree_hash: the ledger's target_tree_hash carries a playbook's staleness
 # (README §4b). Comments are curation notes on the line they follow.
 doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md:
-  trigger: A request to keep working without further prompting until a stated, checkable condition holds, with no settled plan to execute.
   traits: [stated-unattended-gate, human-reads-before-merge]
   steps:
     - id: autonomous-run#1
@@ -511,7 +511,6 @@ doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md:
       when: an attended Met exit with this run's changes in the working tree and the review gate closed, after autonomous-run#6
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md:
-  trigger: A set of settled beads (a feature, several, or an epic's features) handed over to build unattended, each through one review to a merge-ready pull request, never merging.
   traits: [autopilot-delivery-grant, gate-loosening-held, never-force-push, callee-bound-to-grant]
   steps:
     - id: autopilot-full#1
@@ -559,7 +558,6 @@ doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md:
       calls: [{to: "playbook:worktree-cleanup", when: "a feature's pull request was read back as merged during the run"}]
       loads: [{path: autopilot-full/run_marker.py, when: "release, last, only when this run took the marker"}]
 doc:.claude/skills/mvp-mode/playbooks/babysit.md:
-  trigger: A request to watch open pull requests (one or a stack) and get them merge-ready, answer their review threads, or report whether they are green.
   traits: [declared-watch-mode, merge-frontier-only, stack-topology-frozen, babysit-push-reply-grant, babysit-never-merges, full-pr-url]
   steps:
     - id: babysit#1
@@ -591,7 +589,6 @@ doc:.claude/skills/mvp-mode/playbooks/babysit.md:
       actions: [{trait: babysit-closeout}]
       calls: [{to: "skill:tracker", when: "in drive, when Beads is in use, the run read a pull request back as merged"}]
 doc:.claude/skills/mvp-mode/playbooks/bug-fix.md:
-  trigger: A reported defect (a slowdown since a known-good point included), failing check or flaky test to diagnose and fix with proof.
   traits: [confirmed-cause-gate, stated-unattended-gate, unattended-not-started]   # the first new; variant of owning-fix without the owning layer, which AGENTS.md holds
   steps:
     - id: bug-fix#1
@@ -625,7 +622,6 @@ doc:.claude/skills/mvp-mode/playbooks/bug-fix.md:
       when: the Fixed exit with the review gate closed, closeout delta included, after bug-fix#7
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/eval.md:
-  trigger: An instruction or routing variant to try on fresh Claude Code sessions and judge from what they actually did.
   traits: [candidate-blinding, judge-blinding]   # new
   steps:
     - id: eval#1
@@ -656,7 +652,6 @@ doc:.claude/skills/mvp-mode/playbooks/eval.md:
       when: every exit
       actions: [{trait: eval-closeout}]   # new
 doc:.claude/skills/mvp-mode/playbooks/feature.md:
-  trigger: New behaviour to design and build, with no settled plan to execute.
   traits: [lead-owns-design, contested-design-gate]   # new
   steps:
     - id: feature#1
@@ -686,7 +681,6 @@ doc:.claude/skills/mvp-mode/playbooks/feature.md:
       when: finished and verified with no open dispute, after feature#7
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md:
-  trigger: "A multi-part change the person asks you to work out and carry through yourself while they are present, that no narrower playbook fits; stated unattended work is autonomous-run when one checkable condition ends it, otherwise plan, then autopilot-full once the beads are settled and handed over."
   traits: [design-workflow-before-code]
   steps:
     - id: figure-it-out#1
@@ -734,7 +728,6 @@ doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md:
       when: a Finished exit with this run's changes uncommitted, after figure-it-out#6's audit and review
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/hillclimb.md:
-  trigger: Sustained improvement of one measurable metric against a stop predicate, attended or stated unattended, with no settled plan to execute.
   traits: [stated-unattended-gate, one-change-one-measurement]
   steps:
     - id: hillclimb#1
@@ -768,7 +761,6 @@ doc:.claude/skills/mvp-mode/playbooks/hillclimb.md:
       when: an attended climb finished with one or more attempts kept and in the working tree, and the review gate closed, after hillclimb#7
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/implement.md:
-  trigger: "Settled work to build: a bead with acceptance, a standalone plan, a roadmap phase, all remaining phases, or a spec whose tickets are in Beads with blocking edges."
   traits: [stop-on-failure]
   steps:
     - id: implement#1
@@ -815,7 +807,6 @@ doc:.claude/skills/mvp-mode/playbooks/implement.md:
       when: finished and verified, after implement#10, with this run's changes still uncommitted
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/investigation.md:
-  trigger: A question about how anything in this project works, why it is the way it is, what was decided about it, or which design to pick once its scope and criteria are settled.
   traits: [read-only-answer-gate]   # new; variant of no-fix-handback, for a question about this project
   steps:
     - id: investigation#1
@@ -828,7 +819,6 @@ doc:.claude/skills/mvp-mode/playbooks/investigation.md:
       when: every exit
       actions: [{trait: read-only-closeout}]   # new
 doc:.claude/skills/mvp-mode/playbooks/pause-safely.md:
-  trigger: An explicit request to stop work now so that a later session can resume it.
   traits: [explicit-pause-only, no-irreversible-pause]   # new; the second a variant of irreversible-only-confirmation
   steps:
     - id: pause-safely#1
@@ -848,7 +838,6 @@ doc:.claude/skills/mvp-mode/playbooks/pause-safely.md:
       when: every exit
       actions: [{trait: pause-closeout}]   # new
 doc:.claude/skills/mvp-mode/playbooks/perf-issue.md:
-  trigger: A measured or reported slowness or resource cost to fix once against a target, with no settled plan to execute.
   traits: [measurement-tied-fix-gate]   # new
   steps:
     - id: perf-issue#1
@@ -873,7 +862,6 @@ doc:.claude/skills/mvp-mode/playbooks/perf-issue.md:
       actions: [{trait: measurement-in-commit-body}]   # new
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/plan.md:
-  trigger: "A request to get work ready to build without building it: plan a change or feature, settle its open questions first, split an approved spec into phases, or plan one phase, one change or a batch of units, ending in approved, tracked planning documents."
   traits: [planning-run-gate]   # new; replaces plan-only-gate
   steps:
     - id: plan#1
@@ -911,7 +899,6 @@ doc:.claude/skills/mvp-mode/playbooks/plan.md:
       when: after plan#10, when this run wrote tracking files and the owner's commit authority covers them
       calls: [{to: "skill:land", when: "the tracker's export and renders only"}]
 doc:.claude/skills/mvp-mode/playbooks/refactoring.md:
-  trigger: A focused structure change that must keep behaviour unchanged, with no settled plan to execute.
   traits: [structure-only-gate]   # new
   steps:
     - id: refactoring#1
@@ -944,7 +931,6 @@ doc:.claude/skills/mvp-mode/playbooks/refactoring.md:
       when: finished, the proof held, the change was kept and the review gate closed, closeout delta included, after refactoring#7
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/runtime-forensics.md:
-  trigger: A symptom in a process running now (spinning, leaking, stuck) to diagnose from what it is doing, with no fix wanted.
   traits: [live-diagnosis-gate]   # new; variant of diagnosis-only, no-fix-handback and fixed-artifact-gate
   steps:
     - id: runtime-forensics#1
@@ -957,7 +943,6 @@ doc:.claude/skills/mvp-mode/playbooks/runtime-forensics.md:
       when: every exit
       actions: [{trait: live-forensics-closeout}]   # new; variant of forensics-closeout
 doc:.claude/skills/mvp-mode/playbooks/session-pickup.md:
-  trigger: A request to resume work a prior session or agent left, where this conversation does not already hold its state.
   traits: [pickup-read-only-gate]   # new; variant of read-only-answer-gate, ending at a resume point
   steps:
     - id: session-pickup#1
@@ -977,7 +962,6 @@ doc:.claude/skills/mvp-mode/playbooks/session-pickup.md:
       when: every exit
       actions: [{trait: read-only-closeout}]
 doc:.claude/skills/mvp-mode/playbooks/shipping.md:
-  trigger: A request to merge, land or ship open pull requests (one or a stack) once each is independently verified.
   traits: [shipping-merge-grant, contiguous-verified-run, hands-off-while-landing, full-pr-url]
   steps:
     - id: shipping#1
@@ -1000,7 +984,6 @@ doc:.claude/skills/mvp-mode/playbooks/shipping.md:
       actions: [{trait: merge-evidence-bead-close}]
       calls: [{to: "skill:tracker", when: "a pull request was read back as merged and Beads is in use"}]
 doc:.claude/skills/mvp-mode/playbooks/skill-curation.md:
-  trigger: Adding, placing, reviewing for a merge, split or retirement, comparing, updating or retiring a skill of this repository, or reviewing an upstream harness release. A wording change that changes no trait, placement or trigger is authoring-for-agents with the checks in .repo-context/verification.md (and registry.py build for the hash entries); a critique of one skill's text is review.
   traits: [curation-role-separation]   # new
   steps:
     - id: skill-curation#1
@@ -1030,7 +1013,6 @@ doc:.claude/skills/mvp-mode/playbooks/skill-curation.md:
       when: every exit
       actions: [{trait: curation-closeout}]   # new
 doc:.claude/skills/mvp-mode/playbooks/trace-forensics.md:
-  trigger: An artifact captured earlier (trace, profile, heap dump, core) to explain, with no fix wanted.
   traits: [fixed-artifact-gate, no-fix-handback]   # new; variant of diagnosis-only, with no instrumentation allowed
   steps:
     - id: trace-forensics#1
@@ -1053,7 +1035,6 @@ doc:.claude/skills/mvp-mode/playbooks/trace-forensics.md:
       when: every exit
       actions: [{trait: forensics-closeout}]   # new
 doc:.claude/skills/mvp-mode/playbooks/visual-parity.md:
-  trigger: A user-interface migration whose components must look the same afterwards, proven by image diff against a baseline.
   traits: [frozen-baseline-no-shortcuts, visual-pass-predicate, browser-tool-when-installed]
   steps:
     - id: visual-parity#1
@@ -1075,7 +1056,6 @@ doc:.claude/skills/mvp-mode/playbooks/visual-parity.md:
       when: every exit
       actions: [{trait: visual-migration-closeout}]
 doc:.claude/skills/mvp-mode/playbooks/worktree-cleanup.md:
-  trigger: Stale Git worktrees to audit and prune.
   traits: [advisory-audit-bucket, prune-on-approval-gate]   # new; the second is a variant of irreversible-only-confirmation, every removal asks
   steps:
     - id: worktree-cleanup#1

@@ -1,8 +1,8 @@
 ---
 skill: why
 domain: engineering
-stage: Discovery
-substage: Research
+stage: Design
+substage: Grounding
 secondary: []
 family:
 aliases: []
@@ -137,6 +137,7 @@ Use to answer why something in this project is the way it is (code, a document, 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-11` **update** (2026-12-11-adlc-placement:002): Moved to engineering · Design · Grounding (ADLC change 5): answers from this project's own record (git, Beads, decisions), so Grounding by source (GUIDE §1 rul…
 - `2026-11-27` **update** (2026-11-27-prose-pass:075): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-25` **update** (2026-11-25-repo-routes:005): Bead cr-e0a, unit U8: the references to the workshop-only .repo-context/evidence-sources.md are marked (if present), matching the skill's missing-file branch. …
 - `2026-11-23` **adopt** (2026-11-23-adoptions-batch-1:031): Owner ruling 2026-11-22 (conversation), rejections re-review, bead cr-r2pa.3.3; delivered by cr-r2pa.3.11. The Team chat section now says a flippant remark bef…

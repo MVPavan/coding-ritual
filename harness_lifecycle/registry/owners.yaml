@@ -1,0 +1,15 @@
+# Owners of a sub-stage that are not units (README §2): listed in INDEX.md
+# under their sub-stage beside the units. `check` resolves every path.
+AGENTS.md:
+  domain: core
+  stage: X
+  substage: Governance
+  paths: [AGENTS.md]
+Claude Code guard hooks:
+  domain: core
+  stage: X
+  substage: Governance
+  paths:
+    - .claude/hooks/block-dangerous-commands.sh
+    - .claude/hooks/block-generated-edits.sh
+    - .claude/hooks/autopilot-branch-guard.sh

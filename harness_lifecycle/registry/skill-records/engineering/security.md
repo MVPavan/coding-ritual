@@ -12,6 +12,8 @@ status: active
 
 Use for material changes to trust boundaries, sensitive data, permissions, dependency execution, or untrusted inputs, and for requested security reviews; a general code or diff review is `review`, which takes this lens when the change crosses a trust boundary.
 
+**Boundary:** Reviews a change or design through the security lens (trust boundaries, sensitive data, permissions, untrusted input); a general review of a change for bugs or design is review, which takes this lens when the change crosses a trust boundary, and adversarial runs that try to break a change are interrogate.
+
 <!-- registry:generated traits -->
 - `scope-threat`: Name the changed entrypoints, assets, identities and consequences, tracing untrusted input to consequential sinks including model outputs used as commands, paths, queries or markup.
 - `abuse-cases`: Derive concrete abuse cases and select relevant controls, scaling a tiny boundary change to a short threat note and a proving test.

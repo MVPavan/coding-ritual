@@ -14,7 +14,7 @@ from curation.registry.checks.decisions import (
     decision_errors,
     defer_errors,
 )
-from curation.registry.checks.ledger import reuse_errors
+from curation.registry.checks.ledger import add_alternative_errors, reuse_errors
 from curation.registry.checks.traits import doc_holder_kind
 from curation.registry.config import RegistryConfig
 from curation.registry.ledger import (
@@ -102,9 +102,11 @@ def _single(cfg: RegistryConfig, data: dict[str, Any], events: list[Event]) -> E
     # earlier event (a correction that leaves a live `retire` with no
     # predecessor), refuses it; errors already in the ledger do not.
     present = set(reuse_errors(events))
-    late = defer_errors(cfg, [event]) + [
-        e for e in reuse_errors([*events, event]) if e not in present
-    ]
+    late = (
+        defer_errors(cfg, [event])
+        + add_alternative_errors(cfg, [event])
+        + [e for e in reuse_errors([*events, event]) if e not in present]
+    )
     if late:
         raise SystemExit("refused:\n" + "\n".join(late))
     if ctx is None:

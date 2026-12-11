@@ -4,7 +4,7 @@ principles.
 
 Everything on the page is pulled from text that already exists (SKILL.md and
 catalog descriptions, `skills.yaml` boundaries, skill-record summaries, trait
-definitions, playbook triggers, router lines, ledger reasons) or counted from
+definitions, router lines, ledger reasons) or counted from
 the ledger; nothing is written by a model. Rulings, verdicts and placement
 follow README §2, §4a, §4b, §5, §5b and §5c through the ledger helpers.
 
@@ -41,6 +41,7 @@ from curation.registry.ledger import (
 from curation.registry.loaders import (
     _catalog_files,
     load_ledger,
+    load_owners,
     load_traits,
     record_path,
     routes_text,
@@ -51,7 +52,7 @@ from curation.registry.reports import Context, load_context
 from curation.registry.status import capability_state, skill_statuses
 from curation.registry.steps import Playbook, load_playbooks
 from curation.registry.traits import _doc_traits
-from curation.registry.vocab import PRINCIPLE_PREFIX, STAGE_ORDER
+from curation.registry.vocab import PLAYBOOK_PREFIX, PRINCIPLE_PREFIX, STAGE_ORDER
 from curation.scan.models import Catalog
 
 LANES = [*STAGE_ORDER, "Unplaced"]
@@ -322,8 +323,8 @@ def build(cfg: RegistryConfig) -> Built:
         }
 
     for name, sk_entry in sorted(ctx.skills.items()):
-        if sk_entry.status != "active":
-            continue
+        if sk_entry.status != "active" or name.startswith(PLAYBOOK_PREFIX):
+            continue  # a playbook's tile is added below, under its `doc:` holder
         is_pr = name.startswith(PRINCIPLE_PREFIX)
         path = (
             cfg.principles_dir / f"{name.removeprefix(PRINCIPLE_PREFIX)}.md"
@@ -346,27 +347,36 @@ def build(cfg: RegistryConfig) -> Built:
         )
 
     for pname, book in sorted(playbooks.items()):
-        tl = list(book.traits) + [a.trait for s in book.steps for a in s.actions]
-        pl = majority_placement([x for x in map(tplace, tl) if x]) or ("Unplaced", "")
+        unit = f"{PLAYBOOK_PREFIX}{pname}"
+        pb_entry = ctx.skills.get(unit)
+        pl = (pb_entry.stage, pb_entry.substage) if pb_entry else ("Unplaced", "")
         add_ours(
             book.holder,
             pname,
             "playbook",
             pl,
-            desc=" ".join(book.trigger.split()),
+            desc=skill_description(cfg, unit),
+            boundary=((pb_entry.boundary if pb_entry else None) or "").strip(),
             path=book.path,
-            placement_from="majority of its own and its steps' trait placements",
+            placement_from="skills.yaml" if pb_entry else "no skills.yaml entry",
         )
 
     agents_line = re.search(
         r"^- \*\*`AGENTS\.md`:\*\* (.+)$", router_text, re.MULTILINE
     )
+    owned = {
+        path: (o.stage, o.substage)
+        for o in load_owners(cfg)[0].values()
+        for path in o.paths
+    }
     for key, doc_entry in sorted(_doc_traits(traits_all).items()):
         if key in ours:
             continue
-        pl = majority_placement([x for x in map(tplace, doc_entry.traits) if x]) or (
-            "X",
-            "",
+        placed = owned.get(key[4:])
+        pl = (
+            placed
+            or majority_placement([x for x in map(tplace, doc_entry.traits) if x])
+            or ("X", "")
         )
         desc = agents_line.group(1) if key == "doc:AGENTS.md" and agents_line else ""
         add_ours(
@@ -376,7 +386,9 @@ def build(cfg: RegistryConfig) -> Built:
             pl,
             desc=desc,
             path=key[4:],
-            placement_from="majority of its trait placements",
+            placement_from="owners.yaml"
+            if placed
+            else "majority of its trait placements",
         )
 
     # ---------------- upstream tiles

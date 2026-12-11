@@ -14,7 +14,8 @@ It lives under `harness_lifecycle/`, so it is never shipped to adopted repos.
 registry/
 ├── README.md                      # this method
 ├── registry.py                    # thin entry for the tool (§6); the code is in curation/
-├── skills.yaml                    # our skills: placement, family, aliases, status, boundary (§3)
+├── skills.yaml                    # our units: placement, family, aliases, status, boundary (§3)
+├── owners.yaml                    # sub-stage owners that are not units (AGENTS.md, hooks), for INDEX.md (§2)
 ├── trait-definitions.yaml         # the trait vocabulary (§4a)
 ├── traits/
 │   ├── ours.yaml                  # our skills' trait lists, plus doc: entries (§4a, §4b)
@@ -28,7 +29,7 @@ registry/
 ├── references/<harness>.md        # generated: their capabilities, stage and our ruling (§4)
 ├── TRAITS.md                      # generated: every skill's traits, every trait's holders, shared traits
 ├── STEPS.md                       # generated: every playbook's steps, and where traits and calls recur (§4b)
-├── INDEX.md                       # generated: domain → stage → sub-stage
+├── INDEX.md                       # generated: the map, domain → stage → sub-stage → units by kind (§2)
 └── viewer/
     ├── README.md                  # what the viewer is and how to rebuild it
     ├── template.html              # the registry viewer's page; `viewer` fills in the data (§6)
@@ -62,9 +63,10 @@ Rules:
    Crosscutting or U Utilities; it does not span stages.
 2. **Secondary tags** record partial fit for search; they never decide
    ownership.
-3. **Two active skills in one domain · sub-stage** must each state their
-   `boundary` in `skills.yaml`, or they are merge candidates. `check` fails
-   without it; `INDEX.md` flags them.
+3. **Two active units of one kind in one sub-stage**, in any domain, must
+   each state their `boundary` in `skills.yaml`, naming the nearest peer and
+   the difference, or they are merge candidates. `check` fails without it;
+   `INDEX.md` lists them under "Shared placements".
 4. **Split by method, not by domain.** When the method is the same across
    domains, keep one `core` skill with a reference file per domain; when the
    method differs, use a domain skill.
@@ -90,11 +92,21 @@ onto coordinates as follows:
 ## 3. Skills file and skill records
 
 `skills.yaml` has one entry per real skill folder in `.claude/skills/`
-(aliases and legacy stubs get none, rule 5), and one per principle. A principle
+(aliases and legacy stubs get none, rule 5), one per principle and one per
+playbook. A principle
 is the file `.claude/skills/mvp-mode/principles/<name>.md`, not a folder; its
 entry, its ledger subject and its `traits/ours.yaml` key keep the name
 `principle-<name>`, and its tree hash covers that one file. The `mvp-mode`
-folder's hash covers it too, so editing a principle stales both. An entry:
+folder's hash covers it too, so editing a principle stales both. A playbook's
+entry is `playbook-<name>` for the file `.claude/skills/mvp-mode/playbooks/<name>.md`
+(§4b); its ledger subject, `traits/ours.yaml` key and call target stay
+`doc:<path>` and `playbook:<name>`, so the placement key is never a skill name
+(`skill:` call, plain adoption target or `ours:` subject), and no skill folder
+may start with `playbook-`. A live playbook
+file's entry is `active`; once the ledger retires or renames it away, its entry
+is `retired` and stays, keeping its record. The model checks every entry's
+domain (`DOMAIN_ORDER`), stage and sub-stage, and at most two secondary tags.
+An entry:
 
 ```yaml
 to-plan:                        # the .claude/skills/<name> folder
@@ -110,8 +122,8 @@ to-plan:                        # the .claude/skills/<name> folder
 
 `build` writes each `skill-records/<domain>/<skill>.md` whole: the frontmatter
 from `skills.yaml`, the title, the description from the skill's `SKILL.md` (for
-a principle, its situation from the router line), the boundary, then these
-generated blocks:
+a principle or playbook, its router line), the boundary, then these
+generated blocks (a playbook's read its `doc:` subject and its entry's traits):
 
 | Block | Holds |
 |---|---|
@@ -123,9 +135,21 @@ generated blocks:
 | `declined` | upstream traits considered for this skill and rejected or deferred, with why |
 
 Never edit a record. Change `skills.yaml`, the skill's `SKILL.md` or the
-principle's router line, then `build`. `check` fails on a skill folder or
-principle file without an entry, an entry without one, or a record that differs
-from what `build` writes. What the skill
+principle's router line, then `build`. `check` fails on a skill folder,
+principle file or playbook file without an entry (only a skill folder may
+instead be an alias, stub or in-progress), an entry without one, a playbook
+entry whose status disagrees with its file and ledger, or a record that
+differs from what `build` writes.
+
+`INDEX.md` is the map: under each domain · stage · sub-stage it lists the
+playbooks, skills and principles placed there, each with its purpose (a
+skill's `SKILL.md` description cut at its first `; ` or sentence end and at
+160 characters, or a playbook's or principle's whole router line), its
+boundary, its secondary tags and, for a playbook, the units its steps call;
+the owners in `owners.yaml` that are not units (`AGENTS.md`, guard hooks),
+whose paths `check` resolves (a blank, absolute, `..` or root path is
+refused); then the sub-stages no active unit covers, as coverage gaps (GUIDE
+§1 rule 8). What the skill
 does, trait by trait, lives in `traits/ours.yaml` (§4a).
 
 ## 4. Reference pages
@@ -220,7 +244,7 @@ mattpocock_skills:skill:skills/engineering/tdd:
 
 | Field | Where | Meaning |
 |---|---|---|
-| key | both | `ours:<skill>`, `doc:AGENTS.md`, `doc:.repo-context/<file>`, or the catalog id `<repo>:<logical_id>`. A playbook's `doc:<path>` key is here too, holding the fields of §4b (`trigger`, `traits`, `steps`) and no `tree_hash` |
+| key | both | `ours:<skill>`, `doc:AGENTS.md`, `doc:.repo-context/<file>`, or the catalog id `<repo>:<logical_id>`. A playbook's `doc:<path>` key is here too, holding the fields of §4b (`traits`, `steps`) and no `tree_hash` |
 | `tree_hash` | ours entries, each analysis | sha256 over the folder's files that git does not ignore (one file for `doc:` or a principle); for ours, `check` fails when it is stale |
 | `accepted`, `proposed` | upstream | analysis shas; at least one set; they differ. Only the pointers move |
 | `analyses` | upstream | one immutable trait list per sha |
@@ -310,15 +334,16 @@ A **playbook** (`.repo-context/unit-kinds.md` §3) is a file directly in
 `.claude/skills/mvp-mode/playbooks/`; files in its subfolders are its
 references, never playbooks. The file holds only what an agent reads. Its
 entry in `traits/ours.yaml`, keyed `doc:<its path>` and kept with the other
-playbooks' in one commented section, is the one source of its trigger, its own
-traits and its ordered steps (St2). The entry has no `tree_hash`: the
+playbooks' in one commented section, is the one source of its own
+traits and its ordered steps (St2). Its purpose is its router line
+(`mvp-mode/SKILL.md` `## Playbooks`, or `routes.md`), the only copy; the
+entry holds no `trigger`. The entry has no `tree_hash`: the
 playbook's ledger event holds its hash (below). A `#` comment carries a
 curation note on the line it follows.
 
 ```yaml
 # traits/ours.yaml
 doc:.claude/skills/mvp-mode/playbooks/bug-fix.md:
-  trigger: A reported defect, failing check or flaky test to fix with proof.
   traits: [confirmed-cause-gate]          # gates and ordering rules (T3)
   steps:                                  # excerpt: one of seven
     - id: bug-fix#3                       # <playbook>#<position>
@@ -331,7 +356,6 @@ doc:.claude/skills/mvp-mode/playbooks/bug-fix.md:
 
 | Field | Required | Meaning |
 |---|---|---|
-| `trigger` | yes | the kind of request the playbook serves |
 | `traits` | no | the playbook's own gates and ordering rules |
 | `steps` | yes | ordered; at least one |
 | `id` | yes | `<playbook>#<n>`, `n` its position from 1 (St1) |
@@ -449,7 +473,8 @@ one removed); no split is inferred. Order is the longest
 subsequence of paired steps kept in order, ties keeping earlier positions;
 paired steps outside it are `moved`. Each pair reports `condition`,
 `traits`, `calls` and `loads` changes; unpaired steps are `added` or
-`removed`; the playbook's `trigger` and own traits are reported too. A
+`removed`; the playbook's purpose (its router line at each revision) and own
+traits are reported too. A
 wording edit outside these fields is no change.
 
 ## 5. Ledger
@@ -518,6 +543,19 @@ An upstream review round sets `"trait_level": true` (§5b); every round outside
 
 "Our skill" includes a playbook for `add`, `update`, `rename` and `retire`
 only (§4b).
+
+**An `add` names its nearest alternative.** An `add` on our side (`ours:` or a
+playbook's `doc:` subject) dated 2026-12-11 or later cites the nearest existing
+unit it was compared with (`../../.claude/skills/mvp-mode/playbooks/skill-curation/placing.md`
+step 4) as a repository `path:line` in `evidence`: a readable text file
+inside the repository and outside the new unit, compared after resolving the
+path (so `.claude/skills` and `.agents/skills` are one tree), and a line within
+it. Whether the cited unit is the nearest is the reviewer's call. `record`
+refuses an `add` without one, `check` fails on one in an unsealed round, and
+`round seal` refuses to seal a round holding one; a malformed or unreadable
+candidate only fails to qualify. A sealed round's `add` is never re-checked, so a later edit or retirement of the
+cited file cannot fail it. Dates compare as dates, and earlier `add` events
+are not held to it.
 
 The effective ruling on a subject is its latest event not superseded.
 "Superseded" is computed, never recorded. Every reference ruling records the

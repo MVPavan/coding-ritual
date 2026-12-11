@@ -17,15 +17,17 @@ from curation.registry.ledger import (
 from curation.registry.loaders import (
     _catalog_files,
     load_ledger,
-    load_records,
+    load_owners,
     load_reports,
     load_skills,
     load_trait_definitions,
     load_trait_sharing,
     load_traits,
+    playbook_holder,
     record_path,
     skill_description,
 )
+from curation.registry.models import OursTraitEntry
 from curation.registry.reports import load_context, render_report
 from curation.registry.status import skill_statuses
 from curation.registry.steps import load_playbooks
@@ -35,6 +37,7 @@ from curation.registry.views.records import render_record
 from curation.registry.views.references import render_reference
 from curation.registry.views.steps_md import render_steps
 from curation.registry.views.traits_md import render_traits
+from curation.registry.vocab import PLAYBOOK_PREFIX, unit_kind
 from curation.scan.models import Catalog
 
 
@@ -72,22 +75,39 @@ def build_outputs(cfg: RegistryConfig, ours: Catalog | None = None) -> dict[Path
         raise SystemExit(
             "playbooks have errors; run `check`:\n" + "\n".join(playbook_errors)
         )
+    owners, owner_errors = load_owners(cfg)
+    if owner_errors:
+        raise SystemExit(
+            "owners.yaml has errors; run `check`:\n" + "\n".join(owner_errors)
+        )
     ours_traits = _ours_traits(traits)
     upstream_traits = _upstream_traits(traits)
+    # A playbook's record reads its ledger history and traits under its `doc:`
+    # holder, the subject its events name, even once its file is gone (§4b).
+    holders = {
+        name: playbook_holder(cfg, name)
+        for name in skills
+        if unit_kind(name) == "playbook"
+    }
+    record_traits = ours_traits | {
+        book.holder: OursTraitEntry(tree_hash="", traits=book.unit_traits())
+        for book in playbooks.values()
+    }
+    purposes = {name: skill_description(cfg, name) for name in skills}
     outputs: dict[Path, str] = {}
     for skill, entry in skills.items():
         path = record_path(cfg, skill, entry.domain)
         outputs[path] = render_record(
             skill,
             entry,
-            skill_description(cfg, skill),
+            purposes[skill],
             events,
             dead,
-            ours_traits,
+            record_traits if unit_kind(skill) == "playbook" else ours_traits,
             definitions,
+            ident=holders.get(skill),
         )
-    records = load_records(cfg)
-    outputs[cfg.index_path] = render_index(cfg, records)
+    outputs[cfg.index_path] = render_index(skills, purposes, playbooks, owners)
     outputs[cfg.traits_md_path] = render_traits(
         cfg,
         current,
@@ -98,7 +118,10 @@ def build_outputs(cfg: RegistryConfig, ours: Catalog | None = None) -> dict[Path
         sharing,
         playbooks,
     )
-    outputs[cfg.steps_md_path] = render_steps(playbooks)
+    outputs[cfg.steps_md_path] = render_steps(
+        playbooks,
+        {name: purposes.get(f"{PLAYBOOK_PREFIX}{name}", "") for name in playbooks},
+    )
     if ours is None:
         ours = build_ours(cfg)
     our_ids = ours.by_logical_id()

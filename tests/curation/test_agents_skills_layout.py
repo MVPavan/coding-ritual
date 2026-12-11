@@ -18,7 +18,6 @@ from curation.registry.steps import playbook_at
 
 PLAYBOOK = """\
 ---
-trigger: A defect to fix.
 steps:
   - id: fix#1
     when: always

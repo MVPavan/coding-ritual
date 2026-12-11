@@ -41,7 +41,6 @@ from tests.curation.test_registry import (
 
 FIX = """\
 ---
-trigger: A defect to fix.
 traits: [gate]
 steps:
   - id: fix#1
@@ -59,7 +58,6 @@ steps:
 
 SHIP = """\
 ---
-trigger: Ship it.
 steps:
   - id: ship#1
     when: always
@@ -103,6 +101,14 @@ def _write_playbook(cfg: object, name: str, text: str) -> Path:
         _set_entry(cfg, steps.playbook_relpath(cfg, name), block.group(1))  # type: ignore[arg-type]
         text = text[block.end() :]
     path.write_text(text, encoding="utf-8")
+    _write_record(
+        cfg,
+        f"playbook-{name}",
+        "engineering",
+        "Building",
+        "Implementation",
+        boundary="b",
+    )
     return path
 
 
@@ -123,10 +129,37 @@ def _baselines(cfg: object) -> list[dict]:
     ]
 
 
-def _record(cfg: object, kind: str, target: str, **extra: object) -> int:
+def _record(
+    cfg: object, kind: str, target: str, *, build: bool = True, **extra: object
+) -> int:
     """`record` on a playbook subject, through the CLI command."""
-    fields = {"kind": kind, "subject": target, "skill": target, "why": "because"}
-    return cli.cmd_record(cfg, _rec_ns(json=json.dumps(fields | extra)))
+    fields = {
+        "date": "2026-10-14",  # the fixture round's date, before ADD_ALTERNATIVE_FROM
+        "kind": kind,
+        "subject": target,
+        "skill": target,
+        "why": "because",
+    }
+    code = cli.cmd_record(cfg, _rec_ns(json=json.dumps(fields | extra)))
+    if code == 0 and kind == "retire":
+        _set_status(cfg, target, "retired")  # README §3: a gone playbook's entry
+    # A playbook's record lists its ledger history, so `build` follows `record`
+    # as it does for a skill; a ledger `build` refuses is left to `check`.
+    if build:
+        try:
+            cli.cmd_build(cfg, _ns())
+        except SystemExit:
+            pass
+    return code
+
+
+def _set_status(cfg: object, holder: str, status: str) -> None:
+    """Set the status of the `playbook-<name>` entry of a `doc:` playbook."""
+    key = f"playbook-{Path(holder).stem}"
+    path = cfg.skills_path  # type: ignore[attr-defined]
+    entries = yaml.safe_load(path.read_text(encoding="utf-8"))
+    entries[key]["status"] = status
+    path.write_text(yaml.safe_dump(entries, sort_keys=False), encoding="utf-8")
 
 
 def _last_event(cfg: object) -> dict:
@@ -183,7 +216,7 @@ def test_check_fails_when_steps_md_is_stale(
 ) -> None:
     cfg = _playbook_cfg(tmp_path)
     _write_playbook(cfg, "fix", FIX.replace("when: always", "when: first"))
-    assert _record(cfg, "update", f"doc:{FIX_PATH}") == 0
+    assert _record(cfg, "update", f"doc:{FIX_PATH}", build=False) == 0
     _fails_with(cfg, capsys, "STEPS.md: generated file is stale")
 
 
@@ -211,10 +244,14 @@ def test_check_fails_when_steps_md_is_stale(
         ),
         ('"skill:tdd"', '"skill:none"', "no skill folder 'none'"),
         ('"playbook:ship"', '"playbook:none"', "no playbook 'none'"),
+        (
+            '"playbook:ship"',
+            '"skill:playbook-ship"',
+            "names a playbook's placement key",
+        ),
         ("fix/notes.md", "fix/gone.md", "load 'fix/gone.md': no such reference"),
         ("fix/notes.md", "ship.md", "load 'ship.md': no such reference"),
         ('"playbook:ship"', '"doc:AGENTS.md"', "; a reference is a load"),
-        ("trigger:", "rules: []\ntrigger:", "Extra inputs are not permitted"),
         (
             '    actions: [{trait: act}]\n    calls: [{to: "skill:tdd", needs: [seams]}]\n',
             "",
@@ -305,7 +342,6 @@ def _book(*rows: tuple[str, list[str], list[str]]) -> steps.Playbook:
     return steps.Playbook(
         name="p",
         path="p.md",
-        trigger="t",
         steps=[
             steps.Step(
                 id=f"p#{n}",
@@ -640,8 +676,16 @@ def test_a_removed_playbook_is_retired(
     assert _record(cfg, "retire", target) == 0
     retire = _last_event(cfg)
     assert retire["kind"] == "retire" and "target_tree_hash" not in retire
+    _set_status(cfg, target, "active")
+    _fails_with(cfg, capsys, "playbook-fix: retired or renamed away in the ledger")
+    _set_status(cfg, target, "retired")
     assert cli.cmd_build(cfg, _ns()) == 0
     assert cli.cmd_check(cfg, _ns()) == 0
+    # Off the map, but its record keeps its `doc:` history (README §3).
+    index = cfg.index_path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
+    assert "**fix**" not in index and "**ship**" in index
+    record = cfg.skill_records_dir / "engineering" / "playbook-fix.md"  # type: ignore[attr-defined]
+    assert f"**retire** ({retire['id']})" in record.read_text(encoding="utf-8")
     md = cfg.steps_md_path.read_text(encoding="utf-8")  # type: ignore[attr-defined]
     assert "## fix" not in md and FIX_PATH not in md
     assert "## ship" in md
@@ -772,7 +816,7 @@ def _load_fix(tmp_path: Path, text: str) -> tuple[dict[str, steps.Playbook], lis
 
 
 CUT = "quote it or write full step IDs"
-HEAD = "---\ntrigger: A defect to fix.\nsteps:\n  - id: fix#1\n"
+HEAD = "---\nsteps:\n  - id: fix#1\n"
 ACTION = "    actions: [{trait: act}]   # new\n---\n"
 
 
@@ -826,9 +870,7 @@ def test_an_invalid_entry_is_reported_not_hashed(
     """An entry YAML parses to a non-string value fails validation; `check`
     prints that error instead of failing to hash it, and `record` refuses."""
     cfg = _playbook_cfg(tmp_path)
-    _write_playbook(
-        cfg, "ship", SHIP.replace("trigger: Ship it.", "trigger: 2026-12-08")
-    )
+    _write_playbook(cfg, "ship", SHIP.replace("when: always", "when: 2026-12-08"))
     assert steps.playbook_tree_hash(cfg, SHIP_PATH) is None  # type: ignore[arg-type]
     _fails_with(cfg, capsys, f"{SHIP_PATH}: 1 validation error for Playbook")
     with pytest.raises(SystemExit, match="entry does not validate"):

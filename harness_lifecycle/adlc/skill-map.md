@@ -1,4 +1,4 @@
-# Skill map: three harnesses on the ADLC
+# Skill map: three harnesses on the ADLC (frozen 2026-10-06 snapshot; for our harness `../registry/INDEX.md` supersedes it)
 
 This map places every skill from our harness, Matt Pocock's skills, and pstack
 on the stages in `GUIDE.md` §1, using that section's mapping rules. Each skill

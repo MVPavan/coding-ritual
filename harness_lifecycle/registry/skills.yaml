@@ -1,5 +1,6 @@
-# Our skills: one entry per real .claude/skills/<name> folder (aliases and
-# legacy stubs get none). Records in skill-records/ are generated from this
+# Our units: one entry per real .claude/skills/<name> folder (aliases and
+# legacy stubs get none), principle (principle-<name>) and playbook
+# (playbook-<name>, at the end). Records in skill-records/ are generated from this
 # file and each SKILL.md description. Rules: README §2-§3;
 # docs/workstreams/skill-curation/stages-design.md §Skills file.
 
@@ -131,8 +132,8 @@ implement:
   boundary: "Became the implement playbook; kept as the manual /implement entry so its lineage and history stay readable. It delivers none of its former traits."
 how:
   domain: engineering
-  stage: Discovery
-  substage: Research
+  stage: Design
+  substage: Grounding
   secondary: []
   family: null
   aliases: []
@@ -140,8 +141,8 @@ how:
   boundary: "One cited, read-only answer about how something in this project works now, or which option fits once scope is settled. Why it has its shape is why, a report on an external codebase is codebase-research, a saved answer is the investigation playbook, outside sources are research, an unexplained failure is systematic-debugging, open scope is settle-open-questions, and a wanted change goes back through the router."
 why:
   domain: engineering
-  stage: Discovery
-  substage: Research
+  stage: Design
+  substage: Grounding
   secondary: []
   family: null
   aliases: []
@@ -227,7 +228,7 @@ improve-codebase-architecture:
   family: architecture-audit
   aliases: []
   status: active
-  boundary: null
+  boundary: "Surveys a named area or codebase for evidence-backed architecture improvements and recommends them, changing nothing; one interface or module decision is codebase-design, and pruning stale Git worktrees is the worktree-cleanup playbook."
 interrogate:
   domain: core
   stage: Verification
@@ -292,7 +293,7 @@ mvp-mode:
   status: active
   boundary: "Routes a task to the playbook, principle or skill that fits and lists what exists; it holds no policy (AGENTS.md) or technique, spawns no agents (delegation) and convenes no council."
 no-comments:
-  domain: core
+  domain: engineering
   stage: Verification
   substage: Review
   secondary: []
@@ -560,7 +561,7 @@ security:
   family: security-hardening
   aliases: []
   status: active
-  boundary: null
+  boundary: "Reviews a change or design through the security lens (trust boundaries, sensitive data, permissions, untrusted input); a general review of a change for bugs or design is review, which takes this lens when the change crosses a trust boundary, and adversarial runs that try to break a change are interrogate."
 sharpen:
   domain: core
   stage: Intake
@@ -696,3 +697,197 @@ control-loop:
   aliases: []
   status: active
   boundary: "Designs and builds one recurring, scheduled loop that drives a measured property of a codebase toward a target through one small pull request per run, then dry-runs it; driving one condition within a session is autonomous-run, climbing one metric in a session is hillclimb, building settled beads unattended is autopilot-full, and a loop's pull requests merge through shipping."
+
+# --- Playbooks ---------------------------------------------------------------
+# playbook-<name>: the file mvp-mode/playbooks/<name>.md, placed by the outcome
+# it produces (GUIDE §1 rule 1). Its purpose is its router line; its traits and
+# steps are its doc: entry in traits/ours.yaml; its ledger subject is doc:<path>.
+playbook-autonomous-run:
+  domain: engineering
+  stage: X
+  substage: Coordination
+  secondary: [Continuity]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Drives one stated, checkable condition by repeated attempts within a run; settled beads built unattended to pull requests are autopilot-full, one metric from one command is hillclimb, and a recurring scheduled loop across sessions is the control-loop skill."
+playbook-autopilot-full:
+  domain: engineering
+  stage: X
+  substage: Coordination
+  secondary: [Implementation, Integration]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Builds a handed-over set of settled beads unattended, each on its own branch through one review to a merge-ready pull request, never merging; driving one checkable condition is autonomous-run, settled work built while the person is present is implement, and merging is shipping."
+playbook-babysit:
+  domain: engineering
+  stage: Delivery
+  substage: Integration
+  secondary: []
+  family: null
+  aliases: []
+  status: active
+  boundary: "Gets open pull requests merge-ready (watches checks, answers review threads, reports green) and never merges; merging, landing or shipping them is shipping."
+playbook-bug-fix:
+  domain: engineering
+  stage: Building
+  substage: Diagnosis
+  secondary: [Implementation]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Confirms the cause of a reported defect, failing check or flaky test, then fixes it with proof; a slowness or resource cost against a target is perf-issue, and explaining a live process or a captured artifact with no fix wanted is runtime-forensics or trace-forensics."
+playbook-eval:
+  domain: core
+  stage: Improvement
+  substage: Evaluation
+  secondary: []
+  family: null
+  aliases: []
+  status: active
+  boundary: null
+playbook-feature:
+  domain: engineering
+  stage: Building
+  substage: Implementation
+  secondary: [Architecture, Testing]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Designs and builds new behaviour with no settled plan; settled work to run is implement, a behaviour-preserving structure change is refactoring, an ambitious multi-part change no narrower playbook fits is figure-it-out, and work whose units or questions are unsettled goes to plan."
+playbook-figure-it-out:
+  domain: engineering
+  stage: Building
+  substage: Implementation
+  secondary: [Decomposition]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Designs the steps of an ambitious multi-part change or long migration and runs them while the person is present; one bounded new behaviour is feature, settled work is implement, and stated unattended work is autonomous-run or plan then autopilot-full."
+playbook-hillclimb:
+  domain: engineering
+  stage: Building
+  substage: Implementation
+  secondary: [Testing]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Keeps or reverts changes by one metric from one repeatable command until a stop predicate holds; a single slowness fix is perf-issue, a spec- or plan-driven build is feature or implement, and a recurring scheduled loop is the control-loop skill."
+playbook-implement:
+  domain: engineering
+  stage: Building
+  substage: Implementation
+  secondary: [Coordination]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Builds settled work (a bead with acceptance, a plan, a roadmap phase, all remaining phases, or a spec with tickets in Beads); work with no settled plan is feature, refactoring or bug-fix, and settled beads handed over to build unattended are autopilot-full."
+playbook-investigation:
+  domain: engineering
+  stage: Design
+  substage: Grounding
+  secondary: [Architecture]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Runs a question about this project (how it works, why it is so, what was decided, which design fits) to a cited, saved answer, calling how and why for each part; a single answer is the how or why skill, a failure's cause is bug-fix, and slowness with no fix asked is performance-optimization."
+playbook-pause-safely:
+  domain: core
+  stage: X
+  substage: Continuity
+  secondary: []
+  family: null
+  aliases: []
+  status: active
+  boundary: "Stops work now and leaves state a later session can resume; resuming that state is session-pickup."
+playbook-perf-issue:
+  domain: engineering
+  stage: Building
+  substage: Diagnosis
+  secondary: [Implementation]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Fixes a measured or reported slowness or resource cost once against a target; a failure or a regression of unknown cause is bug-fix, a live process to explain is runtime-forensics, and repeated climbing of one metric is hillclimb."
+playbook-plan:
+  domain: engineering
+  stage: Design
+  substage: Decomposition
+  secondary: [Clarification, Specification]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Takes work to approved, tracked planning documents without building it, sequencing settle-open-questions, to-spec, to-roadmap, to-plan and tracker; a request for only one of those documents is that skill, and settled work to build is implement."
+playbook-refactoring:
+  domain: engineering
+  stage: Building
+  substage: Implementation
+  secondary: [Architecture]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Changes structure while keeping behaviour unchanged, with no settled plan; changed behaviour is feature, a UI migration proven by image diff is visual-parity, and staged work across many modules goes to plan first."
+playbook-runtime-forensics:
+  domain: engineering
+  stage: Building
+  substage: Diagnosis
+  secondary: []
+  family: null
+  aliases: []
+  status: active
+  boundary: "Explains a process running now (spinning, leaking, stuck) from a live capture, with no fix wanted; an artifact captured earlier is trace-forensics, and a fix with proof is bug-fix or perf-issue."
+playbook-session-pickup:
+  domain: core
+  stage: X
+  substage: Continuity
+  secondary: []
+  family: null
+  aliases: []
+  status: active
+  boundary: "Resumes work a prior session or agent left when this conversation does not hold its state; leaving such state is pause-safely, and a settled plan to run is implement."
+playbook-shipping:
+  domain: engineering
+  stage: Delivery
+  substage: Integration
+  secondary: [Closure]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Merges, lands or ships open pull requests, each verified by a reviewer that did not write it; getting them merge-ready is babysit, and committing working-tree changes is the land skill."
+playbook-skill-curation:
+  domain: core
+  stage: Improvement
+  substage: Codification
+  secondary: []
+  family: null
+  aliases: []
+  status: active
+  boundary: "Runs a change to one of this repository's units or an upstream harness review through placement, comparison, ledger and checks; a wording change that changes no trait, placement or purpose is authoring-for-agents, and evaluating one upstream capability without a ruling is harness-evaluate."
+playbook-trace-forensics:
+  domain: engineering
+  stage: Building
+  substage: Diagnosis
+  secondary: []
+  family: null
+  aliases: []
+  status: active
+  boundary: "Explains an artifact captured earlier (trace, profile, heap dump, core) with nothing new to measure and no fix wanted; a process running now is runtime-forensics, and a fix is bug-fix or perf-issue."
+playbook-visual-parity:
+  domain: engineering
+  stage: Building
+  substage: Implementation
+  secondary: [Testing]
+  family: null
+  aliases: []
+  status: active
+  boundary: "Migrates a user interface whose components must look the same afterwards, proven by image diff against a baseline; a structure change with nothing visible at stake is refactoring, and a UI idea to try is the prototype skill."
+playbook-worktree-cleanup:
+  domain: engineering
+  stage: Operations
+  substage: Maintenance
+  secondary: []
+  family: null
+  aliases: []
+  status: active
+  boundary: "Audits stale Git worktrees and prunes those the owner approves, then remeasures disk; decay in the code itself is the improve-codebase-architecture skill, and committing or merging finished work is land or shipping."

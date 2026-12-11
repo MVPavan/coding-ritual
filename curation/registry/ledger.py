@@ -436,6 +436,8 @@ def seal(cfg: RegistryConfig, round_id: str) -> None:
     round is never re-digested; a sealed round that has since changed is refused
     rather than overwritten, and so is a round citing an analysis whose recorded
     digest it would replace."""
+    if Path(round_id).name != round_id or round_id in {"", ".", ".."}:
+        raise SystemExit(f"round id must be a bare round name, not a path: {round_id!r}")
     path = cfg.ledger_dir / f"{round_id}.jsonl"
     if not path.is_file():
         raise SystemExit(f"no round file to seal: {path}")

@@ -1,8 +1,8 @@
 ---
 skill: how
 domain: engineering
-stage: Discovery
-substage: Research
+stage: Design
+substage: Grounding
 secondary: []
 family:
 aliases: []
@@ -37,6 +37,7 @@ Use to explain how something in this project works now (code, a script, config, 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-11` **update** (2026-12-11-adlc-placement:001): Moved to engineering · Design · Grounding (ADLC change 5): answers from this project's own code and docs, so Grounding by source (GUIDE §1 rule 4), not Researc…
 - `2026-11-27` **update** (2026-11-27-prose-pass:039): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-23` **adopt** (2026-11-23-adoptions-batch-1:033): Owner ruling 2026-11-22 (conversation), rejections re-review, bead cr-r2pa.3.3; delivered by cr-r2pa.3.12. When how splits a wide question into angles through …
 - `2026-11-23` **adopt** (2026-11-23-adoptions-batch-1:032): Owner ruling 2026-11-22 (conversation), rejections re-review, bead cr-r2pa.3.3; delivered by cr-r2pa.3.12. how's Read section now settles a doubtful size call:…

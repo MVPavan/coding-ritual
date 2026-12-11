@@ -14,7 +14,12 @@ from curation.registry.ledger import (
     resolve_skill,
     tracks_adoption,
 )
-from curation.registry.loaders import principle_names, record_paths, unit_file
+from curation.registry.loaders import (
+    placement_file,
+    playbook_unit_names,
+    principle_names,
+    record_paths,
+)
 from curation.registry.models import Event, Frontmatter, SkillEntry
 from curation.registry.views.records import (
     DECLINED_CLOSE,
@@ -30,7 +35,13 @@ from curation.registry.views.records import (
     TRAITS_CLOSE,
     TRAITS_OPEN,
 )
-from curation.registry.vocab import IN_PROGRESS_DIR, PRINCIPLE_PREFIX, STUB_SKILLS
+from curation.registry.vocab import (
+    IN_PROGRESS_DIR,
+    PLAYBOOK_PREFIX,
+    PRINCIPLE_PREFIX,
+    STUB_SKILLS,
+    unit_kind,
+)
 
 # Non-skill target kinds a `kind:name` adoption target may name.
 NONSKILL_KINDS = frozenset({"agent", "command", "hook", "rule", "mcp", "plugin"})
@@ -173,14 +184,14 @@ def _check_block_pairing(cfg: RegistryConfig) -> list[str]:
 def _check_skill_coverage(
     cfg: RegistryConfig, records: dict[str, Frontmatter], gone: set[str]
 ) -> list[str]:
-    """One `skills.yaml` entry per real skill folder or principle file: a folder
-    or file with no entry (and not an alias, stub or in-progress) fails, and so
-    does an entry with neither (README §3 rule 5, check item 7). A principle's
-    entry needs its file; a `principle-*` folder does not count. No skills
-    folder at all fails every entry. `gone` names the skills whose latest live
-    lifecycle event retired, renamed or merged them away (a later `add` brings
-    one back): their entry keeps generating the record and may have no
-    folder."""
+    """One `skills.yaml` entry per real skill folder, principle file or playbook
+    file, and a unit for each entry (README §3 rule 5, check item 7). Only a
+    skill folder may instead be an alias, stub or in-progress; a live playbook
+    file needs an active entry. A principle's or playbook's entry needs its
+    file; a `principle-*` or `playbook-*` folder does not count. `gone` names
+    units whose latest live lifecycle event retired, renamed or merged them
+    away (a later `add` brings one back): their entry keeps generating the
+    record and may have no file, and a gone playbook's entry is retired."""
     aliases = {alias for fm in records.values() for alias in fm.aliases}
     errors: list[str] = []
     folders = (
@@ -188,8 +199,15 @@ def _check_skill_coverage(
         if cfg.skills_dir.is_dir()
         else set()
     )
-    principles = principle_names(cfg)
-    for name in sorted(folders | principles):
+    files = principle_names(cfg) | playbook_unit_names(cfg)
+    for name in sorted(n for n in folders if n.startswith(PLAYBOOK_PREFIX)):
+        errors.append(
+            f".claude/skills/{name}: `{PLAYBOOK_PREFIX}` is reserved for playbook "
+            f"placement keys; rename the skill folder"
+        )
+    for name in sorted(folders - files):
+        if name.startswith(PLAYBOOK_PREFIX):
+            continue  # reported above
         if (
             name == IN_PROGRESS_DIR
             or name in records
@@ -201,32 +219,52 @@ def _check_skill_coverage(
             f".claude/skills/{name}: no skills.yaml entry, and not an alias, stub "
             f"or in-progress"
         )
-    skill_folders = {n for n in folders if not n.startswith(PRINCIPLE_PREFIX)}
-    for name in sorted(set(records) - skill_folders - principles - gone):
-        if name.startswith(PRINCIPLE_PREFIX):
-            rel = unit_file(cfg, name).relative_to(cfg.repo_root)
+    for name in sorted(files):
+        rel = placement_file(cfg, name).relative_to(cfg.repo_root)
+        entry = records.get(name)
+        if entry is None:
+            errors.append(f"{name}: no skills.yaml entry for {rel}")
+        elif unit_kind(name) == "playbook" and entry.status != "active":
+            errors.append(
+                f"skills.yaml: {name}: status {entry.status}, but {rel} exists; "
+                f"a live playbook's entry is active"
+            )
+    skill_folders = {
+        n for n in folders if not n.startswith((PRINCIPLE_PREFIX, PLAYBOOK_PREFIX))
+    }
+    for name in sorted(set(records) - skill_folders - files - gone):
+        if unit_kind(name) != "skill":
+            rel = placement_file(cfg, name).relative_to(cfg.repo_root)
             errors.append(f"skills.yaml: {name}: no file {rel}")
         else:
             errors.append(f"skills.yaml: {name}: no .claude/skills/{name} folder")
+    for name in sorted(gone & set(records)):
+        if unit_kind(name) == "playbook" and records[name].status == "active":
+            errors.append(
+                f"skills.yaml: {name}: retired or renamed away in the ledger; "
+                f"set its status to retired"
+            )
     return errors
 
 
 def _check_boundaries(skills: dict[str, SkillEntry]) -> list[str]:
-    """Two active skills in one domain · sub-stage each state a `boundary`
-    (README §2 rule 3, check item 7)."""
-    groups: dict[tuple[str, str], list[str]] = {}
+    """Two active units of one kind in one sub-stage, in any domain, each state
+    a `boundary` naming their nearest peer and the difference (README §2 rule
+    3, check item 7)."""
+    groups: dict[tuple[str, str, str], list[str]] = {}
     for name, entry in skills.items():
         if entry.status == "active":
-            groups.setdefault((entry.domain, entry.substage), []).append(name)
+            key = (entry.stage, entry.substage, unit_kind(name))
+            groups.setdefault(key, []).append(name)
     errors: list[str] = []
-    for (domain, substage), names in sorted(groups.items()):
+    for (stage, substage, kind), names in sorted(groups.items()):
         if len(names) < 2:
             continue
         for name in sorted(names):
             if skills[name].boundary is None:
                 others = ", ".join(n for n in sorted(names) if n != name)
                 errors.append(
-                    f"skills.yaml: {name}: shares {domain} · {substage} with "
-                    f"{others} and has no boundary"
+                    f"skills.yaml: {name}: shares {stage} · {substage} with "
+                    f"{kind}s {others} and has no boundary"
                 )
     return errors

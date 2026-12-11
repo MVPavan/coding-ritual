@@ -15,6 +15,7 @@ from curation.registry.models import (
     UpstreamTraitEntry,
 )
 from curation.registry.steps import Playbook
+from curation.registry.vocab import PLAYBOOK_PREFIX
 
 AGENTS_DOC = "doc:AGENTS.md"
 
@@ -189,7 +190,13 @@ def compute_pairing(
         )
         if count:
             overlap[name] = count
-    active = {n for n, e in skills.items() if e.status == "active"}
+    # A playbook's placement entry is not a pairing candidate: a report compares
+    # with a skill, and a playbook holds traits under its `doc:` key.
+    active = {
+        n
+        for n, e in skills.items()
+        if e.status == "active" and not n.startswith(PLAYBOOK_PREFIX)
+    }
     placement = sorted(
         n
         for n in active

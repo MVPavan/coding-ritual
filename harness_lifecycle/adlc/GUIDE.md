@@ -24,7 +24,7 @@ generation lands, run the revisit protocol in §4.
 | `sources/anthropic-ai-native-sdlc-playbook.md` | Anthropic, "The AI-native SDLC playbook", 2026-08-21. Vendor practice for enterprise teams; it names product features that change quickly |
 | `council/judge2-final-v2.md` | Our first-principles lifecycle (council v2, 2026). It supplies control and recovery machinery that the playbook omits |
 | `council/stages/` | The stage and sub-stage names in §1 (council, 2026-10-06; the user later renamed Roadmapping → Charting and Closeout → Closure) |
-| `skill-map.md` | Every skill from our harness, Pocock and pstack, mapped onto §1 |
+| `../registry/INDEX.md` | Every unit of our harness (playbooks, skills, principles) and other owners mapped onto §1, generated from `../registry/skills.yaml`. `skill-map.md` is the frozen 2026-10-06 snapshot that also maps Pocock and pstack |
 | `document-model.md` | Which documents a project keeps per lifecycle stage, where they live, and what each holds |
 | `tracker-model.md` | How the tracker (Beads) represents the lifecycle: statuses, where a bead stands, and epic sizing by outcome |
 

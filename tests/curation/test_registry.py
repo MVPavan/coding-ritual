@@ -31,6 +31,7 @@ from curation.registry import (
 from curation.registry import traits as trait_facts
 from curation.registry.checks import ledger as checks_ledger
 from curation.registry.checks import records as record_checks
+from curation.registry.checks.ledger import add_alternative_errors, unsealed_events
 from curation.registry.record import _target_hash
 from curation.registry.views import records as record_views
 from curation.scan import catalog as scan
@@ -265,7 +266,7 @@ def test_principle_is_a_routed_file_not_a_skill_folder(
     _steps()._write_playbook(
         cfg,
         "route",
-        "---\ntrigger: Route it.\nsteps:\n  - id: route#1\n    when: always\n"
+        "---\nsteps:\n  - id: route#1\n    when: always\n"
         f'    calls: [{{to: "skill:{name}"}}]\n---\n# Route\n',
     )
 
@@ -373,12 +374,31 @@ def test_round_record_seal_and_structured_json(tmp_path: Path) -> None:
             "skill": "planning",
         }
     )
+    # An `add` dated from ADD_ALTERNATIVE_FROM cites a resolvable path:line.
+    with pytest.raises(SystemExit, match="nearest existing alternative"):
+        cli.cmd_record(cfg, _rec_ns(json=payload))
+    (cfg.repo_root / "x").write_text("the nearest alternative\n", encoding="utf-8")  # type: ignore[attr-defined]
     assert cli.cmd_record(cfg, _rec_ns(json=payload)) == 0
     _, events, errors = loaders.load_ledger(cfg)
     assert not errors and len(events) == 1
     assert events[0].id == "2026-10-14-x:001" and events[0].date  # auto id + date
-    ledger.seal(cfg, "2026-10-14-x")
+    # Sealing holds the open round's dated adds to the rule first (R2-4).
+    (cfg.repo_root / "x").rename(cfg.repo_root / "y")  # type: ignore[attr-defined]
+    seal_ns = _ns(round_command="seal", round_id="2026-10-14-x")
+    with pytest.raises(SystemExit, match="refused to seal"):
+        cli.cmd_round(cfg, seal_ns)
+    # A path spelling of the same round never slips past that check (R3-1).
+    with pytest.raises(SystemExit, match="bare round name"):
+        cli.cmd_round(cfg, _ns(round_command="seal", round_id="./2026-10-14-x"))
+    assert ledger.open_round(cfg) is not None
+    (cfg.repo_root / "y").rename(cfg.repo_root / "x")  # type: ignore[attr-defined]
+    assert cli.cmd_round(cfg, seal_ns) == 0
     assert ledger.open_round(cfg) is None
+    # Once sealed, a later edit of the cited file never re-fails the add (M5).
+    (cfg.repo_root / "x").unlink()  # type: ignore[attr-defined]
+    events = loaders.load_ledger(cfg)[1]
+    assert add_alternative_errors(cfg, events)
+    assert add_alternative_errors(cfg, unsealed_events(cfg, events)) == []
 
 
 def test_round_open_prefixes_date_without_doubling(tmp_path: Path) -> None:
@@ -584,7 +604,14 @@ def test_reusing_a_renamed_name_is_refused(
     _write_round(cfg, "2026-10-14-r", *retiring, undo)
     assert (
         cli.cmd_record(
-            cfg, _rec_ns(kind="add", subject="ours:planning", why="w", skill="planning")
+            cfg,
+            _rec_ns(
+                kind="add",
+                subject="ours:planning",
+                why="w",
+                skill="planning",
+                date="2026-10-14",
+            ),
         )
         == 0
     )
@@ -1319,23 +1346,22 @@ def test_skills_yaml_and_generated_records(
     (stray.skill_records_dir / "core" / "planning.md").write_text(text)  # type: ignore[attr-defined]
     _fails_with(stray, capsys, "core/planning.md: no skills.yaml entry generates")
 
-    # (c) two active skills in one domain · sub-stage each need a boundary
+    # (c) two active skills in one sub-stage, in any domain, each need a
+    # boundary; a principle there is another kind and needs none
     two = _baseline(tmp_path / "two")
     _write_skill(two, "slicing")
-    _write_record(two, "slicing", "engineering", "Design", "Decomposition")
+    _write_record(two, "slicing", "core", "Design", "Decomposition")
     assert cli.cmd_build(two, _ns()) == 0
     _fails_with(
-        two, capsys, "planning: shares engineering · Decomposition with slicing"
+        two, capsys, "planning: shares Design · Decomposition with skills slicing"
     )
     _write_record(
         two, "planning", "engineering", "Design", "Decomposition", boundary="P."
     )
-    _write_record(
-        two, "slicing", "engineering", "Design", "Decomposition", boundary="S."
-    )
+    _write_record(two, "slicing", "core", "Design", "Decomposition", boundary="S.")
     assert cli.cmd_build(two, _ns()) == 0
     assert cli.cmd_check(two, _ns()) == 0
-    slicing = two.skill_records_dir / "engineering" / "slicing.md"  # type: ignore[attr-defined]
+    slicing = two.skill_records_dir / "core" / "slicing.md"  # type: ignore[attr-defined]
     assert "A test skill.\n\n**Boundary:** S.\n\n<!--" in slicing.read_text()
 
     # (d) strict schema, duplicate-key-safe
@@ -2866,7 +2892,10 @@ def _steps() -> Any:
 
 def _rename(cfg: object, old: str, new: str) -> int:
     fields = {"kind": "rename", "subject": old, "skill": new, "why": "renamed"}
-    return cli.cmd_record(cfg, _rec_ns(json=json.dumps(fields)))  # type: ignore[arg-type]
+    code = cli.cmd_record(cfg, _rec_ns(json=json.dumps(fields)))  # type: ignore[arg-type]
+    if code == 0:
+        _steps()._set_status(cfg, old, "retired")  # README §3: renamed away
+    return code
 
 
 def _mend() -> str:

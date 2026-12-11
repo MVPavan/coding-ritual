@@ -2,9 +2,10 @@
 
 A playbook is `<playbooks_dir>/<name>.md`; files in its subfolders are its
 references, never playbooks. The file gives the playbook's name and path; its
-`doc:<path>` entry in `traits/ours.yaml` is the one source of its trigger, its
-own traits and its ordered steps (St2). The file holds only what an agent
-reads, so it never opens with a `---` metadata block.
+`doc:<path>` entry in `traits/ours.yaml` is the one source of its own traits
+and its ordered steps (St2), and its router line the one source of its purpose.
+The file holds only what an agent reads, so it never opens with a `---`
+metadata block.
 """
 
 from __future__ import annotations
@@ -21,8 +22,15 @@ import yaml
 from pydantic import Field, model_validator
 
 from curation.registry.config import RegistryConfig
-from curation.registry.loaders import OURS_TRAITS_FILE, is_playbook_key, load_yaml
+from curation.registry.loaders import (
+    OURS_TRAITS_FILE,
+    clean_routes,
+    is_playbook_key,
+    load_yaml,
+    router_line_in,
+)
 from curation.registry.models import StrictModel, _check_trait_ids
+from curation.registry.vocab import PLAYBOOK_PREFIX
 from curation.scan.catalog import folder_files, hash_files
 
 # A call names a unit by kind and name (St1); a reference is a load, not a call.
@@ -108,7 +116,6 @@ class Playbook(StrictModel):
 
     name: str
     path: str
-    trigger: str
     traits: list[str] = Field(default_factory=list)
     steps: list[Step]
 
@@ -197,12 +204,21 @@ def opens_with_metadata(text: str) -> bool:
     return text.split("\n", 1)[0].rstrip() == "---"
 
 
-def parse_playbook(name: str, path: str, raw: object) -> Playbook:
-    """One playbook from its entry; raises ValueError naming the problem."""
+# Entries before cr-r2pa.3.40 held a `trigger`; the router line replaced it.
+_RETIRED_ENTRY_KEYS = ("trigger",)
+
+
+def parse_playbook(
+    name: str, path: str, raw: object, *, historical: bool = False
+) -> Playbook:
+    """One playbook from its entry; raises ValueError naming the problem. A
+    `historical` entry (read at a past revision) drops keys since retired."""
     if not isinstance(raw, dict):
         raise TypeError("a playbook's entry must be a mapping")
     if "name" in raw or "path" in raw:
         raise ValueError("`name` and `path` come from the file, not the entry")
+    if historical:
+        raw = {k: v for k, v in raw.items() if k not in _RETIRED_ENTRY_KEYS}
     return Playbook.model_validate({"name": name, "path": path, **raw})
 
 
@@ -290,7 +306,7 @@ def load_playbooks(cfg: RegistryConfig) -> tuple[dict[str, Playbook], list[str]]
         rel = str(file.relative_to(cfg.repo_root))
         if opens_with_metadata(file.read_text(encoding="utf-8")):
             errors.append(
-                f"{rel}: opens with a `---` metadata block; a playbook's trigger, "
+                f"{rel}: opens with a `---` metadata block; a playbook's "
                 f"traits and steps live in its {OURS_WHERE} entry `doc:{rel}`"
             )
             continue
@@ -314,7 +330,7 @@ ChangeKind = Literal[
     "traits",
     "calls",
     "loads",
-    "trigger",
+    "purpose",
     "playbook-traits",
 ]
 
@@ -389,10 +405,15 @@ def _diff_list(before: list[str], after: list[str]) -> str:
     return " ".join(gone + came)
 
 
-def step_changes(old: Playbook | None, new: Playbook | None) -> list[StepChange]:
+def step_changes(
+    old: Playbook | None,
+    new: Playbook | None,
+    purposes: tuple[str, str] = ("", ""),
+) -> list[StepChange]:
     """Per-step changes from `old` to `new` (St3): added, removed, moved,
-    condition, traits, calls and loads changed, plus the playbook's trigger and own
-    traits. A wording edit outside these fields is no change."""
+    condition, traits, calls and loads changed, plus the playbook's purpose
+    (its router line at each side, `purposes`) and own traits. A wording edit
+    outside these fields is no change."""
     if old is None and new is None:
         return []
     if old is None or new is None:
@@ -401,10 +422,8 @@ def step_changes(old: Playbook | None, new: Playbook | None) -> list[StepChange]
         assert book is not None
         return [StepChange(kind=kind, step=s.id, detail=s.when) for s in book.steps]
     changes: list[StepChange] = []
-    if old.trigger != new.trigger:
-        changes.append(
-            StepChange(kind="trigger", step=new.name, detail=f"{new.trigger}")
-        )
+    if purposes[0] != purposes[1]:
+        changes.append(StepChange(kind="purpose", step=new.name, detail=purposes[1]))
     if set(old.traits) != set(new.traits):
         changes.append(
             StepChange(
@@ -550,6 +569,28 @@ def playbook_at(cfg: RegistryConfig, name: str, rev: str | None) -> Playbook | N
             if opens_with_metadata(text):
                 raise ValueError("opens with a `---` metadata block")
             raise ValueError(f"no {OURS_WHERE} entry `doc:{rel}`")
-        return parse_playbook(name, rel, raw)
+        return parse_playbook(name, rel, raw, historical=rev is not None)
     except Exception as exc:
         raise SystemExit(f"{rel} at {rev or 'the working tree'}: {exc}") from exc
+
+
+def purpose_at(cfg: RegistryConfig, name: str, rev: str | None) -> str:
+    """The playbook's router line at git revision `rev` (the working tree when
+    None): its one purpose text; empty when it has none there."""
+    unit = f"{PLAYBOOK_PREFIX}{name}"
+    router_rel = cfg.router_path.relative_to(cfg.repo_root).as_posix()
+    routes_rel = posixpath.join(posixpath.dirname(router_rel), "routes.md")
+    if rev is None:
+        router_file = cfg.repo_root / router_rel
+        routes_file = cfg.repo_root / routes_rel
+        router = (
+            router_file.read_text(encoding="utf-8") if router_file.is_file() else ""
+        )
+        routes = (
+            routes_file.read_text(encoding="utf-8") if routes_file.is_file() else ""
+        )
+    else:
+        _verify_commit(cfg, rev)
+        router = _git_show(cfg, rev, _paths_at_revision(cfg, router_rel)) or ""
+        routes = _git_show(cfg, rev, _paths_at_revision(cfg, routes_rel)) or ""
+    return router_line_in(router, clean_routes(routes) if routes else "", unit)

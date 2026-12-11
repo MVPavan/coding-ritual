@@ -12,6 +12,8 @@ status: active
 
 Survey a named area or codebase for evidence-backed architecture improvements and recommend them, changing nothing; one interface or module decision is codebase-design.
 
+**Boundary:** Surveys a named area or codebase for evidence-backed architecture improvements and recommends them, changing nothing; one interface or module decision is codebase-design, and pruning stale Git worktrees is the worktree-cleanup playbook.
+
 <!-- registry:generated traits -->
 - `scope-by-evidence`: Scope the audit to a named module or pain point, otherwise to the hot spots in recent change history. (Also weighs actual maintenance and test friction when choosing areas.)
 - `friction-signals`: Surface architectural friction that current code actually supports rather than speculative smells.

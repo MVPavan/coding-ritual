@@ -16,6 +16,7 @@ from curation.registry.models import (
     Event,
     Frontmatter,
     OursTraitEntry,
+    OwnerEntry,
     Report,
     RoundHeader,
     SharingEntry,
@@ -23,7 +24,12 @@ from curation.registry.models import (
     TraitDefinition,
     UpstreamTraitEntry,
 )
-from curation.registry.vocab import _SLUG_RE, _TRAIT_ID_RE, PRINCIPLE_PREFIX
+from curation.registry.vocab import (
+    _SLUG_RE,
+    _TRAIT_ID_RE,
+    PLAYBOOK_PREFIX,
+    PRINCIPLE_PREFIX,
+)
 
 _FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}(?=[^`]*$)|~{3,})")
 
@@ -195,6 +201,39 @@ def load_skills(cfg: RegistryConfig) -> tuple[dict[str, SkillEntry], list[str]]:
     return out, errors
 
 
+OWNERS_FILE = "owners.yaml"
+
+
+def load_owners(cfg: RegistryConfig) -> tuple[dict[str, OwnerEntry], list[str]]:
+    """Parse `owners.yaml`: sub-stage owners that are not units; absent means
+    empty (README §2)."""
+    path = cfg.registry_dir / OWNERS_FILE
+    if not path.is_file():
+        return {}, []
+    try:
+        raw = load_yaml(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        return {}, [f"{OWNERS_FILE}: {exc}"]
+    if raw is None:
+        return {}, []
+    if not isinstance(raw, dict):
+        return {}, [f"{OWNERS_FILE}: top level must be a mapping"]
+    out: dict[str, OwnerEntry] = {}
+    errors: list[str] = []
+    for label, body in raw.items():
+        try:
+            out[str(label)] = OwnerEntry.model_validate(body)
+        except Exception as exc:  # noqa: BLE001 - surfaced as a validation error
+            errors.append(f"{OWNERS_FILE}: {label}: {exc}")
+            continue
+        for rel in out[str(label)].paths:
+            target = (cfg.repo_root / rel).resolve()
+            root = cfg.repo_root.resolve()
+            if target == root or not target.is_relative_to(root) or not target.exists():
+                errors.append(f"{OWNERS_FILE}: {label}: no such path {rel!r}")
+    return out, errors
+
+
 def _load_trait_keyed[M: SharingEntry](
     path: Path, model: type[M]
 ) -> tuple[dict[str, M], list[str]]:
@@ -235,12 +274,34 @@ def principle_names(cfg: RegistryConfig) -> set[str]:
     return {f"{PRINCIPLE_PREFIX}{p.stem}" for p in cfg.principles_dir.glob("*.md")}
 
 
+def playbook_unit_names(cfg: RegistryConfig) -> set[str]:
+    """Each playbook's unit name, `playbook-<stem>`, from the files directly in
+    `playbooks_dir` (its subfolders hold references, not units)."""
+    return {f"{PLAYBOOK_PREFIX}{p.stem}" for p in cfg.playbooks_dir.glob("*.md")}
+
+
 def unit_file(cfg: RegistryConfig, name: str) -> Path:
-    """The file that defines a `skills.yaml` entry: a principle's own file, or a
-    skill's `SKILL.md`."""
+    """The file of a unit a `skill:<name>` call or a plain ledger name may
+    target: a principle's own file, or a skill's `SKILL.md`. A playbook's
+    placement key is never such a name; see `placement_file`."""
     if name.startswith(PRINCIPLE_PREFIX):
         return cfg.principles_dir / f"{name.removeprefix(PRINCIPLE_PREFIX)}.md"
     return cfg.skills_dir / name / "SKILL.md"
+
+
+def placement_file(cfg: RegistryConfig, name: str) -> Path:
+    """The file a `skills.yaml` entry places: `unit_file`, or for a
+    `playbook-<name>` key the playbook file."""
+    if name.startswith(PLAYBOOK_PREFIX):
+        return cfg.playbooks_dir / f"{name.removeprefix(PLAYBOOK_PREFIX)}.md"
+    return unit_file(cfg, name)
+
+
+def playbook_holder(cfg: RegistryConfig, name: str) -> str:
+    """A `playbook-<name>` key's ledger and trait identity, `doc:<path>`,
+    whether or not the file still exists (README §4b)."""
+    path = placement_file(cfg, name).relative_to(cfg.repo_root)
+    return f"doc:{path.as_posix()}"
 
 
 def _unfenced_lines(text: str) -> list[str]:
@@ -271,42 +332,59 @@ def routes_text(cfg: RegistryConfig) -> str:
     path = cfg.router_path.parent / "routes.md"
     if not path.is_file():
         return ""
-    text = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8"), flags=re.DOTALL)
+    return clean_routes(path.read_text(encoding="utf-8"))
+
+
+def clean_routes(text: str) -> str:
+    """`routes.md` text with comments and fenced examples removed."""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
     return "\n".join(_unfenced_lines(text)) + "\n"
 
 
-def _principle_situation(cfg: RegistryConfig, name: str) -> str:
-    """A principle's situation: its line in the router's live `## Principles`
-    section or in `routes.md`, the only copy (unit-kinds P1). Comments and
-    fenced examples route nothing, as in the catalog check. Empty when neither
-    has one."""
-    stem = re.escape(name.removeprefix(PRINCIPLE_PREFIX))
-    entry = re.compile(rf"- `principles/{stem}\.md`:\s*(.+)")
-    if cfg.router_path.is_file():
-        text = re.sub(
-            r"<!--.*?-->",
-            "",
-            cfg.router_path.read_text(encoding="utf-8"),
-            flags=re.DOTALL,
-        )
-        in_section = False
-        for line in _unfenced_lines(text):
-            if line.startswith("## "):
-                in_section = line[3:].strip() == "Principles"
-            elif in_section and (found := entry.fullmatch(line.rstrip())):
-                return " ".join(found.group(1).split())
-    for line in routes_text(cfg).splitlines():
+# A unit's router section: principles and playbooks each have one line there.
+_ROUTER_SECTIONS = {
+    PRINCIPLE_PREFIX: ("principles", "Principles"),
+    PLAYBOOK_PREFIX: ("playbooks", "Playbooks"),
+}
+
+
+def router_line_in(router: str, routes: str, name: str) -> str:
+    """A principle's or playbook's line in the router text's live section
+    (`## Principles` or `## Playbooks`) or in the routes text, the only copy of
+    its purpose (unit-kinds P1). Comments and fenced examples route nothing, as
+    in the catalog check. Empty when neither has one or `name` is a skill."""
+    prefix = next((p for p in _ROUTER_SECTIONS if name.startswith(p)), None)
+    if prefix is None:
+        return ""
+    folder, section = _ROUTER_SECTIONS[prefix]
+    stem = re.escape(name.removeprefix(prefix))
+    entry = re.compile(rf"- `{folder}/{stem}\.md`:\s*(.+)")
+    in_section = False
+    for line in _unfenced_lines(re.sub(r"<!--.*?-->", "", router, flags=re.DOTALL)):
+        if line.startswith("## "):
+            in_section = line[3:].strip() == section
+        elif in_section and (found := entry.fullmatch(line.rstrip())):
+            return " ".join(found.group(1).split())
+    for line in routes.splitlines():
         if found := entry.fullmatch(line.rstrip()):
             return " ".join(found.group(1).split())
     return ""
 
 
+def router_line(cfg: RegistryConfig, name: str) -> str:
+    """`router_line_in` over the working tree's router and `routes.md`."""
+    router = (
+        cfg.router_path.read_text(encoding="utf-8") if cfg.router_path.is_file() else ""
+    )
+    return router_line_in(router, routes_text(cfg), name)
+
+
 def skill_description(cfg: RegistryConfig, skill: str) -> str:
     """A skill's `description` from its `SKILL.md` frontmatter, or a principle's
-    situation from the router, whitespace-collapsed; empty when absent or
+    or playbook's router line, whitespace-collapsed; empty when absent or
     unreadable."""
-    if skill.startswith(PRINCIPLE_PREFIX):
-        return _principle_situation(cfg, skill)
+    if skill.startswith((PRINCIPLE_PREFIX, PLAYBOOK_PREFIX)):
+        return router_line(cfg, skill)
     path = unit_file(cfg, skill)
     if not path.is_file():
         return ""

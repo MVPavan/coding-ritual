@@ -20,6 +20,6 @@
    If the fix drops a trait we adopted from upstream, the `update` event
    lists that upstream trait in `withdraws`; an upstream ruling never removes
    it for us. A playbook's trait list is in its own `traits/ours.yaml` entry
-   (`doc:<its path>`, with its trigger and steps, no `tree_hash`), and
+   (`doc:<its path>`, with its steps, no `tree_hash`), and
    `record` stores its hash on an `update` of `doc:<its path>`
    (`harness_lifecycle/registry/README.md` §4b).
