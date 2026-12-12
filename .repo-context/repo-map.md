@@ -1,19 +1,18 @@
 # Repository Map
 
-Coding Ritual builds reusable agent harnesses, curates reference patterns, and
-implements a Python workflow interpreter. `AGENTS.md` owns policy;
-`.repo-context/docs-index.md` routes task-specific reading.
+Coding Ritual builds reusable agent harnesses and curates reference patterns.
+`AGENTS.md` owns policy; `.repo-context/docs-index.md` routes task-specific
+reading.
 
 | Area | Start here |
 |---|---|
 | Shared guidance and vocabulary | `.repo-context/` |
 | Skills | `.agents/skills/` (the real skill tree; `.claude/skills` is a link to it); handoffs to other agents use the `delegation` skill's roles, not agent definitions |
 | Runtime integrations | `.claude/` hooks/settings; `.codex/` configuration, agents and hooks; `.agents/` skills and settings |
-| Interpreter and tests | `workflow_interpreter/`, `tests/` |
-| Graphs and runtime examples | `workflows/`, `config/` |
+| Curation code and tests | `curation/`, `tests/` |
 | Specs and decisions | `docs/specs/`, `docs/adr/`, `docs/decisions/` |
 | Interview outputs (`grilling`) | `docs/interviews/` |
-| Verification and session tooling | `scripts/` |
+| Codex remote-control notes | `scripts/` |
 | Reference curation | `harness_lifecycle/`, `harness_learnings/` |
 | Task state and lifecycle | `.beads/` (data, config, hooks); policy in the `beads` skill |
 | Temporary artifacts | `scratchpad/` (gitignored) |

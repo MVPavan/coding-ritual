@@ -3,6 +3,9 @@
 Recorded decisions. Do not re-litigate or silently undo one — supersede it with
 a new ADR that says what changed and why.
 
+ADRs 0001–0006 document the retired `workflow_interpreter`; they are kept as a
+historical archive.
+
 | ADR | Decision | Status |
 |---|---|---|
 | [0001](0001-allowed-paths-is-advisory.md) | `allowed_paths` is a disclosure exemption, not a containment bound; detection now, prevention gated on automatic multi-tick execution | Accepted |

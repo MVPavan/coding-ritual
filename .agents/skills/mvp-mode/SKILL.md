@@ -81,10 +81,9 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
   integration-repair commits, and the babysit playbook pushes a verified thread
   fix to the pull request's branch for that pull request's own reviewer (the
   shipping playbook still requires an independent verdict on the current tree
-  before merge)—and generated tracker/workflow bookkeeping (`tracker` renders,
-  Beads exports, `.wf/export/` and a newly minted `.wf/repo-id`) handed off by
-  the plan playbook or the implement playbook (contractor or workstream mode) is
-  exempt from separate review.
+  before merge)—and generated tracker bookkeeping (`tracker` renders and Beads
+  exports) handed off by the plan playbook or the implement playbook (workstream
+  mode) is exempt from separate review.
   No roster entry for a needed role: dispatch nothing for that role until the
   owner writes it (`delegation`'s Roster).
 - Inside a delegated task, route to skills and principles only and never start

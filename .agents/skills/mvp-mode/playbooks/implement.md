@@ -32,9 +32,9 @@ pre-existing edits are not automatically part of the task.
 
 | Request | Scope |
 |---|---|
-| Explicit run-all-remaining-phases request or `/implement all phases` | Workstream; step 8 reads `implement/workstream-mode.md` |
+| Explicit run-all-remaining-phases request or `/implement all phases` | Workstream; step 7 reads `implement/workstream-mode.md` |
 | Spec with no tickets or no blocking edges | `to-roadmap` (several phases) or `to-plan` then `tracker` (one phase) |
-| Implement a spec as a whole, its tickets in Beads with blocking edges | Spec; steps 3 and 9 read `implement/spec-run.md`. An explicit workstream request, a named phase or a bounded task keeps its own scope. A spec seeded as a workstream (epics anchored on a roadmap) runs under the Workstream or Phase scope: say which request is due and ask nothing else. A spec whose tickets are one epic with stages and edges runs here if its work is significant, else as Task in the current checkout |
+| Implement a spec as a whole, its tickets in Beads with blocking edges | Spec; steps 3 and 8 read `implement/spec-run.md`. An explicit workstream request, a named phase or a bounded task keeps its own scope. A spec seeded as a workstream (epics anchored on a roadmap) runs under the Workstream or Phase scope: say which request is due and ask nothing else. A spec whose tickets are one epic with stages and edges runs here if its work is significant, else as Task in the current checkout |
 | Execute a named roadmap phase | Phase |
 | Task, standalone plan, or single-phase epic | Task, in the current checkout with no worktree |
 | A bead with acceptance and no plan | Task; the bead is the packet |
@@ -51,7 +51,7 @@ A step whose scope does not apply stays in the list as `skip: <reason>`.
 
 Units that will span sessions but have no beads get them from `tracker` first
 (step 4's child rule says the same). For Phase or Workstream scope, find each
-phase's epic with `tracker` (its lookup and defect rule) before step 6 or step 8.
+phase's epic with `tracker` (its lookup and defect rule) before step 6 or step 7.
 
 ## 3. Spec setup
 
@@ -122,10 +122,8 @@ final review. Invoke `review` for each independent review.
 
 ## 6. Phase loop
 
-For Phase scope, and for each phase step 8 selects. Inside this loop, "step N"
-names the loop's own numbered steps. When `implement/contractor.md` exists, this
-project has a stage contractor: run steps 1 and 2 here, then that file's steps in
-place of steps 3 and 4.
+For Phase scope, and for each phase step 7 selects. Inside this loop, "step N"
+names the loop's own numbered steps.
 
 1. Resolve the supplied or unambiguous roadmap and read this phase's deliverables,
    spec references, acceptance, risk and exit criterion. Find the phase's epic with
@@ -144,12 +142,7 @@ place of steps 3 and 4.
 4. **Close:** reclaim the phase if step 3 released it, run the roadmap exit
    criterion, then close by `tracker`'s close gate with its evidence.
 
-## 7. Child workflows
-
-For parallel independent graphs, only when `implement/contractor.md` exists: follow
-its Child workflows section. Otherwise this step is `skip: no child workflows`.
-
-## 8. Workstream walk
+## 7. Workstream walk
 
 Workstream scope only: an explicit request to run the remaining phases or
 `/implement all phases`. Read `implement/workstream-mode.md` and follow its
@@ -159,13 +152,13 @@ only when the invocation covers it (`implement/workstream-mode.md` walk step 4
 says what does); when it does not, or the user said not to
 commit, stop at that phase's end with the handoff (Stopped, no commit authority).
 
-## 9. Spec finish
+## 8. Spec finish
 
 Spec scope, after its tickets: run `implement/spec-run.md` steps 8-10, the tip
 merge and its checks, the report, and the cleanup. The merges stay this step's
 own actions, since `land` makes no merge.
 
-## 10. Close out
+## 9. Close out
 
 On every exit, finished or stopped. Close finished beads with evidence and
 material limitations in `--reason`; create follow-up work for discoveries outside
@@ -175,11 +168,11 @@ review rounds, evidence, snapshot labels, finding dispositions) so a later
 session resumes from it. On Spec scope, report the worktree path and the run record's path as the recovery
 pointer.
 
-## 11. Land
+## 10. Land
 
-Only when finished and verified, after step 10, with this run's changes still
+Only when finished and verified, after step 9, with this run's changes still
 uncommitted: invoke `land`. No stopped or unverified path lands. Every commit in
-this playbook goes through `land` (steps 4, 6, 8 and here); `land` refuses
+this playbook goes through `land` (steps 4, 6, 7 and here); `land` refuses
 unverified work and, without commit authority, returns a commit plan.
 
 ## Reply
@@ -192,8 +185,8 @@ unverified work and, without commit authority, returns a commit plan.
 - **Changed, verification incomplete:** a required check or independent review
   could not run (dispatch or its environment unavailable). The units changed and
   verified, the checks run, the requirement still missing and why, the evidence
-  it still needs, and where the work is preserved; its beads stay open, step 10
-  runs and step 11 does not.
+  it still needs, and where the work is preserved; its beads stay open, step 9
+  runs and step 10 does not.
 - **Stopped, no commit authority:** the stage, phase or tickets, the files, the
   checks, and the commits or merges due.
 - **Stopped, failure:** the attempt log and the failed gate (a stage, a phase

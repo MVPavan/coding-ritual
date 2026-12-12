@@ -12,7 +12,7 @@ Archived research is evidence, not operating policy.
 | Python conventions; ledger format | `.repo-context/coding-style.md` |
 | Checks and prerequisites | `.repo-context/verification.md` |
 | Checks an unattended run makes before every commit | `.repo-context/commit-gate.toml` |
-| Architecture/contracts | `.repo-context/invariants.md`, `docs/adr/README.md` |
+| Architecture/contracts | `.repo-context/invariants.md`; `docs/adr/README.md` (historical: the retired workflow interpreter) |
 | Investigation | Search `.repo-context/learnings.md`; open matching evidence |
 | Answering why with the `why` skill, or adding an outside system | `.repo-context/evidence-sources.md` |
 | Grilling summaries and questionnaires, saved or looked up | `docs/interviews/` (`README.md`) |
@@ -27,9 +27,6 @@ Archived research is evidence, not operating policy.
 
 | Need | Source |
 |---|---|
-| Interpreter behavior | `docs/specs/workflow-interpreter.md`; relevant accepted ADRs |
-| Graph authoring | `workflows/README.md` |
-| Build-loop enforcement | `docs/graph-loops/build-loop-tdd-enforcement.md` |
 | Codex remote-control daemon (`codex-rc` systemd unit) | `scripts/README.md` |
 | Harness design | `harness_learnings/coding-harness-best-practices.md` |
 | Cross-runtime collaboration | `harness_learnings/claude-codex-collaboration.md` |
@@ -41,16 +38,10 @@ Archived research is evidence, not operating policy.
 | Reference comparisons | `harness_learnings/harness-patterns-by-capability.md`, `harness_learnings/reference-harness-repos.md` |
 | Publication and installation | `docs/usage/mvp-plugin.md`; initialized plugin's README |
 | Beads → GitHub mirror: activation, daily use, recovery | `docs/usage/bead-mirror.md` (draft until the live trial); `docs/workstreams/beads-github-mirror/roadmap.md` |
-| Workflow coordination spec | `docs/specs/2026-09-11-workflow-coordination.md` |
-| Contractor implementation status and gates | `docs/workstreams/agent-bridge/state.md`, `docs/workstreams/agent-bridge/roadmap.md` |
-| Run ledger design and slices | `docs/workstreams/run-ledger/roadmap.md` |
-| Store and tracker seam cutover record | `docs/workstreams/store-restructure/roadmap.md`, `docs/workstreams/store-restructure/release-note.md` |
-| Ledger-only record store and tracker port decision | `docs/adr/0006-ledger-only-record-store.md` |
 | Orchestration reference research | `docs/research/codebases/cli-agent-orchestrator/luna-exploration.md`, `docs/research/codebases/metaswarm/luna-exploration.md` |
 | Herdr and Orca comparison | `docs/research/codebases/comparison-herdr-orca.md` |
 | Past decisions | `docs/decisions/INDEX.md` |
 | Outside answers | `docs/research/<area>/<topic>/` |
-| Model catalog design | `docs/workstreams/model-catalog/design.md` |
 
 External inventories for `/codebase-research` live in
 `harness_lifecycle/catalogs/<repo>.json`. Historical adoption, code-intelligence,

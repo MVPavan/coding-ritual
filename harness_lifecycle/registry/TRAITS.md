@@ -666,7 +666,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `playbook-exit`: End every playbook run, finished or stopped early, by running its closeout and then giving the reply its contract names for that exit.
 - `legacy-entrypoint-flagging`: Flag thin aliases and retired workflows so their retired steps are not recommended as automatic.
 - `catalog-trust-boundary`: Treat the generated skill catalog as canonical but not proof, verifying actual runtime discovery before relying on availability.
-- `per-unit-review-gate-mechanical-exempt`: Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker/workflow bookkeeping handed off by plan or implement in contractor or workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes.
+- `per-unit-review-gate-mechanical-and-tracker-exempt`: Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker bookkeeping, tracker renders and Beads exports, handed off by plan or by implement in workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes.
 - `explorer-when-flooding`: At top level, read what you need to scope and brief yourself, and send exploration to a read-only explorer only when broad discovery would flood your context.
 - `brief-carries-found-facts`: Put the facts the coordinator already found into the worker's brief so the worker does not re-find them.
 
@@ -1642,7 +1642,6 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 
 #### doc:.repo-context/verification.md
 - `checks-by-changed-material`: Select the checks to run from a table keyed by the kind of material changed, classing each file by the component it exercises rather than the directory it sits in.
-- `docs-only-suite-exemption`: Let a documentation-only change skip one named component's heavyweight test suite while every other applicable check still runs.
 - `claim-evidence-table`: Hold each kind of completion claim to a fixed table naming the evidence that proves it and the tempting proxy that does not.
 - `partial-verification-report`: When an end-to-end check is out of reach, report the result as partial in three parts: what was verified, what needs a human check, and why.
 - `diff-whitespace-check`: Run git diff --check on every change to catch whitespace errors and leftover conflict markers.
@@ -1944,8 +1943,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `bounded-fix-loop`: Group compatible confirmed findings into one fix unit, re-review only the delta plus any breakage it caused, adjudicate every round, and treat a small fixed count of completed fix/re-review rounds as a ceiling rather than a target.
 - `scope-base-review-package`: Review uncommitted working-tree and untracked changes against a recorded base revision by passing the authorized owned-path list, never attributing a baseline-dirty file's whole diff to the task.
 - `delegated-report-recovery`: Interpret each delegated worker's status (done, done-with-concerns, needs-context, blocked) and recover by supplying context, splitting, debugging or replanning, since bare repetition is not recovery.
-- `phase-loop`: Resolve the roadmap phase's single epic, drive ready stages to closure (stages with units through the Task loop, the others through the contractor that owns their execution), and refresh and commit the bookkeeping before each contractor call, stopping without commit authority.
-- `child-workflows`: Run independent graphs as admitted child workflows where collection is evidence and landing goes through the contractor, not automatic result binding.
+- `phase-loop-task-only`: Resolve the roadmap phase's single epic, drive every ready stage to closure through the Task loop, render tracking and refresh the Beads export after each stage where authorized, and close the phase only after every stage closes and its roadmap exit criterion passes.
 - `workstream-mode`: Run remaining phases in order only on explicit opt-in, with per-phase tracking refresh and commits only when the invocation covers them, stopping at the phase end when it does not.
 - `context-recovery`: Stay in context while useful and, before compacting or handing off, persist scope, decisions and next work to the ledger, tracker and Git, then rebuild from those rather than from a summary.
 - `pre-report-base-merge`: Before reporting done, merge the base branch's tip into the integration branch and rerun the checks; without commit authority, report that merge as due.
@@ -10079,9 +10077,12 @@ Show the judge each candidate under its path label.
 #### `per-unit-review-gate`
 Before a retained non-trivial unit is accepted, closed, called finished or landed, give it one fresh review from another model family (or one the owner accepts) briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; a playbook whose owner ruling names one feature-level review in place of its units' reviews (autopilot-full) runs that review instead.
 
+#### `per-unit-review-gate-mechanical-and-tracker-exempt`
+Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker bookkeeping, tracker renders and Beads exports, handed off by plan or by implement in workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes.
+- ours: `mvp-mode`
+
 #### `per-unit-review-gate-mechanical-exempt`
 Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker/workflow bookkeeping handed off by plan or implement in contractor or workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes.
-- ours: `mvp-mode`
 
 #### `phase-todos`
 Open a task list with one item per phase before beginning.
@@ -15360,7 +15361,6 @@ Validate the paths and links changed by a documentation edit.
 
 #### `docs-only-suite-exemption`
 Let a documentation-only change skip one named component's heavyweight test suite while every other applicable check still runs.
-- `doc:.repo-context/verification.md`
 
 #### `doctor-at-fixed-points`
 Run the doctor check before the first drive, on each fresh session and after any failed drive, resetting or relaunching where it cannot see the fault.
@@ -17714,7 +17714,6 @@ Stop any loop of runs after a few tries and hand it to a person, labelled as wai
 
 #### `child-workflows`
 Run independent graphs as admitted child workflows where collection is evidence and landing goes through the contractor, not automatic result binding.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
 
 #### `close-gate`
 Close a phase only when it has at least one stage, every stage is closed, and its roadmap exit criterion has run with evidence recorded.
@@ -17852,6 +17851,9 @@ Find a phase's single epic by its roadmap anchor and bracketed phase-id title, t
 
 #### `phase-loop`
 Resolve the roadmap phase's single epic, drive ready stages to closure (stages with units through the Task loop, the others through the contractor that owns their execution), and refresh and commit the bookkeeping before each contractor call, stopping without commit authority.
+
+#### `phase-loop-task-only`
+Resolve the roadmap phase's single epic, drive every ready stage to closure through the Task loop, render tracking and refresh the Beads export after each stage where authorized, and close the phase only after every stage closes and its roadmap exit criterion passes.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
 
 #### `question-duplicate-runs`

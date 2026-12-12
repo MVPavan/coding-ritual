@@ -1,8 +1,7 @@
 # Verification
 
 Choose checks by what changed, from the table below. A file belongs to the
-component it exercises, not to its directory. Documentation-only edits do not
-require the interpreter suite.
+component it exercises, not to its directory.
 
 This repository has no CI; these checks are its local gate.
 
@@ -34,7 +33,6 @@ human check / Why.
 | Beads | `bd ready` or `bd list` succeeds; keep `.beads/issues.jsonl` current per the `beads` skill (`references/usage.md` §15) |
 | Skills | `uv run python .claude/scripts/skill-catalog.py --check` validates catalog, pointers and invocation metadata; `--write` regenerates them |
 | The Codex view: `.codex/`, a hook that `.codex/hooks/` shares, or the skill links | `uv run python .claude/scripts/sync-codex.py --check`; `--write` repairs drift |
-| Interpreter: `workflow_interpreter/`, anything that runs or verifies it (`scripts/verify-feature.sh`, `scripts/review-checks.sh`, `scripts/checks/`), and the tests of either | The five-stage host gate in `docs/usage/interpreter-gate.md`, which carries the repository's Ruff and mypy options. The per-language rows above still apply. |
 
 **Dangerous-commands hook.** After changing
 `.claude/hooks/block-dangerous-commands.sh`, prove it still blocks, not just

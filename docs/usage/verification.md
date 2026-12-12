@@ -1,5 +1,7 @@
 # Verification inside a workflow task
 
+> **Historical (retired `workflow_interpreter`):** This document describes node verification, `$WF_ARTIFACT_DIR`, `$WF_SCRATCH_DIR`, and `build-loop` verdict routes for the retired first-party workflow interpreter (removed in `cr-0cr1`). For active repository verification checks, see [`.repo-context/verification.md`](../../.repo-context/verification.md).
+
 The node verdict is a claim. Before returning it, complete the assigned source
 or review work and run available supported local checks. The engine runs the
 full declared HOST verification after return; it remains mandatory and gates

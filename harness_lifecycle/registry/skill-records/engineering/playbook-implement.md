@@ -33,8 +33,7 @@ settled work to build (a request to run or build from a named plan, phase, bead 
 - `bounded-fix-loop`: Group compatible confirmed findings into one fix unit, re-review only the delta plus any breakage it caused, adjudicate every round, and treat a small fixed count of completed fix/re-review rounds as a ceiling rather than a target.
 - `scope-base-review-package`: Review uncommitted working-tree and untracked changes against a recorded base revision by passing the authorized owned-path list, never attributing a baseline-dirty file's whole diff to the task.
 - `delegated-report-recovery`: Interpret each delegated worker's status (done, done-with-concerns, needs-context, blocked) and recover by supplying context, splitting, debugging or replanning, since bare repetition is not recovery.
-- `phase-loop`: Resolve the roadmap phase's single epic, drive ready stages to closure (stages with units through the Task loop, the others through the contractor that owns their execution), and refresh and commit the bookkeeping before each contractor call, stopping without commit authority.
-- `child-workflows`: Run independent graphs as admitted child workflows where collection is evidence and landing goes through the contractor, not automatic result binding.
+- `phase-loop-task-only`: Resolve the roadmap phase's single epic, drive every ready stage to closure through the Task loop, render tracking and refresh the Beads export after each stage where authorized, and close the phase only after every stage closes and its roadmap exit criterion passes.
 - `workstream-mode`: Run remaining phases in order only on explicit opt-in, with per-phase tracking refresh and commits only when the invocation covers them, stopping at the phase end when it does not.
 - `context-recovery`: Stay in context while useful and, before compacting or handing off, persist scope, decisions and next work to the ledger, tracker and Git, then rebuild from those rather than from a summary.
 - `pre-report-base-merge`: Before reporting done, merge the base branch's tip into the integration branch and rerun the checks; without commit authority, report that merge as due.
@@ -61,6 +60,7 @@ settled work to build (a request to run or build from a named plan, phase, bead 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-12` **update** (2026-12-12-remove-workflow-interpreter:002): Bead cr-0cr1 (2026-12-12): remove the retired contractor extension (implement/contractor.md deleted with the workflow interpreter) and the Child workflows step…
 - `2026-12-12` **update** (2026-12-12-review-gate-trivial-decouple:007): Owner ruling (cr-r2pa.3.37, 2026-12-12): point generated-bookkeeping land calls in implement/contractor.md and implement/workstream-mode.md (rendered tracking,…
 - `2026-12-11` **update** (2026-12-11-adlc-placement:012): Placed as playbook-implement at engineering · Building · Implementation; secondary Coordination (ADLC change 1): its outcome is settled work built (plan, phase…
 - `2026-12-10` **update** (2026-12-10-review-gate-wiring-r2:002): cr-r2pa.3.38 recheck Unit 3 finding 2: implement/contractor.md step 5 checks, before each contractor call, that the configured graph's role bindings put the re…

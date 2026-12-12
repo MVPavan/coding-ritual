@@ -78,33 +78,6 @@ when = [".claude/hooks/bead-mirror.py", "tests/mirror/*"]
 command = ["uv", "run", "--frozen", "python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/mirror"]
 env = { PYTHONDONTWRITEBYTECODE = "1" }
 
-# The interpreter's five-stage host gate (docs/usage/interpreter-gate.md), one stage per check.
-[[project]]
-name = "interpreter gate: lint and format"
-when = ["workflow_interpreter/*", "scripts/verify-feature.sh", "scripts/review-checks.sh", "scripts/checks/*", "tests/test_*", "tests/_*", "tests/conftest.py", "tests/acceptance/*", "tests/fixtures/*"]
-command = ["sh", "-c", "uv run --frozen ruff check --no-cache workflow_interpreter/ tests/ && uv run --frozen ruff format --check --no-cache workflow_interpreter/ tests/"]
-
-[[project]]
-name = "interpreter gate: types (mypy --strict)"
-when = ["workflow_interpreter/*", "scripts/verify-feature.sh", "scripts/review-checks.sh", "scripts/checks/*", "tests/test_*", "tests/_*", "tests/conftest.py", "tests/acceptance/*", "tests/fixtures/*"]
-command = ["uv", "run", "--frozen", "mypy", "--strict", "--explicit-package-bases", "workflow_interpreter/"]
-env = { MYPYPATH = "." }
-
-[[project]]
-name = "interpreter gate: non-live suite"
-when = ["workflow_interpreter/*", "scripts/verify-feature.sh", "scripts/review-checks.sh", "scripts/checks/*", "tests/test_*", "tests/_*", "tests/conftest.py", "tests/acceptance/*", "tests/fixtures/*"]
-command = ["uv", "run", "--frozen", "pytest", "-q", "-p", "no:cacheprovider", "-m", "not bd and not live"]
-
-[[project]]
-name = "interpreter gate: Beads integration"
-when = ["workflow_interpreter/*", "scripts/verify-feature.sh", "scripts/review-checks.sh", "scripts/checks/*", "tests/test_*", "tests/_*", "tests/conftest.py", "tests/acceptance/*", "tests/fixtures/*"]
-command = ["uv", "run", "--frozen", "pytest", "-q", "-p", "no:cacheprovider", "-m", "bd"]
-
-[[project]]
-name = "interpreter gate: process and sandbox suite"
-when = ["workflow_interpreter/*", "scripts/verify-feature.sh", "scripts/review-checks.sh", "scripts/checks/*", "tests/test_*", "tests/_*", "tests/conftest.py", "tests/acceptance/*", "tests/fixtures/*"]
-command = ["uv", "run", "--frozen", "pytest", "-q", "-p", "no:cacheprovider", "-m", "proc"]
-
 # ---- manual checks: judgement no script gives; do them from verification.md ----
 
 [[manual]]

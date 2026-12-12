@@ -64,7 +64,7 @@ amend or rewrite, and no work destroyed. Being asked to pause grants no authorit
    establish from its bead or a stable pointer to the work, such as its plan or trail, that it
    describes this same work. A matching `identity:` line alone does not, since two works can
    share a date and short name. Otherwise leave the file and take a distinct name for this work.
-   With `implement` running, also persist as its closeout (step 10) and
+   With `implement` running, also persist as its closeout (step 9) and
    `implement/workstream-mode.md` ("Context and recovery") say. A failed `bd` write falls back
    to the file, which says so, and so does the reply.
 

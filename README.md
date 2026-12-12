@@ -2,8 +2,7 @@
 
 This repo is a workspace for building and maintaining reusable agent harnesses
 (Claude Code + Codex), studying strong reference harness repos, and keeping the
-resulting learnings in one place. It also contains the first-party Python
-workflow interpreter and its tests.
+resulting learnings in one place.
 
 ## Main Areas
 

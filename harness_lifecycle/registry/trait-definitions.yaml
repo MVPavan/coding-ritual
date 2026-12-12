@@ -1040,6 +1040,11 @@ per-unit-review-gate-mechanical-exempt:
   placement: {domain: core, stage: X, substage: Coordination}
   distinct_from: [per-unit-review-gate, cross-family-review]
   note: "per-unit-review-gate exempts trivial work under the local-vs-delegated rule; this decouples review from triviality and exempts only purely mechanical edits that alter no behaviour, structure, tests, config or instructions. cross-family-review sets only who may review."
+per-unit-review-gate-mechanical-and-tracker-exempt:
+  definition: "Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker bookkeeping, tracker renders and Beads exports, handed off by plan or by implement in workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [per-unit-review-gate-mechanical-exempt, per-unit-review-gate, cross-family-review]
+  note: "per-unit-review-gate-mechanical-exempt also exempts workflow bookkeeping (a contractor mode and its run-ledger exports); this exempts only generated tracker bookkeeping from plan or implement workstream mode. per-unit-review-gate exempts trivial work under the local-vs-delegated rule. cross-family-review sets only who may review."
 session-resume-followup:
   definition: "Send a follow-up to a worker by resuming its own session rather than starting a fresh one."
   placement: {domain: core, stage: X, substage: Coordination}
@@ -2995,6 +3000,11 @@ delegated-report-recovery:
 phase-loop:
   definition: "Resolve the roadmap phase's single epic, drive ready stages to closure (stages with units through the Task loop, the others through the contractor that owns their execution), and refresh and commit the bookkeeping before each contractor call, stopping without commit authority."
   placement: {domain: engineering, stage: X, substage: Coordination}
+phase-loop-task-only:
+  definition: "Resolve the roadmap phase's single epic, drive every ready stage to closure through the Task loop, render tracking and refresh the Beads export after each stage where authorized, and close the phase only after every stage closes and its roadmap exit criterion passes."
+  placement: {domain: engineering, stage: X, substage: Coordination}
+  distinct_from: [phase-loop]
+  note: "phase-loop also delegates non-unit stages to an external workflow contractor and commits bookkeeping before each contractor call; this runs every ready stage through the Task loop."
 risk-sized-review:
   definition: "Size work small, standard or deep and match inline work, delegation and independent review to that size."
   placement: {domain: engineering, stage: X, substage: Coordination}

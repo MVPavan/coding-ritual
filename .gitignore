@@ -10,7 +10,7 @@
 
 **/scratchpad/*
 
-# Run ledger: the database is per machine, the export is tracked
+# Retired workflow-interpreter local ledger sidecars (older checkouts)
 .wf/ledger.db*
 
 # Beads / Dolt files (added by bd init)
