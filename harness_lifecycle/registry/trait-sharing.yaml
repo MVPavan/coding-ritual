@@ -160,10 +160,6 @@ run-limits-first:
   skills: [doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md]
   why: "Each long loop fixes its own limits before its first change, from the same stated defaults, and gives them to `wake`."
   reviewed: "2026-11-04"
-stated-unattended-gate:
-  skills: [doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/bug-fix.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md]
-  why: "The same one sentence tells each of these playbooks whether a run is away; each then takes its own branch or exit."
-  reviewed: "2026-11-04"
 worktree-environment-proof:
   skills: [doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md]
   why: "Each stated unattended loop proves its own command responds in its own worktree before starting; the check runs at each one's setup."
@@ -444,3 +440,11 @@ gate-loosening-held:
   skills: [control-loop, doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md]
   why: "Both run unattended under the owner's grant and hold every loosening of a gate for the owner; control-loop's case is clearing a target by silencing the sensor's tool, which its actuator skips instead (bead cr-p3em.6)."
   reviewed: "2026-11-24"
+attended-or-away-boundary:
+  skills: [doc:AGENTS.md, mvp-mode]
+  why: "mvp-mode holds the canonical attended-or-away rule so plugin adopters without AGENTS.md still get it; AGENTS.md states the one-line Authority summary pointing to mvp-mode (bead cr-r2pa.2.16)."
+  reviewed: "2026-12-12"
+saved-council-resolution:
+  skills: [model-council, perspective-council]
+  why: "Both councils resolve optional named rosters from .delegation/councils[.local].toml with inline overrides and offer to save on yes, each under its own section ([model.*] vs [perspective.*]) and trigger (bead cr-r2pa.3.44)."
+  reviewed: "2026-12-12"

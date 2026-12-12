@@ -8,7 +8,7 @@ into pull requests are autopilot-full. A multi-part change to work out and carry
 person is present is figure-it-out when no narrower playbook fits; stated unattended with no one
 checkable condition, it is plan, then autopilot-full once the beads are settled and handed over. A person's next message wins.
 
-**The gates:** A run is unattended only when the request's own words say so: overnight, while I'm away, off to bed, unattended, come back by yourself, or the like. Otherwise it is attended, whatever its length.
+**The gates:** The router's "Attended or away" rule decides whether a run is attended or unattended, and when it asks.
 The reply names the words it took. Never relax the predicate. A small task skips no step here.
 Nothing this run makes merges unread: the loop commits nothing, a stated unattended run hands over a
 patch, and `land` never pushes or merges, so a person reads the change before it merges.

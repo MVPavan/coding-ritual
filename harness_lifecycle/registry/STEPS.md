@@ -10,7 +10,7 @@ Every playbook's steps, read from each playbook's entry in `traits/ours.yaml` (`
 
 Purpose (router line): a request to keep working by yourself until a stated, checkable condition holds ("keep going until no call site uses the old API"); one metric from one command is hillclimb, a failing check or reported defect is bug-fix, a plan or roadmap to run is implement, settled beads handed over to build unattended to pull requests are autopilot-full, a recurring, scheduled loop across sessions is control-loop, and "stop for today" is pause-safely.
 
-Playbook traits: `stated-unattended-gate`, `human-reads-before-merge`
+Playbook traits: `human-reads-before-merge`
 
 | Step | When | Traits | Calls | Loads |
 |---|---|---|---|---|
@@ -69,7 +69,7 @@ Playbook traits: `declared-watch-mode`, `merge-frontier-only`, `stack-topology-f
 
 Purpose (router line): a reported defect, failing check or flaky test to fix with proof.
 
-Playbook traits: `confirmed-cause-gate`, `stated-unattended-gate`, `unattended-not-started`
+Playbook traits: `confirmed-cause-gate`, `unattended-not-started`
 
 | Step | When | Traits | Calls | Loads |
 |---|---|---|---|---|
@@ -144,7 +144,7 @@ Playbook traits: `design-workflow-before-code`
 
 Purpose (router line): sustained improvement of one measurable metric from one repeatable command against a stop predicate, attended, or unattended when the request says so (overnight, while away), with no settled plan to execute; one fix is perf-issue, a plan to run is implement, a variant judged on fresh sessions is eval, and a recurring, scheduled loop across sessions, one pull request per run, is control-loop.
 
-Playbook traits: `stated-unattended-gate`, `one-change-one-measurement`
+Playbook traits: `one-change-one-measurement`
 
 | Step | When | Traits | Calls | Loads |
 |---|---|---|---|---|
@@ -408,7 +408,6 @@ Traits and calls used by two or more playbooks. Repeating a step is fine; the sa
 | `run-limits-first` | autonomous-run: `autonomous-run#1`; hillclimb: `hillclimb#1` |
 | `smallest-evidenced-change` | autonomous-run: `autonomous-run#4`; figure-it-out: `figure-it-out#5` |
 | `stack-wide-claim` | babysit: `babysit#2`; shipping: `shipping#1` |
-| `stated-unattended-gate` | autonomous-run: `playbook`; bug-fix: `playbook`; hillclimb: `playbook` |
 | `task-loop` | autopilot-full: `autopilot-full#3`; implement: `implement#4` |
 | `two-failure-stop` | autopilot-full: `autopilot-full#3`; bug-fix: `bug-fix#5`; implement: `implement#4` |
 | `unit-bead-execution` | autopilot-full: `autopilot-full#3`; implement: `implement#4` |

@@ -11292,3 +11292,25 @@ overlapping-run-skips:
   placement: {domain: engineering, stage: X, substage: Coordination}
   distinct_from: [cancel-overlapping-runs]
   note: "cancel-overlapping-runs stops the run in progress; this lets it finish and makes the newcomer exit."
+attended-or-away-boundary:
+  definition: "Treat a session as attended unless the request's own words say the owner is away; when away, settle and record non-critical choices and queue critical matters for the owner without guessing or acting."
+  placement: {domain: core, stage: X, substage: Governance}
+  distinct_from: [away-phrase-keeps-going, away-notice-stops-questions, stated-unattended-gate]
+  note: "away-phrase-keeps-going and away-notice-stops-questions handle stepping away without defining critical vs non-critical queuing; stated-unattended-gate checks for unattended start; this is the unified attended/away rule."
+semver-bump-promise:
+  definition: "Choose each release's semver bump from observable effects on adopters across all shipped inputs since the last release, treating breaking changes as major even before 1.0."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+release-changelog-curated:
+  definition: "Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+version-changelog-tag-alignment:
+  definition: "Let the publish script alone set version numbers across manifests and publish-info, match the changelog heading to that version, and create plugin-scoped annotated tags when the user chooses to without moving published tags."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+named-council-rosters:
+  definition: "Read optional committed and local-override named council rosters without credentials, validating their shape and vendor lists before dispatch."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [owner-roster]
+  note: "owner-roster maps single delegation roles; this holds optional multi-seat council rosters for model and perspective councils."
+saved-council-resolution:
+  definition: "Resolve a requested council from inline overrides, a named saved council, its default or sole saved entry, or interactive selection with an offer to save on yes, never starting a council without an explicit request."
+  placement: {domain: core, stage: X, substage: Coordination}

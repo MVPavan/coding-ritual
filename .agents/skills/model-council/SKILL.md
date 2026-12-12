@@ -8,9 +8,24 @@ description: Use only on an explicit request for a council of named models or ag
 Run the same task through user-selected independent members, then a selected
 judge. Preserve every member's full report and the judge's consolidation.
 
-Resolve members and judge from this request or its existing explicit selections;
-ask only for missing choices or unreachable members. Dispatch members and the
-judge through `delegation`.
+Resolve members and judge in this order, then dispatch them through `delegation`.
+A saved council never starts a run; only the user's request does.
+
+1. Members or a judge named in this request or its existing explicit selections
+   override any saved council for this run. Ask only for a missing choice.
+2. A council named in the request is `[model.<name>]` in
+   `.delegation/councils.local.toml` when that file exists, else in
+   `.delegation/councils.toml`. Name not there: list the names that are and ask.
+3. No council named: use `default_model`. Without one, use the only `[model.*]`
+   entry, or list the names and ask when there are several.
+4. No `[model.*]` entry: ask for the members and the judge, and offer to save them
+   as a named council in either file, in the format of `delegation`'s
+   `councils.example.toml`. Write it only on a yes.
+
+Check a saved council with `delegation`'s `models.py councils` before dispatching
+from it, and say which council, members and judge are running. Ask about an
+unreachable member. Where a choice is missing and nobody can answer, run no
+council and report what is missing.
 
 1. Write one common brief: question, relevant source pointers, constraints,
    acceptance and report format. Use a neutral brief without preferred conclusions.

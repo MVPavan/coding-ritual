@@ -5,8 +5,10 @@ description: Use at the start of every task to pick the playbook, principle or s
 
 # MVP mode
 
-The index from a situation to the unit that handles it. It holds routing
-only; `AGENTS.md` holds policy and wins if the two disagree.
+The index from a situation to the unit that handles it. It holds routing, and
+the one rule for when to ask the owner (Attended or away, below), since a
+project may have no `AGENTS.md`. Other policy is in `AGENTS.md`, which wins if
+the two disagree.
 
 ## Kinds
 
@@ -84,10 +86,47 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
   before merge)—and generated tracker bookkeeping (`tracker` renders and Beads
   exports) handed off by the plan playbook or the implement playbook (workstream
   mode) is exempt from separate review.
-  No roster entry for a needed role: dispatch nothing for that role until the
-  owner writes it (`delegation`'s Roster).
+  No roster entry for a needed role (and no inline model override or saved
+  council seat supplying it): dispatch nothing for that role until the owner
+  writes it (`delegation`'s Roster).
 - Inside a delegated task, route to skills and principles only and never start
   a playbook: the parent runs it, and your brief is its step.
+
+## Attended or away
+
+The one rule for when a session asks the owner; units point here.
+
+- **Stated, never detected.** A session is attended by default, whatever the
+  task's length. It is away (a playbook's "unattended") only when the request's
+  own words say so: "overnight", "while I'm away", "off to bed", "unattended",
+  "come back by yourself", or the like. Name the words you took. A later message
+  from the user returns it to attended unless that message says they are still
+  away; a timer, a command's notice or another agent's message does not. A run
+  already set up as unattended keeps its isolation, limits and closeout.
+- **Critical, in either mode:**
+  - an irreversible or destructive act, publishing, deploying, an external
+    message, scope expansion, or any other act needing authority not already
+    granted by the request or a standing grant (and always the acts `AGENTS.md`
+    reserves for the owner even under a standing grant);
+  - ambiguity where a wrong guess could corrupt data, break a trust boundary or
+    invalidate the whole goal;
+  - a missing prerequisite, credential or roster entry without which the work
+    cannot proceed safely.
+- **Attended:** ask on a critical matter, and on a user-facing product, UX or
+  preference choice that materially changes the result and that evidence or
+  comparison does not settle. Decide routine details and evidence-settled
+  engineering choices yourself, and continue independent work while you wait.
+- **Away, not critical:** never stop to ask. Take the smallest reversible
+  option, record the assumption in the run's trail or notes and in the reply,
+  and keep going.
+- **Away, critical:** neither guess nor act. Queue the question for the owner: a
+  Beads task with `-l human` that the blocked work depends on when tracked and
+  tracker writes are authorized, or the closing reply when untracked or tracker
+  writes are unauthorized or unavailable. Continue safe work that does not
+  depend on it; with none left, take the playbook's stopped or needs-authority
+  exit.
+
+A playbook's own gates and stopped exits hold in both modes.
 
 ## Running a playbook
 

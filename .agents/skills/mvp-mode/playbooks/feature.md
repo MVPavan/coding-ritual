@@ -10,6 +10,13 @@ code. This playbook does not call `implement`, so a Feature build keeps no run
 ledger. A council runs only when a person asks; this playbook never starts one. A step
 whose condition is false stays `skip: <reason>`.
 
+**Asking.** The router's "Attended or away" rule decides when to ask. Where step 2 has the
+lead pick a shape, the lead picks evidence-settled engineering choices itself and, when
+attended, asks first on critical matters or user-facing preferences that comparison cannot
+settle. Away, take the smallest reversible option on non-critical choices, record it, and
+stop only on a critical matter or at this playbook's own stopped exits, such as an empty
+council or an open dispute.
+
 **Two-shape test.** Two shapes means you can write, in one sentence each, two shapes that
 both meet the brief and differ materially to a caller, in behaviour or in maintenance cost,
 and neither the brief, the code's existing pattern nor a principle already picks one.

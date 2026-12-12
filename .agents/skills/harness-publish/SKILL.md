@@ -41,16 +41,25 @@ Claude Code and Codex install. Publishing is a manual, user-run step.
    `template/agents/skills/`, which each publish overwrites), re-run the catalog
    check, return here.
 
-3. **Publish.** Pick the bump from what changed (patch: text/fixes; minor: new
-   or removed skills, behaviour changes; major: adopt/update contract change):
+3. **Publish.** Pick the bump by the release contract below, from everything
+   shipped since the last publish: compare all shipped source inputs
+   (`.agents/skills/`, `.agents/hooks*`, `.claude/hooks*`, `.claude/settings.json`,
+   `.claude/scripts/skill-catalog.py`, `.codex/`, `AGENTS.md`, `CLAUDE.md`,
+   `.repo-context/harness-settings.txt`, and `harness_lifecycle/publish-scrub.txt`)
+   against the previous `source-commit` in `publish-info.txt` (step 2's dry run
+   covers only skills and caps its list at 40), plus any plugin commits made
+   since `publish-info.txt` last changed.
 
    ```bash
-   bash mvp-harness/plugins/mvp-plugin/scripts/publish-plugin.sh --bump patch --smoke
+   bash mvp-harness/plugins/mvp-plugin/scripts/publish-plugin.sh --bump <patch|minor|major> --smoke
    ```
 
    `--smoke` installs the result into a throwaway `$HOME` with `codex` and
    asserts discovery; drop it if `codex` is not on PATH. `--allow-dirty` only
    when the user has explicitly accepted publishing from an uncommitted tree.
+   Each `--bump` run bumps again: if a run failed after its `version ->` line,
+   re-run without `--bump`. That run left the plugin tree dirty, so the re-run
+   needs `--allow-dirty` and the same consent.
 
 4. **Review the plugin repo** (a separate repository on its own branch).
    Commit only when commit authority was granted:
@@ -59,6 +68,12 @@ Claude Code and Codex install. Publishing is a manual, user-run step.
    git -C mvp-harness status --short
    git -C mvp-harness diff --stat
    ```
+
+   Verify the complete generated change — both `git -C mvp-harness diff HEAD`
+   and every untracked generated file listed by `git -C mvp-harness status --short` —
+   against the chosen bump, and write this version's changelog entry now so it
+   lands in the release commit. Written before step 3 and left uncommitted, it
+   trips the dirty-tree gate.
 
    Stage explicit paths, commit with a message that names the plugin version
    and the source commit from `plugins/mvp-plugin/publish-info.txt`. Do not
@@ -74,6 +89,41 @@ Claude Code and Codex install. Publishing is a manual, user-run step.
    Give consumers the update command verified against their current local CLI
    help, then start a new session to verify discovery. Do not assume a historical
    marketplace command is supported.
+
+## Release contract
+
+**The version is a promise to repositories that adopted the plugin.** Judge by
+what they can observe, not by the size of the diff:
+
+| Bump | Promise | Examples |
+|---|---|---|
+| `major` | breaking: they must change something, or behaviour they relied on is different | adopt/update contract change; a shipped skill removed or renamed |
+| `minor` | backward-compatible addition, safe to update | new skill; new optional behaviour |
+| `patch` | backward-compatible fix, safe to update | bug fix; wording that changes no behaviour |
+
+When unsure whether a change is breaking, treat it as breaking. Never ship a
+breaking change as `minor` or `patch`, including while the version is `0.y.z`.
+
+**The changelog tells them what changed and whether it affects them.** It is
+`CHANGELOG.md` at the plugin root, beside `publish-info.txt`; if it is missing,
+create it with this release's entry and do not reconstruct older ones.
+
+- Newest on top, headed `## [X.Y.Z] - YYYY-MM-DD`, grouped under whichever of
+  `Added / Changed / Fixed / Deprecated / Removed / Security` apply.
+- Curate it; do not paste `git log`. Phrase each line as the effect on an adopted
+  repository, not the internal mechanics.
+- A breaking change carries a migration note: what to do, and what replaces
+  anything removed.
+- A change committed directly in the plugin (`skills/`, `scripts/`) adds its line
+  under `## [Unreleased]` in that same commit; the next release moves those lines
+  under its version.
+
+**Version, changelog and tag agree.** `publish-plugin.sh` alone sets the version,
+in all four manifests and `publish-info.txt`; never hand-edit it. Copy the
+changelog heading's version from `publish-info.txt`. Tag only when the user
+chooses to: an annotated `mvp-plugin-vX.Y.Z` (the marketplace holds other plugins)
+on the release commit in `mvp-harness`. Never move a published tag; publish a new
+version instead.
 
 ## What the script enforces (so you know what a failure means)
 

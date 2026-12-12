@@ -67,6 +67,23 @@ T3_ROW = (
 REVIEWER_ROW = (
     '[roles.reviewer]\nvendor = "codex-cli"\nmodel = "gpt-6.1-sol"\neffort = "high"\n'
 )
+T3_SEAT = '{ vendor = "t3", model = "claude-opus-5-5" }'
+CODEX_SEAT = '{ vendor = "codex-cli", model = "gpt-6.1-sol", effort = "high" }'
+
+
+def lens_seat(lens: str, seat: str = T3_SEAT) -> str:
+    return seat.replace("{ ", f'{{ lens = "{lens}", ', 1)
+
+
+MODEL_COUNCIL = (
+    'default_model = "standard"\n[model.standard]\nmembers = ['
+    + T3_SEAT.replace("{ ", '{ label = "A", ')
+    + f", {CODEX_SEAT}]\njudge = {T3_SEAT}\n"
+)
+PERSPECTIVE_COUNCIL = (
+    f"[perspective.pro]\nadvisors = [{lens_seat('Contrarian')}, "
+    f"{lens_seat('Custom lens', CODEX_SEAT)}]\nchair = {T3_SEAT}\n"
+)
 
 
 class ModelsTest(unittest.TestCase):
@@ -530,6 +547,263 @@ class ModelsTest(unittest.TestCase):
         code, out = self.run_main("roster", "--shape")
         self.assertEqual(code, 0, out)
         self.assertIn("list not checked", out)
+
+    def councils(self, text: str, *flags: str, name: str = "councils.toml") -> str:
+        """Write one councils file, check it, and return "<exit code> <output>"."""
+        self.write_roster(text, name)
+        code, out = self.run_main("councils", *flags)
+        self.assertNotIn("Traceback", out)
+        return f"{code} {out}"
+
+    def test_councils_absent_is_ok(self) -> None:
+        for flags in ((), ("--shape",)):
+            code, out = self.run_main("councils", *flags)
+            self.assertEqual(code, 0, out)
+            self.assertIn("councils.toml is optional", out)
+
+    def test_councils_ok(self) -> None:
+        self.refresh()
+        out = self.councils(MODEL_COUNCIL + PERSPECTIVE_COUNCIL)
+        for text in (
+            "0 # councils: ",
+            "default_model: ok: standard",
+            "model.standard: ok: 2 members",
+            "model.standard.members[1] 'A': ok: shape ok: t3 claude-opus-5-5",
+            "model.standard.members[2]: ok: ",
+            "model.standard.judge: ok: ",
+            "perspective.pro: ok: 2 advisors, peer review off",
+            "perspective.pro.advisors[2] 'Custom lens': ok: ",
+            "perspective.pro.chair: ok: ",
+        ):
+            self.assertIn(text, out)
+        on = PERSPECTIVE_COUNCIL.replace("chair =", "peer_review = true\nchair =")
+        self.assertIn("peer review on", self.councils(on))
+
+    def test_councils_failures(self) -> None:
+        model, view = MODEL_COUNCIL, PERSPECTIVE_COUNCIL
+        judge = f"judge = {T3_SEAT}\n"
+        chair = f"chair = {T3_SEAT}\n"
+        cases = {
+            "dangling model default": (
+                model.replace('default_model = "standard"', 'default_model = "pro"'),
+                "default_model: FAIL",
+            ),
+            "dangling perspective default": (
+                'default_perspective = "standard"\n' + view,
+                "default_perspective: FAIL",
+            ),
+            "default type": (
+                model.replace('default_model = "standard"', "default_model = []"),
+                "default_model: FAIL",
+            ),
+            "one member": (
+                f"[model.x]\nmembers = [{T3_SEAT}]\n{judge}",
+                "members must list at least 2",
+            ),
+            "one advisor": (
+                f"[perspective.x]\nadvisors = [{lens_seat('A')}]\n{chair}",
+                "advisors must list at least 2",
+            ),
+            "members type": (
+                f'[model.x]\nmembers = "ab"\n{judge}',
+                "members must list at least 2",
+            ),
+            "member type": (
+                f"[model.x]\nmembers = [{T3_SEAT}, 1]\n{judge}",
+                "members[2]: FAIL: entry is not a table",
+            ),
+            "duplicate lens": (
+                view.replace("Custom lens", "contrarian "),
+                "duplicate lens",
+            ),
+            "empty lens": (view.replace("Custom lens", " "), "advisors[2]: FAIL"),
+            "missing lens": (
+                view.replace('lens = "Custom lens", ', ""),
+                "advisors[2]: FAIL",
+            ),
+            "empty label": (model.replace('"A"', '""'), "members[1]: FAIL"),
+            "missing judge": (model.replace(judge, ""), "missing judge"),
+            "missing chair": (view.replace(chair, ""), "missing chair"),
+            "judge label": (
+                model.replace(judge, f"judge = {T3_SEAT[:-2]}, label = 'J' }}\n"),
+                "judge: FAIL: unknown key(s) for t3: label",
+            ),
+            "peer_review type": (
+                view + 'peer_review = "yes"\n',
+                "peer_review must be true or false",
+            ),
+            "peer_review on model": (
+                model + "peer_review = true\n",
+                "unknown key(s): peer_review",
+            ),
+            "member key": (
+                model.replace('label = "A"', 'lens = "A"'),
+                "unknown key(s) for t3: lens",
+            ),
+            "top-level key": ("other = 1\n" + model, "unknown top-level key"),
+            "council name": (model.replace("[model.", "[model.X"), "invalid council"),
+            "council type": ("[model]\nx = 1\n", "council is not a table"),
+            "kind type": ("model = 1\n", "model must hold"),
+            "empty file": ("", "has no [model.<name>]"),
+            "invalid TOML": ("[model.", "not valid TOML"),
+        }
+        for label, (text, want) in cases.items():
+            with self.subTest(label):
+                out = self.councils(text, "--shape")
+                self.assertEqual(out[0], "1", out)
+                self.assertIn(want, out)
+
+    def test_councils_refuse_credentials(self) -> None:
+        cases = {
+            "key": MODEL_COUNCIL + 'api_key = "x"\n',
+            "member value": MODEL_COUNCIL.replace('"A"', '"sk-ant-probe0000"'),
+            "lens value": PERSPECTIVE_COUNCIL.replace(
+                "Custom lens", "https://llm.internal/v1"
+            ),
+        }
+        for label, text in cases.items():
+            for name in ("councils.toml", "councils.local.toml"):
+                with self.subTest(label, file=name):
+                    self.write_roster(MODEL_COUNCIL, "councils.toml")
+                    out = self.councils(text, "--shape", name=name)
+                    self.assertEqual(out[0], "1", out)
+                    self.assertIn("credential-like", out)
+                    (self.root / ".delegation" / name).unlink()
+
+    def test_councils_refuse_links_and_non_files(self) -> None:
+        delegation = self.root / ".delegation"
+        elsewhere = self.root.parent / "elsewhere"
+        elsewhere.mkdir()
+        (elsewhere / "councils.toml").write_text(MODEL_COUNCIL)
+        for name in ("councils.toml", "councils.local.toml"):
+            for kind in ("link", "dangling link", "directory", "not UTF-8"):
+                with self.subTest(kind, file=name):
+                    shutil.rmtree(delegation, ignore_errors=True)
+                    delegation.mkdir(parents=True)
+                    target, want = delegation / name, "is a link"
+                    if kind == "link":
+                        target.symlink_to(elsewhere / "councils.toml")
+                    elif kind == "dangling link":
+                        target.symlink_to(elsewhere / "absent")
+                    elif kind == "directory":
+                        target.mkdir()
+                        want = "is not a regular file"
+                    else:
+                        target.write_bytes(b'x = "\xff"\n')
+                        want = "not valid UTF-8"
+                    code, out = self.run_main("councils", "--shape")
+                    self.assertEqual(code, 1, out)
+                    self.assertIn(want, out)
+        shutil.rmtree(delegation)
+        delegation.symlink_to(elsewhere)
+        code, out = self.run_main("councils", "--shape")
+        self.assertEqual(code, 1, out)
+        self.assertIn(".delegation is a link", out)
+
+    def test_local_councils(self) -> None:
+        out = self.councils(PERSPECTIVE_COUNCIL, "--shape", name="councils.local.toml")
+        self.assertEqual(out[0], "0", out)
+        self.assertIn("councils.local.toml", out)
+        # Replaces the committed file whole, with no model-list check on it.
+        self.write_roster(MODEL_COUNCIL, "councils.toml")
+        local = PERSPECTIVE_COUNCIL.replace(
+            lens_seat("Custom lens", CODEX_SEAT), lens_seat("Custom lens")
+        )
+        out = self.councils(local, name="councils.local.toml")
+        self.assertEqual(out[0], "0", out)
+        self.assertNotIn("model.standard", out)
+        # A default resolves only within its own file.
+        out = self.councils(
+            'default_model = "standard"\n' + local, name="councils.local.toml"
+        )
+        self.assertIn("default_model: FAIL", out)
+        self.write_roster(local, "councils.local.toml")
+        for text, want in (
+            (
+                MODEL_COUNCIL.replace('"A"', '""'),
+                "model.standard.members[1] (in .delegation/councils.toml): FAIL",
+            ),
+            ("[model.", "councils.toml is not valid TOML"),
+        ):
+            with self.subTest(want):
+                out = self.councils(text)
+                self.assertEqual(out[0], "1", out)
+                self.assertIn(want, out)
+
+    def test_councils_model_lists(self) -> None:
+        self.assertIn(models.REFRESH_HINT, self.councils(MODEL_COUNCIL))
+        out = self.councils(MODEL_COUNCIL, "--shape")
+        self.assertEqual(out[0], "0", out)
+        self.assertIn("list not checked", out)
+        self.refresh()
+        self.assertEqual(self.councils(MODEL_COUNCIL)[0], "0")
+        out = self.councils(MODEL_COUNCIL.replace('"high"', '"ultra"'))
+        self.assertEqual(out[0], "1", out)
+        self.assertIn("does not list effort ultra", out)
+
+    def test_councils_example_is_valid(self) -> None:
+        example = Path(models.__file__).parent.parent / "councils.example.toml"
+        out = self.councils(example.read_text(), "--shape")
+        self.assertEqual(out[0], "0", out)
+
+    def test_councils_whitespace_summary_and_auth_name(self) -> None:
+        # Whitespace-only model or effort fails (effective and overridden committed).
+        blank_model = MODEL_COUNCIL.replace(
+            'judge = { vendor = "t3", model = "claude-opus-5-5"',
+            'judge = { vendor = "t3", model = "   "',
+        )
+        assert blank_model != MODEL_COUNCIL
+        out = self.councils(blank_model, "--shape")
+        self.assertEqual(out[0], "1", out)
+        self.assertIn("model.standard: FAIL", out)
+        self.assertNotIn("model.standard: ok", out)
+        self.assertIn("model.standard.judge: FAIL", out)
+        local = PERSPECTIVE_COUNCIL.replace(
+            lens_seat("Custom lens", CODEX_SEAT), lens_seat("Custom lens")
+        )
+        self.write_roster(local, "councils.local.toml")
+        blank_effort = MODEL_COUNCIL.replace('effort = "high"', 'effort = "   "')
+        out = self.councils(blank_effort, "--shape")
+        self.assertEqual(out[0], "1", out)
+        self.assertIn("(in .delegation/councils.toml): FAIL", out)
+        (self.root / models.LOCAL_COUNCILS).unlink()
+        # A council named after a domain word like "auth" is accepted, while a
+        # credential-like key inside it is still refused.
+        auth_council = MODEL_COUNCIL.replace(
+            "[model.standard]", "[model.auth]"
+        ).replace('default_model = "standard"', 'default_model = "auth"')
+        out = self.councils(auth_council, "--shape")
+        self.assertEqual(out[0], "0", out)
+        out = self.councils(auth_council + 'api_key = "nope"\n', "--shape")
+        self.assertEqual(out[0], "1", out)
+        self.assertIn("credential-like key", out)
+        # A credential-like value used as a key must be rejected without echoing the marker.
+        marker = "sk-synthetic-redaction-probe-9999"
+        bad_key = MODEL_COUNCIL.replace("[model.standard]", f'[model."{marker}"]')
+        out = self.councils(bad_key, "--shape")
+        self.assertEqual(out[0], "1", out)
+        self.assertIn("credential-like key under model", out)
+        self.assertNotIn(marker, out)
+        # Nested key matching both a credential word and a synthetic marker stays redacted.
+        both_key = MODEL_COUNCIL + f'"api_key_{marker}" = "nope"\n'
+        out = self.councils(both_key, "--shape")
+        self.assertEqual(out[0], "1", out)
+        self.assertIn("credential-like key under model.standard", out)
+        self.assertNotIn(marker, out)
+        # Duplicate credential-shaped table rejected by TOML parser stays redacted.
+        dup_table = f'[model."{marker}"]\n[model."{marker}"]\n'
+        out = self.councils(dup_table, "--shape")
+        self.assertEqual(out[0], "1", out)
+        self.assertIn("not valid TOML", out)
+        self.assertNotIn(marker, out)
+        # Location extraction anchors to the parser's terminal suffix, not table text.
+        loc_spoof = (
+            '[model."at line 818, column 928"]\n[model."at line 818, column 928"]\n'
+        )
+        out = self.councils(loc_spoof, "--shape")
+        self.assertEqual(out[0], "1", out)
+        self.assertIn("at line 2, column 33", out)
+        self.assertNotIn("818", out)
 
 
 if __name__ == "__main__":

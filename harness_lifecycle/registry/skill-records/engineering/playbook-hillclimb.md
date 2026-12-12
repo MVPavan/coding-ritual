@@ -15,7 +15,6 @@ sustained improvement of one measurable metric from one repeatable command again
 **Boundary:** Keeps or reverts changes by one metric from one repeatable command until a stop predicate holds; a single slowness fix is perf-issue, a spec- or plan-driven build is feature or implement, and a recurring scheduled loop is the control-loop skill.
 
 <!-- registry:generated traits -->
-- `stated-unattended-gate`: Treat a run as unattended only when the request's own words say so; otherwise it is attended, whatever its length.
 - `one-change-one-measurement`: Make one change, take one measurement, then keep or undo it, never stacking untested changes.
 - `repro-before-climb`: Name the workload dimensions and pick a case that reproduces the complaint; when none does, repair the case in at most two tries and otherwise stop with what was tried.
 - `stop-predicate-with-floor`: Fix a stop predicate pairing a target with a floor on attempts, in the user's numbers or agreed.
@@ -66,6 +65,7 @@ sustained improvement of one measurable metric from one repeatable command again
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-12` **update** (2026-12-12-pre-publish-overhaul:009): Bead cr-r2pa.2.16 (2026-12-12): delegate attendance classification, unattended critical-question queuing and non-critical settling to mvp-mode's canonical Atte…
 - `2026-12-11` **update** (2026-12-11-adlc-placement:011): Placed as playbook-hillclimb at engineering · Building · Implementation; secondary Testing (ADLC change 1): its outcome is code changes kept or reverted by one…
 - `2026-12-10` **update** (2026-12-10-review-gate-wiring-r5:001): cr-r2pa.3.38 round 5 (scratchpad/council/traits-evals/round2/recheck-sol-r4.md): after a kept review repair passes its delta review, step 5's ordinary decision…
 - `2026-12-10` **update** (2026-12-10-review-gate-wiring-r4:003): cr-r2pa.3.38 round 4 (scratchpad/council/traits-evals/round2/recheck-sol-r3.md): step 5 sends an attempt that repaired a review finding, kept or undone, back t…

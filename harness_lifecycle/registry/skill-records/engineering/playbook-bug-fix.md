@@ -16,7 +16,6 @@ a reported defect, failing check or flaky test to fix with proof.
 
 <!-- registry:generated traits -->
 - `confirmed-cause-gate`: Change production code only for a confirmed cause, and reject any change that merely hides the symptom.
-- `stated-unattended-gate`: Treat a run as unattended only when the request's own words say so; otherwise it is attended, whatever its length.
 - `unattended-not-started`: A stated unattended request does not start: say why, offer an attended run, and offer a route with a checkable condition, naming the gate that route lacks.
 - `obvious-cause-skip`: Skip the diagnosis only when a deterministic failing command, run as reported, shows the failure and its output points at the cause, never for a flaky failure or a cause found by reading code or rerunning in a loop.
 - `long-hunt-test`: Call a hunt long only when its next evidence cannot arrive within one foreground command; a stubborn hunt with something to run now keeps running.
@@ -74,6 +73,7 @@ a reported defect, failing check or flaky test to fix with proof.
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-12` **update** (2026-12-12-pre-publish-overhaul:007): Bead cr-r2pa.2.16 (2026-12-12): delegate attendance classification and asking rules to mvp-mode's canonical Attended or away rule while retaining the stated-un…
 - `2026-12-12` **update** (2026-12-12-review-gate-trivial-decouple:005): Owner ruling (cr-r2pa.3.37, 2026-12-12): align closeout diagnostic-removal exemption to the router mechanical-edit exemption. steps diff: calls bug-fix#7: skil…
 - `2026-12-11` **update** (2026-12-11-adlc-placement:007): Placed as playbook-bug-fix at engineering · Building · Diagnosis; secondary Implementation (ADLC change 1): its distinctive output is a confirmed root cause wi…
 - `2026-12-10` **update** (2026-12-10-review-gate-wiring-r5:002): cr-r2pa.3.38 round 5 (scratchpad/council/traits-evals/round2/recheck-sol-r4.md): the stopped-path pending-review condition on bug-fix#7 also names an approved …

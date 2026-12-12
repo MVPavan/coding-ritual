@@ -112,6 +112,7 @@
     "2026-12-10-unhobbling-cleanup.jsonl": "973a3a60f845aae02d94e68213ee53a79828c222f5450d6774db7dabd19a80dc",
     "2026-12-11-adlc-placement-r2.jsonl": "da8751759f2ca7ccb01bab2b3fc5aa37d3673b220234a03bc87131a41880d98f",
     "2026-12-11-adlc-placement.jsonl": "05f0b4e837996096a650dbb5bdd777521df48b59b217ef09c671cc1c3e1f86f7",
+    "2026-12-12-pre-publish-overhaul.jsonl": "637903c10e4d24c3dc9d8282c99ec708f0da6f5d2860f0fb0cd839e5f2f70817",
     "2026-12-12-remove-workflow-interpreter.jsonl": "f431155baebaa044c5449733658d527e75b43070890c108aea5d16e71878b21e",
     "2026-12-12-review-gate-trivial-decouple.jsonl": "900e6b7a6df0932d7c0f24e177e6d7450b89779d682f809f8de4b85ca939c261"
   },
@@ -228,7 +229,8 @@
     "2026-12-11-adlc-placement.jsonl",
     "2026-12-11-adlc-placement-r2.jsonl",
     "2026-12-12-review-gate-trivial-decouple.jsonl",
-    "2026-12-12-remove-workflow-interpreter.jsonl"
+    "2026-12-12-remove-workflow-interpreter.jsonl",
+    "2026-12-12-pre-publish-overhaul.jsonl"
   ],
   "reports": {
     "harness_lifecycle/registry/reviews/2026-10-30-upstream-mattpocock_skills-5beb35b.yaml": "fb413772a75f116bd9baeaa06b6e414fe59978c654a951cb53345f17459d7597",

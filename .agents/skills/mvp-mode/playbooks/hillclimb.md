@@ -7,7 +7,7 @@ the eval playbook. A checkable condition with no metric is the autonomous-run pl
 request for a recurring, scheduled loop across sessions, one pull request per run, is
 `control-loop`.
 
-**The gates:** A run is unattended only when the request's own words say so: overnight, while I'm away, off to bed, unattended, come back by yourself, or the like. Otherwise it is attended, whatever its length. One change, one measurement, then keep or undo: never stack untested changes. Every gate runs at any size, with or without a limit. The loop commits nothing, with or without commit authority.
+**The gates:** The router's "Attended or away" rule decides whether a run is attended or unattended, and when it asks. One change, one measurement, then keep or undo: never stack untested changes. Every gate runs at any size, with or without a limit. The loop commits nothing, with or without commit authority.
 
 Waiting on a command: run it in the background with a finite lifetime and take the platform's completion notice, or wait in the foreground. If the runtime gives neither for what must be waited on, take the stopped-waiting exit.
 

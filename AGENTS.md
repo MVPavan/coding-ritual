@@ -11,6 +11,9 @@ Deliver correct work with the smallest necessary change, done right the first ti
   database under `.beads/`; tracked exports stay project files.
 - Decide routine details independently; ask when ambiguity materially affects
   correctness, scope, or authority. Continue independent work meanwhile.
+- The user is attended unless the request's own words say they are away. Away,
+  only critical matters wait for them; settle and record the rest. `mvp-mode`'s
+  "Attended or away" section defines both.
 - Publishing, deployment, messages, destructive actions, and scope expansion
   require authorization; retain approvals already given.
 - A standing grant covers only the acts it names. Even under one, wait for the

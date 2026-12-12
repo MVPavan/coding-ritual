@@ -20,6 +20,9 @@ Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — 
 - `preflight-gates`: Before publishing, run the catalog check and require a clean tree unless an explicitly authorized dirty-tree mode applies.
 - `dry-run`: Run the publish script's check mode to preview the gates, neutrality audit and rsync diff while writing nothing, fixing anything it reports in the source repo rather than the shipped plugin.
 - `publish-bump`: Run the publish bump at the level chosen from what changed, with an optional throwaway smoke install and a dirty-tree override only on explicit consent.
+- `semver-bump-promise`: Choose each release's semver bump from observable effects on adopters across all shipped inputs since the last release, treating breaking changes as major even before 1.0.
+- `release-changelog-curated`: Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits.
+- `version-changelog-tag-alignment`: Let the publish script alone set version numbers across manifests and publish-info, match the changelog heading to that version, and create plugin-scoped annotated tags when the user chooses to without moving published tags.
 - `plugin-repo-review`: Review the separate plugin repository, stage explicit paths, and commit naming the plugin version and source commit only when commit authority was granted, never pushing.
 - `submodule-pointer`: Bump and commit the submodule pointer only when authorized, otherwise report the prepared state and proposed update with an update command verified against the consumer's current CLI.
 - `failure-table`: Map each publish-script failure line to its cause and fix.
@@ -37,6 +40,7 @@ Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-12` **update** (2026-12-12-pre-publish-overhaul:001): Bead cr-fxo8 (2026-12-12): add Release contract (semver bump promises across all shipped inputs since last publish-info source-commit plus plugin commits, cura…
 - `2026-12-07` **update** (2026-12-07-review-fixes:005): Defect fixes from an independent harness review (bead cr-r2pa.3.19; owner approval 2026-12-07, 'Go ahead'); coordinator-verified. Describes the current plugin …
 - `2026-11-20` **update** (2026-11-20-lifecycle-bug-fixes-r2:002): Critic round 1, finding 8: skill-catalog.py now needs PyYAML, which the project environment declares, so the publish preflight runs it as uv run python instead…
 - `2026-10-14` **adopt-merged** (2026-10-14-owner-review:001): Owner ruling: the 2026-08-11 merge target was never built, and the 2026-07-15 objections still hold (commit cadence, trunk and Conventional Commit defaults, de…

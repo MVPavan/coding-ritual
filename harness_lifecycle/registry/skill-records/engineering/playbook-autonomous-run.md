@@ -15,7 +15,6 @@ a request to keep working by yourself until a stated, checkable condition holds 
 **Boundary:** Drives one stated, checkable condition by repeated attempts within a run; settled beads built unattended to pull requests are autopilot-full, one metric from one command is hillclimb, and a recurring scheduled loop across sessions is the control-loop skill.
 
 <!-- registry:generated traits -->
-- `stated-unattended-gate`: Treat a run as unattended only when the request's own words say so; otherwise it is attended, whatever its length.
 - `human-reads-before-merge`: Have a person read each change an automated run produced before it merges.
 - `exit-predicate-first`: State the exit condition as a command and the result it must give before the first change; with none, ask when attended and do not start when stated unattended.
 - `run-limits-first`: Fix a deadline and an attempt limit before the first change when the request names a limit or is stated unattended, from its words or the stated defaults.
@@ -70,6 +69,7 @@ a request to keep working by yourself until a stated, checkable condition holds 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-12` **update** (2026-12-12-pre-publish-overhaul:006): Bead cr-r2pa.2.16 (2026-12-12): delegate attendance classification, unattended critical-question queuing and non-critical settling to mvp-mode's canonical Atte…
 - `2026-12-11` **update** (2026-12-11-adlc-placement:004): Placed as playbook-autonomous-run at engineering · X · Coordination; secondary Continuity (ADLC change 1): its outcome is a run driven by repeated attempts to …
 - `2026-12-10` **update** (2026-12-10-review-rule-r6:001): Round 6 (cr-r2pa.3.30): as round 5 (a review gate that cannot close takes precedence over every other stop reason and the reply carries the exit it replaced), …
 - `2026-12-10` **update** (2026-12-10-review-rule-r5:002) *(superseded)*: Round 5 (cr-r2pa.3.30): a review gate that cannot close takes precedence over every other stop reason (limit, dead end, Met); the exit table puts that row firs…

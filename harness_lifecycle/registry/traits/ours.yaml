@@ -43,8 +43,8 @@ ours:decision-trail:
   tree_hash: "09bcad03db992415dd55c052e9fcb50ddfadd8ab7fc6b1a4b169935e77f3c92b"
   traits: [single-tsv-decision-log, evidence-pointer-cell, trail-six-columns, caller-trail-columns, plain-row-wording, named-cell-row-helper, decision-points-only, row-per-iteration, creates-log-parent, locked-single-header, append-mode-writes, automatic-utc-stamp, cell-whitespace-strip, numeric-safe-formula-quote, run-boundary, start-row-triggers, start-row-contents, trail-location-rule, proposed-trail-commit, append-only-supersede, end-of-run-audit, no-cross-project-transcript-search, audit-own-stretches, verified-record-row-walk, evidence-resolves-check, unlogged-fork-gap, audit-supersedes-in-place-of-editing, foreign-row-on-own-evidence, same-family-or-unreviewed, evidence-pointer-review, attention-scan-not-redo, trail-review-flags, attention-with-coverage, script-evidence-preference]
 ours:delegation:
-  tree_hash: "63089695432f4aafdca067dde794a910d07da5ddafa65ca0e08c3ed683b4c58f"
-  traits: [role-contracts, no-onward-delegation, preserve-role-prompt, owner-roster, cross-family-review, vendor-model-list, model-list-freshness, validate-selection, vendor-owned-dispatch, capable-native-subagent, effective-run-record, enforced-read-only, session-resume-followup, codex-direct, closed-stdin, result-error-check, background-dispatch-for-dialogue, brief-names-done-evidence, shared-delegate-contract, read-worker-output, stalled-worker-by-output, retry-by-cause, fresh-context-subagent, unenforced-read-only-brief-and-status-check, self-contained-subagent-brief, goal-in-every-brief, pass-issues-blocked-verdict]
+  tree_hash: "c22640708e10fa1ccfcd280ed69af6dc3a3c2333968ef68651d9fd3e49cfce88"
+  traits: [role-contracts, no-onward-delegation, preserve-role-prompt, owner-roster, named-council-rosters, cross-family-review, vendor-model-list, model-list-freshness, validate-selection, vendor-owned-dispatch, capable-native-subagent, effective-run-record, enforced-read-only, session-resume-followup, codex-direct, closed-stdin, result-error-check, background-dispatch-for-dialogue, brief-names-done-evidence, shared-delegate-contract, read-worker-output, stalled-worker-by-output, retry-by-cause, fresh-context-subagent, unenforced-read-only-brief-and-status-check, self-contained-subagent-brief, goal-in-every-brief, pass-issues-blocked-verdict]
   notes:
     validate-selection: "Against each vendor's own list; a model or setting it does not list stops the dispatch."
     pass-issues-blocked-verdict: "The reviewer role ends with PASS, PASS+NOTES or FAIL and its evidence, the set Shipping's gate uses."
@@ -79,8 +79,8 @@ ours:harness-evaluate:
   tree_hash: "81d53772845f95d6a4a170a1b4afba021c04d623fa8589ddcb5eea4a99721758"
   traits: [read-first, decision-dimensions, disposition-choice, recommendation-vs-record, record-command, edit-canonical-source, template-adoption-gate, material-risk-review, adopt-after-state-exists]
 ours:harness-publish:
-  tree_hash: "557813b1f00bb1954b144f7a7b918544c7f1726809d5926748e8eeeaf54d2237"
-  traits: [manual-root-only, prerequisites-scope, repo-context-check, authority-separation, preflight-gates, dry-run, publish-bump, plugin-repo-review, submodule-pointer, failure-table, never-edit-build-output]
+  tree_hash: "e7a7276e60a263c3a23fa1f81a561a2b437853739a8128e5b2d0f527d07577d8"
+  traits: [manual-root-only, prerequisites-scope, repo-context-check, authority-separation, preflight-gates, dry-run, publish-bump, semver-bump-promise, release-changelog-curated, version-changelog-tag-alignment, plugin-repo-review, submodule-pointer, failure-table, never-edit-build-output]
 ours:harness-scan:
   tree_hash: "4f9ea1d107731642b20f793149a36c23cb3a4cda3b010b15eda781ce532659e6"
   traits: [resolve-target, drift-scan, gap-report, material-report, pin-move-catalog-refresh, beads-followup, pin-preserving-fetch, reject-valid]
@@ -114,17 +114,17 @@ ours:migrate-claude-to-codex:
   tree_hash: "820c67c5738946bebed31292e9892e9de40b27058fd2bf0aa5eab22b021c47a7"
   traits: [dry-run-default, skill-symlinking, destination-protection, command-conversion, agent-conversion, hook-conversion, config-scaffold, shared-policy-untouched, structural-verify, non-destructive, test-before-reliance]
 ours:model-council:
-  tree_hash: "7e09622ab4bdd721e25f04ab45bab506b9df9f8b8df51bcfd75693ea32479be4"
-  traits: [member-resolution, runtime-capability-check, neutral-framing, member-isolation, report-preservation, independent-synthesis, consolidated-delivery, identity-recording, failed-member-recovery, no-silent-substitution, artifact-named-up-front, task-rubric-criteria, rubric-withheld-from-candidates, own-output-location, rationale-names-rejected, dropout-proceeds-noted, read-only-judge, judge-other-family-or-stated, rubric-given-to-judge, path-labelled-candidates, judge-criterion-scores, judge-recommends-base, full-read-before-pick, picker-criterion-scores, pick-compared-with-judge, disagreement-rereads-rationales, base-chosen-for-extensibility, near-tie-smaller-surface, loser-graft-pass, sparse-grafts, hand-folded-grafts, converged-shape-no-graft, divergence-reframes-once, graft-change-rerun, verify-miss-returns-once, single-synthesized-artifact, synthesis-decision-record, note-judge-status, note-convergence-dropouts, note-verification-result, no-judge-no-pick, sketch-by-parallel-runners]
+  tree_hash: "b6667bad7abcd08497850e7a69dc63447be078024c21ede17448976307e61733"
+  traits: [member-resolution, saved-council-resolution, runtime-capability-check, neutral-framing, member-isolation, report-preservation, independent-synthesis, consolidated-delivery, identity-recording, failed-member-recovery, no-silent-substitution, artifact-named-up-front, task-rubric-criteria, rubric-withheld-from-candidates, own-output-location, rationale-names-rejected, dropout-proceeds-noted, read-only-judge, judge-other-family-or-stated, rubric-given-to-judge, path-labelled-candidates, judge-criterion-scores, judge-recommends-base, full-read-before-pick, picker-criterion-scores, pick-compared-with-judge, disagreement-rereads-rationales, base-chosen-for-extensibility, near-tie-smaller-surface, loser-graft-pass, sparse-grafts, hand-folded-grafts, converged-shape-no-graft, divergence-reframes-once, graft-change-rerun, verify-miss-returns-once, single-synthesized-artifact, synthesis-decision-record, note-judge-status, note-convergence-dropouts, note-verification-result, no-judge-no-pick, sketch-by-parallel-runners]
 ours:mvp-mode:
-  tree_hash: "167e5efb4b96646a69fc7e0d66ce11078fdf949260d310721ca7403923f693b2"
-  traits: [unit-kind-lines, playbook-pick, need-to-skill-routing, overlap-arbitration, layered-catalog, platform-skill-invocation, no-playbook-in-delegate, delegate-independent-by-default, no-onward-delegation, playbook-steps-as-todos, recorded-step-skip, evidence-backed-step-skip, whole-callee, playbook-exit, legacy-entrypoint-flagging, catalog-trust-boundary, per-unit-review-gate-mechanical-and-tracker-exempt, explorer-when-flooding, brief-carries-found-facts]
+  tree_hash: "a874e4a1299857c9aded15778fd06deb411d8835b734542f615ff3540ae30fa6"
+  traits: [unit-kind-lines, playbook-pick, need-to-skill-routing, overlap-arbitration, layered-catalog, platform-skill-invocation, no-playbook-in-delegate, delegate-independent-by-default, no-onward-delegation, playbook-steps-as-todos, recorded-step-skip, evidence-backed-step-skip, whole-callee, playbook-exit, legacy-entrypoint-flagging, catalog-trust-boundary, per-unit-review-gate-mechanical-and-tracker-exempt, attended-or-away-boundary, explorer-when-flooding, brief-carries-found-facts]
 ours:performance-optimization:
   tree_hash: "51fa72a156f815f7a9fd45f68b8ca7f2332a9b9fe809dff11aede9b61d1e2096"
   traits: [define-metric, baseline, representative-baseline, locate-cost, one-factor, like-for-like-comparison, noise-inconclusive, benefit-justifies-complexity, revert-ineffective-experiments, attempt-ledger, regression-guard, measurement-recipes, frontend-performance, ordered-cost-mantras, caller-stop-condition, mechanism-named-hypothesis, single-factor-brief, no-ceiling-without-run, caller-measurable-outcome, located-cost-branch, run-evidence-answers, ballpark-path, choice-never-ballpark, shipped-claim-first, script-reading-first, machine-load-check, interleave-unstoppable-load, unreported-profile-run, per-process-cpu-read, runtime-profiler-read, io-wait-read, kernel-time-syscall-count, load-generator-saturation, limiter-before-dismissal, production-parity-sides, config-mismatch-comparison, settings-limiter-untuned, tuned-claim-gate, no-narrowing-for-adoption, capacity-arithmetic, share-bound-on-gain, failure-count, correct-output-check, comparison-run-floor, alternated-sides, median-and-range-report, resolved-no-difference, close-call-statistics, end-to-end-share, work-ran-check, one-verdict-first, measurement-unit, no-limiter-inconclusive, unchecked-run-inconclusive, inconclusive-names-gap, harness-prints-counts, live-capture-consent-boundary]
 ours:perspective-council:
-  tree_hash: "34a6f1919f2287ff053316f37c54e5fac4ceb6a4772abd29f559166e0f43288b"
-  traits: [declared-scale, opposing-lens-set, neutral-framing, member-isolation, evidence-calibration, anonymized-peer-review, independent-synthesis, no-silent-substitution, transcript-on-request]
+  tree_hash: "e4a856e5d9f8adcf35128df025bc6f811750ab002acd331ac0883acb9ea4af93"
+  traits: [saved-council-resolution, declared-scale, opposing-lens-set, neutral-framing, member-isolation, evidence-calibration, anonymized-peer-review, independent-synthesis, no-silent-substitution, transcript-on-request]
   notes:
     independent-synthesis: "The synthesizer is a fresh chair who restores attribution after anonymized peer review and ends with a practical next step."
 ours:principle-attack-the-premise:
@@ -283,8 +283,8 @@ ours:wayfinder:
     decision-map-epic: "A Beads epic whose title starts with Map:."
     record-resolution: "Updates invalidated dependencies without deleting history."
 doc:AGENTS.md:
-  tree_hash: "03b943614435a4c3bc355d1df618c685c9e6d53f0d0169bf3c2d28b090733c01"
-  traits: [smallest-sufficient-change, implementation-authority-carry, inspection-only-authority, material-ambiguity-ask, work-while-waiting, consequential-action-authorization, approval-persistence, accuracy-over-agreement, no-grade-inflation, certainty-labelling, no-fabrication, scoped-reading, logs-behind-references, untrusted-content-no-authority, primary-evidence-check, volatile-fact-verification, decision-conflict-surfacing, handoff-contents, learnings-capture, memory-on-request, reuse-existing-first, present-requirement-only, no-unrelated-cleanup, owning-layer-fix, caller-impact-check, limitation-with-revisit, proportional-effort, explicit-workflow-adherence, configured-model-use, independence-batching, no-evidence-pivot, no-onward-delegation, worker-brief-contents, preserve-others-edits, no-duplicate-delegated-work, coordinator-ownership, applicable-checks-before-done, risk-proportional-tests, original-failure-check, rerun-on-change-only, final-diff-inspection, final-report-contents, secret-containment, simplification-preserves-safeguards, safe-retry-only, no-guard-bypass, explicit-path-staging, destructive-git-guard, commit-push-authority, merge-base-selection, merged-result-verification, unmerged-work-protection, repo-relative-committed-paths, scratch-artifact-location, read-only-references, minimal-borrowing, plugin-subset-invariant, resume-bead-and-handoff, generated-mirror-read-only, plain-path-references, durable-work-tracking, router-at-task-start, recurring-lesson-to-check, tool-when-it-pays, script-over-fanout, direct-observation, suspect-the-observation, irreversible-writes-wait]
+  tree_hash: "cc75032d4ea3cacccbab3bbdae253770b0f583c80437c09e7c453e3b2bb7c081"
+  traits: [smallest-sufficient-change, implementation-authority-carry, inspection-only-authority, material-ambiguity-ask, work-while-waiting, attended-or-away-boundary, consequential-action-authorization, approval-persistence, accuracy-over-agreement, no-grade-inflation, certainty-labelling, no-fabrication, scoped-reading, logs-behind-references, untrusted-content-no-authority, primary-evidence-check, volatile-fact-verification, decision-conflict-surfacing, handoff-contents, learnings-capture, memory-on-request, reuse-existing-first, present-requirement-only, no-unrelated-cleanup, owning-layer-fix, caller-impact-check, limitation-with-revisit, proportional-effort, explicit-workflow-adherence, configured-model-use, independence-batching, no-evidence-pivot, no-onward-delegation, worker-brief-contents, preserve-others-edits, no-duplicate-delegated-work, coordinator-ownership, applicable-checks-before-done, risk-proportional-tests, original-failure-check, rerun-on-change-only, final-diff-inspection, final-report-contents, secret-containment, simplification-preserves-safeguards, safe-retry-only, no-guard-bypass, explicit-path-staging, destructive-git-guard, commit-push-authority, merge-base-selection, merged-result-verification, unmerged-work-protection, repo-relative-committed-paths, scratch-artifact-location, read-only-references, minimal-borrowing, plugin-subset-invariant, resume-bead-and-handoff, generated-mirror-read-only, plain-path-references, durable-work-tracking, router-at-task-start, recurring-lesson-to-check, tool-when-it-pays, script-over-fanout, direct-observation, suspect-the-observation, irreversible-writes-wait]
 doc:.repo-context/coding-style.md:
   tree_hash: "52fa0c84eafd16ae723c903407bc0412fb49af3ae003b38d673c1f882bb966c2"
   traits: [ruff-format, scoped-formatting, ruff-lint, strict-mypy, explicit-signatures, pydantic-models, no-incidental-model-migration, frozen-by-default, closed-schema, per-instance-defaults, plain-serialized-contracts, preserve-config-format, config-injection, no-secrets-in-yaml-git-logs, io-timeouts, bounded-retries, no-blocking-in-async, bounded-concurrency, surface-background-errors, parameterized-queries, untrusted-input-validation, no-dynamic-execution, structured-logging, no-bare-except, public-interface-testing, system-boundary-mocks-only, test-parametrization, shared-test-fixtures, risk-gated-test-first, reuse-test-fixtures, uv-sync-environment, uv-run-tools, uv-add-remove, manifest-lock-consistency, declared-dependencies-only, jsonl-ledger-format, per-round-ledger-files, sealed-rounds, append-only-supersede, ledger-record-fields, ledger-validator, generated-human-view, ledger-view-no-hand-edit]
@@ -482,7 +482,7 @@ ours:maintain-formal-verification-skill:
 # tree_hash: the ledger's target_tree_hash carries a playbook's staleness
 # (README §4b). Comments are curation notes on the line they follow.
 doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md:
-  traits: [stated-unattended-gate, human-reads-before-merge]
+  traits: [human-reads-before-merge]
   steps:
     - id: autonomous-run#1
       when: always
@@ -587,7 +587,7 @@ doc:.claude/skills/mvp-mode/playbooks/babysit.md:
       actions: [{trait: babysit-closeout}]
       calls: [{to: "skill:tracker", when: "in drive, when Beads is in use, the run read a pull request back as merged"}]
 doc:.claude/skills/mvp-mode/playbooks/bug-fix.md:
-  traits: [confirmed-cause-gate, stated-unattended-gate, unattended-not-started]   # the first new; variant of owning-fix without the owning layer, which AGENTS.md holds
+  traits: [confirmed-cause-gate, unattended-not-started]   # the first new; variant of owning-fix without the owning layer, which AGENTS.md holds
   steps:
     - id: bug-fix#1
       when: a deterministic failing command, run as reported, shows the failure and its output points at the cause; never a flaky failure, nor a cause found by reading code or rerunning in a loop
@@ -726,7 +726,7 @@ doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md:
       when: a Finished exit with this run's changes uncommitted, after figure-it-out#6's audit and review
       calls: [{to: "skill:land"}]
 doc:.claude/skills/mvp-mode/playbooks/hillclimb.md:
-  traits: [stated-unattended-gate, one-change-one-measurement]
+  traits: [one-change-one-measurement]
   steps:
     - id: hillclimb#1
       when: always

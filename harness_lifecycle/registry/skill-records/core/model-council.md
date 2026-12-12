@@ -16,6 +16,7 @@ Use only on an explicit request for a council of named models or agents with a j
 
 <!-- registry:generated traits -->
 - `member-resolution`: Resolve the members and judge from the request's explicit selections, asking only for missing choices or unreachable members.
+- `saved-council-resolution`: Resolve a requested council from inline overrides, a named saved council, its default or sole saved entry, or interactive selection with an offer to save on yes, never starting a council without an explicit request.
 - `runtime-capability-check`: Verify actual runtime dispatch interfaces before assuming cross-provider access from a model name or placing effort only in prose when a runtime control exists.
 - `neutral-framing`: Frame one neutral shared brief for every member, stating the question, constraints and uncertainty with no preferred conclusion.
 - `member-isolation`: Give each member the shared brief in isolation so none sees another's response; sequential dispatch is allowed.
@@ -95,6 +96,7 @@ Use only on an explicit request for a council of named models or agents with a j
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-12` **update** (2026-12-12-pre-publish-overhaul:003): Bead cr-r2pa.3.44 (2026-12-12): resolve requested model councils from inline overrides, [model.<name>] in .delegation/councils[.local].toml, default_model or s…
 - `2026-11-27` **update** (2026-11-27-prose-pass:047): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-18` **adopt** (2026-11-18-deferred-design:158): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3. Adopted, optional rather than forced. On an explicit request for a council of named …
 - `2026-11-18` **update** (2026-11-18-deferred-design:004): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3. The common member brief now asks each member for its strongest answer, not a hedge t…

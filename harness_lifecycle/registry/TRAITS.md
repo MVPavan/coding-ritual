@@ -26,6 +26,9 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `preflight-gates`: Before publishing, run the catalog check and require a clean tree unless an explicitly authorized dirty-tree mode applies.
 - `dry-run`: Run the publish script's check mode to preview the gates, neutrality audit and rsync diff while writing nothing, fixing anything it reports in the source repo rather than the shipped plugin.
 - `publish-bump`: Run the publish bump at the level chosen from what changed, with an optional throwaway smoke install and a dirty-tree override only on explicit consent.
+- `semver-bump-promise`: Choose each release's semver bump from observable effects on adopters across all shipped inputs since the last release, treating breaking changes as major even before 1.0.
+- `release-changelog-curated`: Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits.
+- `version-changelog-tag-alignment`: Let the publish script alone set version numbers across manifests and publish-info, match the changelog heading to that version, and create plugin-scoped annotated tags when the user chooses to without moving published tags.
 - `plugin-repo-review`: Review the separate plugin repository, stage explicit paths, and commit naming the plugin version and source commit only when commit authority was granted, never pushing.
 - `submodule-pointer`: Bump and commit the submodule pointer only when authorized, otherwise report the prepared state and proposed update with an update command verified against the consumer's current CLI.
 - `failure-table`: Map each publish-script failure line to its cause and fix.
@@ -581,6 +584,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `no-onward-delegation`: A delegated worker does not hand its work on to further agents unless its brief allows it.
 - `preserve-role-prompt`: Keep role behaviour in one role prompt independent of the runtime metadata applied around it at invocation.
 - `owner-roster`: Take each role's vendor, model and settings from the owner's roster, let a model the owner names override it for one dispatch, and ask the owner when neither exists rather than choosing.
+- `named-council-rosters`: Read optional committed and local-override named council rosters without credentials, validating their shape and vendor lists before dispatch.
 - `cross-family-review`: Have work reviewed by a model from a different family than its author's, and get the owner's explicit approval before a same-family review.
 - `vendor-model-list`: Take the selectable models and efforts from each vendor's own source (its live catalog, or a list generated from its command or API), falling back to a reviewed, sourced seed only when no such source is reachable.
 - `model-list-freshness`: Refuse a generated model list when the vendor fetch behind it is missing or older than the allowed age, timing it by the vendor's fetch rather than by when the list was written.
@@ -607,6 +611,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 
 #### core · X · Coordination — model-council
 - `member-resolution`: Resolve the members and judge from the request's explicit selections, asking only for missing choices or unreachable members.
+- `saved-council-resolution`: Resolve a requested council from inline overrides, a named saved council, its default or sole saved entry, or interactive selection with an offer to save on yes, never starting a council without an explicit request.
 - `runtime-capability-check`: Verify actual runtime dispatch interfaces before assuming cross-provider access from a model name or placing effort only in prose when a runtime control exists.
 - `neutral-framing`: Frame one neutral shared brief for every member, stating the question, constraints and uncertainty with no preferred conclusion.
 - `member-isolation`: Give each member the shared brief in isolation so none sees another's response; sequential dispatch is allowed.
@@ -667,10 +672,12 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `legacy-entrypoint-flagging`: Flag thin aliases and retired workflows so their retired steps are not recommended as automatic.
 - `catalog-trust-boundary`: Treat the generated skill catalog as canonical but not proof, verifying actual runtime discovery before relying on availability.
 - `per-unit-review-gate-mechanical-and-tracker-exempt`: Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker bookkeeping, tracker renders and Beads exports, handed off by plan or by implement in workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes.
+- `attended-or-away-boundary`: Treat a session as attended unless the request's own words say the owner is away; when away, settle and record non-critical choices and queue critical matters for the owner without guessing or acting.
 - `explorer-when-flooding`: At top level, read what you need to scope and brief yourself, and send exploration to a read-only explorer only when broad discovery would flood your context.
 - `brief-carries-found-facts`: Put the facts the coordinator already found into the worker's brief so the worker does not re-find them.
 
 #### core · X · Coordination — perspective-council
+- `saved-council-resolution`: Resolve a requested council from inline overrides, a named saved council, its default or sole saved entry, or interactive selection with an offer to save on yes, never starting a council without an explicit request.
 - `declared-scale`: Choose and state the council's scale before dispatch, naming membership and whether peer review is included.
 - `opposing-lens-set`: Draw advisors from a fixed set of opposing lenses, each contributing a defined kind of challenge.
 - `neutral-framing`: Frame one neutral shared brief for every member, stating the question, constraints and uncertainty with no preferred conclusion.
@@ -1663,6 +1670,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `inspection-only-authority`: Treat a review or analysis request as authority to inspect and report only, never to change the work.
 - `material-ambiguity-ask`: Decide routine details yourself and ask only when an ambiguity materially affects correctness, scope or authority.
 - `work-while-waiting`: Keep doing independent work while a question waits for an answer.
+- `attended-or-away-boundary`: Treat a session as attended unless the request's own words say the owner is away; when away, settle and record non-critical choices and queue critical matters for the owner without guessing or acting.
 - `consequential-action-authorization`: Require authorization before publishing, deploying, sending messages, taking destructive actions or expanding scope.
 - `approval-persistence`: Keep approvals already given in force for the rest of the work instead of asking for them again.
 - `accuracy-over-agreement`: Put factual accuracy ahead of agreement, pointing out errors and unchecked assumptions in the user's thinking.
@@ -1730,7 +1738,6 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 ### Playbooks
 
 #### autonomous-run — `doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md`
-- `stated-unattended-gate`: Treat a run as unattended only when the request's own words say so; otherwise it is attended, whatever its length.
 - `human-reads-before-merge`: Have a person read each change an automated run produced before it merges.
 - `exit-predicate-first`: State the exit condition as a command and the result it must give before the first change; with none, ask when attended and do not start when stated unattended.
 - `run-limits-first`: Fix a deadline and an attempt limit before the first change when the request names a limit or is stated unattended, from its words or the stated defaults.
@@ -1822,7 +1829,6 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 
 #### bug-fix — `doc:.claude/skills/mvp-mode/playbooks/bug-fix.md`
 - `confirmed-cause-gate`: Change production code only for a confirmed cause, and reject any change that merely hides the symptom.
-- `stated-unattended-gate`: Treat a run as unattended only when the request's own words say so; otherwise it is attended, whatever its length.
 - `unattended-not-started`: A stated unattended request does not start: say why, offer an attended run, and offer a route with a checkable condition, naming the gate that route lacks.
 - `obvious-cause-skip`: Skip the diagnosis only when a deterministic failing command, run as reported, shows the failure and its output points at the cause, never for a flaky failure or a cause found by reading code or rerunning in a loop.
 - `long-hunt-test`: Call a hunt long only when its next evidence cannot arrive within one foreground command; a stubborn hunt with something to run now keeps running.
@@ -1901,7 +1907,6 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `designed-run-reply-fields`: Reply with the designed playbook, rigor level and reason, trail path, what is verified against the predicate and what is open.
 
 #### hillclimb — `doc:.claude/skills/mvp-mode/playbooks/hillclimb.md`
-- `stated-unattended-gate`: Treat a run as unattended only when the request's own words say so; otherwise it is attended, whatever its length.
 - `one-change-one-measurement`: Make one change, take one measurement, then keep or undo it, never stacking untested changes.
 - `repro-before-climb`: Name the workload dimensions and pick a case that reproduces the complaint; when none does, repair the case in at most two tries and otherwise stop with what was tried.
 - `stop-predicate-with-floor`: Fix a stop predicate pairing a target with a floor on attempts, in the user's numbers or agreed.
@@ -9952,6 +9957,10 @@ Refuse a generated model list when the vendor fetch behind it is missing or olde
 Give every background worker a display name that says what its task is.
 - `mattpocock_skills:skill:skills/in-progress/claude-handoff` — adopt, pending cr-r2pa.2.13.1 → delegation#named-background-worker
 
+#### `named-council-rosters`
+Read optional committed and local-override named council rosters without credentials, validating their shape and vendor lists before dispatch.
+- ours: `delegation`
+
 #### `narrowest-contract`
 Default to the narrowest useful specialist contract, with clear bounded work needing no skill and the router treated as optional rather than a startup checklist.
 
@@ -10288,6 +10297,11 @@ Use one model for every seat when output is limited by generation rather than ju
 Give every candidate the same prompt, which serves as the binding definition of the job.
 - `cursor_plugins:skill:pstack/skills/arena` — reject
 
+#### `saved-council-resolution`
+Resolve a requested council from inline overrides, a named saved council, its default or sole saved entry, or interactive selection with an offer to save on yes, never starting a council without an explicit request.
+- ours: `model-council`
+- ours: `perspective-council`
+
 #### `script-over-fanout`
 When one deterministic pass can process every unit, run a script rather than fanning the units out to delegates.
 - `doc:AGENTS.md`
@@ -10486,6 +10500,11 @@ Keep approvals already given in force for the rest of the work instead of asking
 #### `ask-when-redaction-blinds`
 Ask the user for help when redacted output is too thin to diagnose from.
 - `mattpocock_skills:skill:skills/engineering/diagnosing-bugs` — reject
+
+#### `attended-or-away-boundary`
+Treat a session as attended unless the request's own words say the owner is away; when away, settle and record non-critical choices and queue critical matters for the owner without guessing or acting.
+- ours: `mvp-mode`
+- `doc:AGENTS.md`
 
 #### `authority-separation`
 Confirm publication and commit authority separately, treating a no-commit instruction as binding.
@@ -14660,9 +14679,6 @@ Show the person's progress as the current stage over the total.
 
 #### `stated-unattended-gate`
 Treat a run as unattended only when the request's own words say so; otherwise it is attended, whatever its length.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md`
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/bug-fix.md`
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/hillclimb.md`
 
 #### `stop-predicate-with-floor`
 Fix a stop predicate pairing a target with a floor on attempts, in the user's numbers or agreed.
@@ -17278,6 +17294,20 @@ Have each implementer confirm its worktree is based on the integration branch an
 Confirm a worktree's base before work starts in it and, on a mismatch, preserve the work, stop and report, resetting onto the base only when reset authority is explicit.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
 
+### engineering · Delivery · Release
+
+#### `release-changelog-curated`
+Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits.
+- ours: `harness-publish`
+
+#### `semver-bump-promise`
+Choose each release's semver bump from observable effects on adopters across all shipped inputs since the last release, treating breaking changes as major even before 1.0.
+- ours: `harness-publish`
+
+#### `version-changelog-tag-alignment`
+Let the publish script alone set version numbers across manifests and publish-info, match the changelog heading to that version, and create plugin-scoped annotated tags when the user chooses to without moving published tags.
+- ours: `harness-publish`
+
 ### engineering · Improvement · Codification
 
 #### `build-check-over-rule`
@@ -18208,6 +18238,7 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `artifact-contracts` | codebase-research, create-verification-skill | Each writes its own artifact type in a fixed section set and order, saying a section is empty or does not apply rather than dropping it: codebase-research its reports, create-verification-skill the verify skill it generates (critic-81b F1). |
 | `atomicity-fidelity` | create-formal-verification-skill, maintain-formal-verification-skill | create-formal-verification-skill owns the rule in references/model-fidelity.md ("Indivisible steps"); maintain-formal-verification-skill applies it to every model update, splitting an action the code now runs as two steps (decision 4). |
 | `attempt-log` | doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md, doc:.claude/skills/mvp-mode/playbooks/bug-fix.md, doc:.claude/skills/mvp-mode/playbooks/implement.md | Each fixes a failure on its own path, the bug-fix playbook for a bug-fix request, the implement playbook inside a unit it coordinates, where a separate bug-fix request would leave its scope, and the Autopilot-full playbook inside its feature's Task loop, run unattended; all three log each fix attempt so a stop hands back usable evidence, Autopilot-full on the feature's bead for the owner (bead cr-p3em.4). |
+| `attended-or-away-boundary` | doc:AGENTS.md, mvp-mode | mvp-mode holds the canonical attended-or-away rule so plugin adopters without AGENTS.md still get it; AGENTS.md states the one-line Authority summary pointing to mvp-mode (bead cr-r2pa.2.16). |
 | `authority-separation` | doc:.claude/skills/mvp-mode/playbooks/skill-curation.md, harness-publish | harness-publish confirms publish and commit authority separately at its own entry; the playbook's delivery step states the same split for the whole curation path. Each is read alone. |
 | `baseline` | performance-optimization, systematic-debugging | Each measures before a fix: performance-optimization for a resource target, systematic-debugging when the failure diagnosed is a performance regression, which it hands to the fixer. |
 | `baseline-check-before-change` | maintain-formal-verification-skill, principle-sequence-verifiable-units | principle-sequence-verifiable-units runs a multi-step change's checks on the starting base first; maintain-formal-verification-skill runs the formal skill's command once before any edit and keeps its output and exit code as the pass's baseline, classing a failure only after the update. |
@@ -18284,6 +18315,7 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `revert-ineffective-experiments` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/bug-fix.md, performance-optimization | Each runs its own loop of attempts, fix attempts in the bug-fix playbook and optimization experiments in performance-optimization, and removes its own failed edits before the next attempt. |
 | `row-then-checkpoint` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | Each loop writes its own row and checkpoint in this order, around its own keep-or-discard step, so a closing return can trust them. |
 | `run-limits-first` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | Each long loop fixes its own limits before its first change, from the same stated defaults, and gives them to `wake`. |
+| `saved-council-resolution` | model-council, perspective-council | Both councils resolve optional named rosters from .delegation/councils[.local].toml with inline overrides and offer to save on yes, each under its own section ([model.*] vs [perspective.*]) and trigger (bead cr-r2pa.3.44). |
 | `scaffold-first` | doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md, principle-sequence-verifiable-units | The principle states the rule for every unit that orders work by it, as the owner ruled on 2026-11-18 (deferred review, bead cr-r2pa.3.3); figure-it-out's Design step keeps its own one-line form, adopted 2026-11-06, because that playbook sequences the units it designs, including their verification. |
 | `self-serve-facts` | grilling, settle-open-questions | As question-batching: a short rule each skill applies inside its own flow. |
 | `sequential-record-numbering` | domain-modeling, teach | Each keeps its own record folder (ADRs, learning records) in one minimal format. |
@@ -18291,7 +18323,6 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `single-source-of-truth` | authoring-for-agents, create-formal-verification-skill, principle-subtract-before-you-add | Each applies one-owner-per-meaning to its own material: authoring-for-agents to agent instructions (search for an existing owner before adding one), the principle to code and data before an addition; neither unit loads the other on its path. create-formal-verification-skill's references/model-fidelity.md is the one home of the model-fidelity rules, which maintain-formal-verification-skill reads without restating (decision 4). |
 | `smallest-evidenced-change` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md | Each loop makes the smallest change the evidence justifies and checks its predicate on it: autonomous-run per iteration toward one condition, figure-it-out per designed unit. A skill of one sentence would be ceremony (unit-kinds deviation log, St4, 2026-11-12). |
 | `stack-wide-claim` | doc:.claude/skills/mvp-mode/playbooks/babysit.md, doc:.claude/skills/mvp-mode/playbooks/shipping.md | Owner approved 2026-11-20: both change the same stack and must hold one claim on its shared bead, so a watcher and a lander never act on it at once. |
-| `stated-unattended-gate` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/bug-fix.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | The same one sentence tells each of these playbooks whether a run is away; each then takes its own branch or exit. |
 | `structural-diff` | pr, show-me | show-me is manual, so a model writing a PR body cannot invoke it or read its file; pr carries the compact visual technique itself, as its upstream does, and names show-me for the person (plan 69 D3). |
 | `sync-commit-advanced-after-match` | create-formal-verification-skill, maintain-formal-verification-skill | create-formal-verification-skill's references/coverage-record.md states the rule for the skills it generates; maintain-formal-verification-skill moves sync_commit only once the covered diff is read, the model updated and the rerun gives its expected verdicts, and, by the owner's Q1 ruling (move, 2026-11-15), also on a confirmed bug with the faithful update, which still matches the code. |
 | `target-found-by-content` | maintain-formal-verification-skill, maintain-verification-skill | Both maintenance units use the skill the person named or find the target by what it is, never by folder name: maintain-verification-skill by the app verify skill's shape, maintain-formal-verification-skill by a coverage.json of the formal format (formal-verify-skill.md, "How other units recognise it"). |

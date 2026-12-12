@@ -9,7 +9,7 @@ alone, not this playbook.
 that merely hides the symptom (a retry, a longer timeout, a skipped test) is
 not a fix.
 
-A run is unattended only when the request's own words say so: overnight, while I'm away, off to bed, unattended, come back by yourself, or the like. Otherwise it is attended, whatever its length.
+The router's "Attended or away" rule decides whether a run is attended or unattended, and when it asks.
 A stated unattended request does not start: reply Not started, unattended.
 
 Waiting on a command: run it in the background with a finite lifetime and take the platform's completion notice, or wait in the foreground. If the runtime gives neither for what must be waited on, take the stopped-waiting exit.
