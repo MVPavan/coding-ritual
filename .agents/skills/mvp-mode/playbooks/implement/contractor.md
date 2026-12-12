@@ -45,7 +45,9 @@ Inside this section, "step N" names these numbered steps.
    If coordinator writes since the last handoff left it dirty (the claim's Beads
    export, a plan from `to-plan`, corrected mappings, a newly minted
    `.wf/repo-id`), hand them off first in step 4's order: render where
-   authorized and refresh the export, then `land` them by path. Without commit
+   authorized and refresh the export, then `land` them by path (generated
+   bookkeeping takes the router's bookkeeping handoff; any non-bookkeeping edit
+   clears the router's review gate first). Without commit
    authority, preserve the work and stop with step 4's handoff. Before the call,
    check that the invocation's authority covers the contractor landing this
    stage; stop with step 4's handoff if it does not. Then check that the router's
@@ -61,7 +63,8 @@ Inside this section, "step N" names these numbered steps.
    the close gate; `blocked` names work to clear or bypass with another ready
    stage; `result` means the stage landed and closed; hand off before the next
    stage in step 4's order. Render through `tracker` where authorized and refresh
-   the Beads export, then invoke `land` for the bookkeeping (the rendered
+   the Beads export, then invoke `land` under the router's generated-bookkeeping
+   handoff for the bookkeeping (the rendered
    tracking, the Beads export, this stage's `.wf/export/<stage>.jsonl` and a newly
    minted `.wf/repo-id` still owed, staged by path) and return to step 3,
    confirming `git status` is clean immediately before the next contractor call.

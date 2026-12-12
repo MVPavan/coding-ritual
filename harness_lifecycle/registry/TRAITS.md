@@ -666,7 +666,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `playbook-exit`: End every playbook run, finished or stopped early, by running its closeout and then giving the reply its contract names for that exit.
 - `legacy-entrypoint-flagging`: Flag thin aliases and retired workflows so their retired steps are not recommended as automatic.
 - `catalog-trust-boundary`: Treat the generated skill catalog as canonical but not proof, verifying actual runtime discovery before relying on availability.
-- `per-unit-review-gate`: Before a retained non-trivial unit is accepted, closed, called finished or landed, give it one fresh review from another model family (or one the owner accepts) briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; a playbook whose owner ruling names one feature-level review in place of its units' reviews (autopilot-full) runs that review instead.
+- `per-unit-review-gate-mechanical-exempt`: Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker/workflow bookkeeping handed off by plan or implement in contractor or workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes.
 - `explorer-when-flooding`: At top level, read what you need to scope and brief yourself, and send exploration to a read-only explorer only when broad discovery would flood your context.
 - `brief-carries-found-facts`: Put the facts the coordinator already found into the worker's brief so the worker does not re-find them.
 
@@ -843,7 +843,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `missing-red-explained`: If a failure before the fix could not be shown, say why and describe the substitute check.
 
 #### engineering · Delivery · Integration — land
-- `verified-work-only`: Refuse to land work not verified on its final form, rechecking behaviour if a closeout changed executable content, and report the gap.
+- `verified-and-reviewed-only`: Refuse to land work not verified on its final form or with an open router review gate on a non-exempt retained change outside a playbook-owned review-deferring or review-substituting handoff named by the router, rechecking behaviour if a closeout changed executable content, and report the gap.
 - `own-path-partition`: Assign only the task's changed paths to commits, leaving and naming every other change in the tree.
 - `conventional-commit-title`: Title a commit type(scope): imperative subject, no trailing period, naming the real symbol that carries the change.
 - `commit-body-adds`: A commit body says what the subject cannot and never restates it.
@@ -10078,6 +10078,9 @@ Show the judge each candidate under its path label.
 
 #### `per-unit-review-gate`
 Before a retained non-trivial unit is accepted, closed, called finished or landed, give it one fresh review from another model family (or one the owner accepts) briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; a playbook whose owner ruling names one feature-level review in place of its units' reviews (autopilot-full) runs that review instead.
+
+#### `per-unit-review-gate-mechanical-exempt`
+Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker/workflow bookkeeping handed off by plan or implement in contractor or workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes.
 - ours: `mvp-mode`
 
 #### `phase-todos`
@@ -17256,9 +17259,12 @@ Reuse an earlier verdict only when its record names the tree it ran on and the i
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md`
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/shipping.md`
 
+#### `verified-and-reviewed-only`
+Refuse to land work not verified on its final form or with an open router review gate on a non-exempt retained change outside a playbook-owned review-deferring or review-substituting handoff named by the router, rechecking behaviour if a closeout changed executable content, and report the gap.
+- ours: `land`
+
 #### `verified-work-only`
 Refuse to land work not verified on its final form, rechecking behaviour if a closeout changed executable content, and report the gap.
-- ours: `land`
 
 #### `workspace-kind-detection`
 Tell a plain checkout, a named-branch worktree and a detached-HEAD worktree apart by comparing the git directory with the common git directory, capturing the worktree path before leaving it.

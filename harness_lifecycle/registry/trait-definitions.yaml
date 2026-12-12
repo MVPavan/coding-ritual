@@ -1035,6 +1035,11 @@ per-unit-review-gate:
   placement: {domain: core, stage: X, substage: Coordination}
   distinct_from: [cross-family-review]
   note: "cross-family-review sets only who may review; this fixes which units need one, what its brief carries, when a shared review counts for several units, and that a missing review or a blocking finding still open after disposition blocks acceptance."
+per-unit-review-gate-mechanical-exempt:
+  definition: "Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker/workflow bookkeeping handed off by plan or implement in contractor or workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [per-unit-review-gate, cross-family-review]
+  note: "per-unit-review-gate exempts trivial work under the local-vs-delegated rule; this decouples review from triviality and exempts only purely mechanical edits that alter no behaviour, structure, tests, config or instructions. cross-family-review sets only who may review."
 session-resume-followup:
   definition: "Send a follow-up to a worker by resuming its own session rather than starting a fresh one."
   placement: {domain: core, stage: X, substage: Coordination}
@@ -4312,6 +4317,11 @@ commit-plan-without-authority:
 verified-work-only:
   definition: "Refuse to land work not verified on its final form, rechecking behaviour if a closeout changed executable content, and report the gap."
   placement: {domain: engineering, stage: Delivery, substage: Integration}
+verified-and-reviewed-only:
+  definition: "Refuse to land work not verified on its final form or with an open router review gate on a non-exempt retained change outside a playbook-owned review-deferring or review-substituting handoff named by the router, rechecking behaviour if a closeout changed executable content, and report the gap."
+  placement: {domain: engineering, stage: Delivery, substage: Integration}
+  distinct_from: [verified-work-only]
+  note: "verified-work-only checks behavioral verification on the final form; this also requires the router's review gate to be closed on any retained change not exempt under it."
 # -- engineering · Design · Architecture --
 boundary-validation:
   definition: "Concentrate validation, narrowing and error handling where data crosses a system boundary such as CLI arguments, configuration, the network or an external API."

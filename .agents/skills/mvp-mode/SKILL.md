@@ -25,10 +25,11 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
   without one.
 - Apply each principle whose situation holds.
 - Choose the narrowest fitting skill or command. Work needs no unit beyond
-  `AGENTS.md` only when it changes no behaviour (a typo, a rename, a config
-  value) or is a single lookup (Skills by situation, below). A new flag,
-  option or code path is new behaviour and needs its playbook, whatever its
-  size.
+  `AGENTS.md` only when it is a single lookup (Skills by situation, below) or
+  a purely mechanical edit exempt from the router's review gate below (typos,
+  formatting, comments, removing temporary diagnostics). Any edit that alters
+  behaviour, structure, tests, config or instructions needs its playbook or
+  the router's review gate, whatever its size.
 - For a skill, use the lines below or the skills' own descriptions. When still
   unsure, or asked what exists, read `references/catalog.md`.
 - Invoke a model-invocable skill through the platform's skill mechanism (the
@@ -43,10 +44,10 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
 - At top level you orchestrate: talk with the user, scope, brief, integrate,
   verify primary evidence and commit. Briefs, tracker writes, integration and
   commits are your own work. Work locally only on:
-  - trivial work: you know the exact target and edit; it changes no contract,
-    schema, concurrency or trust boundary; it needs little context; and its
-    diff plus at most one focused check proves it. Widening scope, or a first
-    fix that fails unexpectedly, ends it: delegate the rest;
+  - trivial work: you know the exact target and edit; it touches no contract,
+    schema, validator logic, concurrency or trust boundary; it needs little context;
+    and its diff plus at most one existing focused check proves it. Widening
+    scope, or a first fix that fails unexpectedly, ends it: delegate the rest;
   - live iteration with the user until decisions settle;
   - one deterministic script for a mechanical bulk edit.
 
@@ -59,7 +60,7 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
   yourself.
   Run workers concurrently only on independent tracks (stable inputs, disjoint
   write scopes or isolated worktrees, independent acceptance).
-  **The router's review gate:** each retained non-trivial unit gets one fresh
+  **The router's review gate:** each retained unit gets one fresh
   review from a model family other than every author's, yours included if you
   edited, unless the owner accepts one (`delegation`'s Roster), briefed with that
   unit's task, acceptance and diff, never the author's conclusion; one review
@@ -70,9 +71,20 @@ only; `AGENTS.md` holds policy and wins if the two disagree.
   finding may be deferred as the review contract allows. A review that cannot
   run, or a blocking finding still open after that disposition, leaves the unit
   open: the playbook takes its stopped or verification-incomplete exit with the
-  work kept. Trivial work gets none; delegation neither triggers nor waives it;
-  risk labels add depth only. By owner ruling, the autopilot-full playbook's
-  step-7 feature review stands in for its task beads' reviews.
+  work kept. Only purely mechanical edits that alter no behaviour, structure,
+  tests, config or instructions (typos, formatting, comments, removing temporary
+  diagnostics) skip review; doing work locally or calling it trivial never
+  waives it, and delegation neither triggers nor waives it; risk labels add
+  depth only. By owner ruling, two playbook-owned handoffs may `land` before
+  a local review closes without waiving review—the autopilot-full playbook's
+  step-7 feature review stands in for its step-3 task beads' and step-6
+  integration-repair commits, and the babysit playbook pushes a verified thread
+  fix to the pull request's branch for that pull request's own reviewer (the
+  shipping playbook still requires an independent verdict on the current tree
+  before merge)—and generated tracker/workflow bookkeeping (`tracker` renders,
+  Beads exports, `.wf/export/` and a newly minted `.wf/repo-id`) handed off by
+  the plan playbook or the implement playbook (contractor or workstream mode) is
+  exempt from separate review.
   No roster entry for a needed role: dispatch nothing for that role until the
   owner writes it (`delegation`'s Roster).
 - Inside a delegated task, route to skills and principles only and never start

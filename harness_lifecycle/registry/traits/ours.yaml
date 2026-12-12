@@ -108,8 +108,8 @@ ours:interrogate:
   tree_hash: "c9752dba32aa6082c2e831c5e922bd496f377fdfd724fa83df97d96c286ce40e"
   traits: [break-it-mandate, run-proven-finding, named-scope-first, intent-restated-first, intent-from-stated-sources, ask-or-not-run-on-intent, own-output-location, dropout-proceeds-noted, verified-snapshot-copy, adversaries-by-model-or-angle, run-against-real-code, design-proof-by-probe, repros-stay-in-copy, finding-repro-report, no-findings-valid, coordinator-replays-finding, reproduced-and-breaks-intent, three-replay-outcomes, merge-by-root-cause, union-of-verified-findings, output-opens-with-intent, output-finding-fields, adversary-attribution, dropped-finding-accounting, checkout-change-check, unresolved-outranks-verdict, no-self-adversary]
 ours:land:
-  tree_hash: "3d7ea297bf4e91edb194e4fa3f6640f129a8dd10559f491c0d1ac4cf37c0ce0d"
-  traits: [verified-work-only, own-path-partition, conventional-commit-title, commit-body-adds, commit-plan-without-authority]
+  tree_hash: "902ca11cd809459d4114f5ea081870277a1258f0c8ab939bed479b233ae54f70"
+  traits: [verified-and-reviewed-only, own-path-partition, conventional-commit-title, commit-body-adds, commit-plan-without-authority]
 ours:migrate-claude-to-codex:
   tree_hash: "820c67c5738946bebed31292e9892e9de40b27058fd2bf0aa5eab22b021c47a7"
   traits: [dry-run-default, skill-symlinking, destination-protection, command-conversion, agent-conversion, hook-conversion, config-scaffold, shared-policy-untouched, structural-verify, non-destructive, test-before-reliance]
@@ -117,8 +117,8 @@ ours:model-council:
   tree_hash: "7e09622ab4bdd721e25f04ab45bab506b9df9f8b8df51bcfd75693ea32479be4"
   traits: [member-resolution, runtime-capability-check, neutral-framing, member-isolation, report-preservation, independent-synthesis, consolidated-delivery, identity-recording, failed-member-recovery, no-silent-substitution, artifact-named-up-front, task-rubric-criteria, rubric-withheld-from-candidates, own-output-location, rationale-names-rejected, dropout-proceeds-noted, read-only-judge, judge-other-family-or-stated, rubric-given-to-judge, path-labelled-candidates, judge-criterion-scores, judge-recommends-base, full-read-before-pick, picker-criterion-scores, pick-compared-with-judge, disagreement-rereads-rationales, base-chosen-for-extensibility, near-tie-smaller-surface, loser-graft-pass, sparse-grafts, hand-folded-grafts, converged-shape-no-graft, divergence-reframes-once, graft-change-rerun, verify-miss-returns-once, single-synthesized-artifact, synthesis-decision-record, note-judge-status, note-convergence-dropouts, note-verification-result, no-judge-no-pick, sketch-by-parallel-runners]
 ours:mvp-mode:
-  tree_hash: "30471a3e846fddd573157aec20ea3f99649c1e99e462d99db8b812327f8c78b7"
-  traits: [unit-kind-lines, playbook-pick, need-to-skill-routing, overlap-arbitration, layered-catalog, platform-skill-invocation, no-playbook-in-delegate, delegate-independent-by-default, no-onward-delegation, playbook-steps-as-todos, recorded-step-skip, evidence-backed-step-skip, whole-callee, playbook-exit, legacy-entrypoint-flagging, catalog-trust-boundary, per-unit-review-gate, explorer-when-flooding, brief-carries-found-facts]
+  tree_hash: "20fc8723de699819600a8dd5bd47854f478321be785628907dd67838c33c9832"
+  traits: [unit-kind-lines, playbook-pick, need-to-skill-routing, overlap-arbitration, layered-catalog, platform-skill-invocation, no-playbook-in-delegate, delegate-independent-by-default, no-onward-delegation, playbook-steps-as-todos, recorded-step-skip, evidence-backed-step-skip, whole-callee, playbook-exit, legacy-entrypoint-flagging, catalog-trust-boundary, per-unit-review-gate-mechanical-exempt, explorer-when-flooding, brief-carries-found-facts]
 ours:performance-optimization:
   tree_hash: "51fa72a156f815f7a9fd45f68b8ca7f2332a9b9fe809dff11aede9b61d1e2096"
   traits: [define-metric, baseline, representative-baseline, locate-cost, one-factor, like-for-like-comparison, noise-inconclusive, benefit-justifies-complexity, revert-ineffective-experiments, attempt-ledger, regression-guard, measurement-recipes, frontend-performance, ordered-cost-mantras, caller-stop-condition, mechanism-named-hypothesis, single-factor-brief, no-ceiling-without-run, caller-measurable-outcome, located-cost-branch, run-evidence-answers, ballpark-path, choice-never-ballpark, shipped-claim-first, script-reading-first, machine-load-check, interleave-unstoppable-load, unreported-profile-run, per-process-cpu-read, runtime-profiler-read, io-wait-read, kernel-time-syscall-count, load-generator-saturation, limiter-before-dismissal, production-parity-sides, config-mismatch-comparison, settings-limiter-untuned, tuned-claim-gate, no-narrowing-for-adoption, capacity-arithmetic, share-bound-on-gain, failure-count, correct-output-check, comparison-run-floor, alternated-sides, median-and-range-report, resolved-no-difference, close-call-statistics, end-to-end-share, work-ran-check, one-verdict-first, measurement-unit, no-limiter-inconclusive, unchecked-run-inconclusive, inconclusive-names-gap, harness-prints-counts, live-capture-consent-boundary]
@@ -580,7 +580,7 @@ doc:.claude/skills/mvp-mode/playbooks/babysit.md:
     - id: babysit#6
       when: in drive or threads-only, a fix is verified or any thread disposition is ready to publish
       actions: [{trait: edit-pass-before-posting}, {trait: reply-from-file}, {trait: thread-replies-confirmed}]
-      calls: [{to: "skill:review", when: "the router's review gate, for a verified non-trivial CI fix in drive, before land; a gate that cannot close keeps the fix in the tree unpushed and the run takes Stopped"}, {to: "skill:land", when: "a fix is verified and, for a non-trivial CI fix in drive, the router's review gate closed"}, {to: "skill:unslop", when: "on each drafted reply, before it is posted"}]
+      calls: [{to: "skill:review", when: "the router's review gate, for a verified CI fix in drive not exempt under it, before land; a gate that cannot close keeps the fix in the tree unpushed and the run takes Stopped"}, {to: "skill:land", when: "a fix is verified and either clear of the router's review gate (closed or exempt, for a CI fix in drive) or taking the router's review-pending thread-fix handoff to the pull request's own reviewer"}, {to: "skill:unslop", when: "on each drafted reply, before it is posted"}]
     - id: babysit#7
       when: drive or background, until the frontier is ready, the stack is complete, the run waits on a person, or the person stops it
       actions: [{trait: bounded-background-wait}, {trait: event-wait-with-fresh-read}]
@@ -617,7 +617,7 @@ doc:.claude/skills/mvp-mode/playbooks/bug-fix.md:
     - id: bug-fix#7
       when: every exit; on an exit other than Fixed, a closeout edit to the retained code or an approved instruction stays in the tree, named as pending review, and the exit stands
       actions: [{trait: closeout}, {trait: preserve-reproducers}, {trait: always-on-signal}, {trait: post-fix-prevention}]   # always-on-signal only when finding the cause took a deep investigation; post-fix-prevention, new, only when the cause was confirmed
-      calls: [{to: "skill:build-a-lever", when: the person approves a proposed type or check}, {to: "skill:authoring-for-agents", when: the person approves a proposed instruction}, {to: "skill:review", when: "only on a run still headed for Fixed: the router's review gate on the final retained change, closeout edits included (an approved prevention check or instruction, removed scaffolding), only the closeout delta where a review already covered the fix, before Fixed or land; not for removing diagnostic output that leaves behaviour unchanged; a gate that cannot close makes the exit Changed, verification incomplete, with the change kept"}]
+      calls: [{to: "skill:build-a-lever", when: the person approves a proposed type or check}, {to: "skill:authoring-for-agents", when: the person approves a proposed instruction}, {to: "skill:review", when: "only on a run still headed for Fixed: the router's review gate on the final retained change, closeout edits included (an approved prevention check or instruction, removed scaffolding), only the closeout delta where a review already covered the fix, before Fixed or land; only temporary diagnostic removal meeting the router's mechanical-edit exemption skips review; a gate that cannot close makes the exit Changed, verification incomplete, with the change kept"}]
     - id: bug-fix#8
       when: the Fixed exit with the review gate closed, closeout delta included, after bug-fix#7
       calls: [{to: "skill:land"}]
@@ -830,7 +830,7 @@ doc:.claude/skills/mvp-mode/playbooks/pause-safely.md:
     - id: pause-safely#3
       when: this run left uncommitted edits, commit authority covers them, and nothing bars a commit
       actions: [{trait: authorized-wip-commit}]   # new; variant of commit-push-authority
-      calls: [{to: "skill:land", when: "the request asked for commits and land has not already run for this request; only for work whose owning playbook's review gate has closed or that the gate exempts as trivial, work with that gate open staying in the checkpoint or an authorized wip: commit"}]
+      calls: [{to: "skill:land", when: "the request asked for commits and land has not already run for this request; only for work whose owning playbook's review gate has closed or that the router's review gate exempts, work with that gate open staying in the checkpoint or an authorized wip: commit"}]
     - id: pause-safely#4
       when: there is work to resume
       actions: [{trait: resume-note-tree-state}, {trait: checkpoint-by-work-identity}, {trait: frozen-tree-checkpoint}]   # new; the first a variant of resume-line
@@ -926,7 +926,7 @@ doc:.claude/skills/mvp-mode/playbooks/refactoring.md:
     - id: refactoring#7
       when: every exit; on a stopped exit, a closeout removal of scaffolding or an adapter stays in the tree, named as pending review, and the stop stands
       actions: [{trait: build-closeout}]   # new; shared with feature
-      calls: [{to: "skill:review", when: "only on a run still headed for Finished with the change kept: the router's review gate on the final retained change, closeout edits included (removed scaffolding or a temporary adapter), only the closeout delta where a review already covered the change, before Finished or land; not for removing diagnostic output that leaves behaviour unchanged; a gate that cannot close takes the Stopped reply, with the change kept"}]
+      calls: [{to: "skill:review", when: "only on a run still headed for Finished with the change kept: the router's review gate on the final retained change, closeout edits included (removed scaffolding or a temporary adapter), only the closeout delta where a review already covered the change, before Finished or land; only temporary diagnostic removal meeting the router's mechanical-edit exemption skips review; a gate that cannot close takes the Stopped reply, with the change kept"}]
     - id: refactoring#8
       when: finished, the proof held, the change was kept and the review gate closed, closeout delta included, after refactoring#7
       calls: [{to: "skill:land"}]

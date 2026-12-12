@@ -101,8 +101,8 @@ line.
    the feature's own bead closes through `tracker` once its pull request
    merges, not here. `delegation` chooses implementers, a newly started one
    per bead. The router's review gate applies with its named exception: by
-   owner ruling, step 7's feature review stands in for these task beads'
-   reviews, so none runs per bead here. A
+   owner ruling, step 7's feature review stands in for these task beads' and
+   step 6's integration-repair commits, so none runs per commit here. A
    bead that itself requires another review keeps it: run it as the bead
    says, or hold it at step 9 when it needs the owner. Every commit passes
    step 4, then `land`.
@@ -148,8 +148,8 @@ line.
    reports nothing changed since trunk, trunk already holds the feature's
    whole tree: there is nothing to ship, so stop the feature with a bead note
    saying so. Push nothing for the pull request until the gate and the manual
-   checks pass; a failure is fixed by a new commit through step 4, then this
-   step runs again. Push, then open the pull request with
+   checks pass; a failure is fixed by a new commit through step 4 under step 7's
+   feature-review handoff, then this step runs again. Push, then open the pull request with
    `gh pr create --base <trunk>` (a branch's merge-base setting can pick
    another), its body through `pr`, which creates and mirrors no issue here:
    `Closes #<n>` only for the bead's own issue when this pull request

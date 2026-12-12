@@ -3,8 +3,8 @@
 For an explicit request to stop now so that a later session can resume: "stop for today",
 "save this for later". "Keep going" or "going to bed, keep going" asks for no pause, and
 compaction alone is none. Finished work to commit is `land`. A request to commit and stop runs
-`land` first for what is verified with its owning playbook's review gate closed (trivial work has
-none to close), then this
+`land` first for what is verified with its owning playbook's review gate closed (or exempt under the
+router's review gate), then this
 playbook for the rest; if work is still running, reach step 1's safe stopping point before any
 commit call. An idea to keep is a deferred bead.
 
@@ -30,7 +30,7 @@ amend or rewrite, and no work destroyed. Being asked to pause grants no authorit
    it. Without it, commit nothing. Also commit nothing under a playbook gate that commits
    nothing (Hillclimb's) or on a frozen tree (step 4). When the request asked for commits and
    `land` has not already run for this request, invoke `land` first, only for work whose owning
-   playbook's review gate has closed or that the gate exempts as trivial; the `wip:` commit holds only what `land` left
+   playbook's review gate has closed or that the router's review gate exempts; the `wip:` commit holds only what `land` left
    uncommitted. A `wip:` commit needs authority that covers the
    unfinished paths; otherwise they stay in the checkpoint. With authority, make one commit
    of only what this run changed, on the current branch: `git add` each file this run

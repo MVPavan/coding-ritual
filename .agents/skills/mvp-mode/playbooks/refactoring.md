@@ -51,8 +51,9 @@ the moves depend on it.
    a temporary adapter): where a review already covered the change, only the closeout
    delta is reviewed, before Finished or Land, and a gate that cannot close takes the
    Stopped reply, with the change kept. On any other exit such a removal stays in the
-   tree, named as pending review, and the stop stands. Removing diagnostic output that
-   leaves behaviour unchanged needs no review.
+   tree, named as pending review, and the stop stands. Removing temporary
+   diagnostics skips review only when it meets the router's mechanical-edit
+   exemption.
 8. **Land.** Only when finished, with the proof held, the change kept and the review
    gate closed, closeout delta included, after step 7: invoke `land`. `principle-sequence-verifiable-units` applies
    to its split. No stopped or reverted path lands.

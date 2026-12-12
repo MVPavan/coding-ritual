@@ -87,8 +87,8 @@ Waiting on a command: run it in the background with a finite lifetime and take t
    fix, only the closeout delta is reviewed, before Fixed or Land. A gate that
    cannot close makes the exit `Changed, verification incomplete`, with the
    change kept. On any other exit such an edit stays in the tree, named as
-   pending review, and the exit stands. Removing diagnostic output that leaves
-   behaviour unchanged needs no review.
+   pending review, and the exit stands. Removing temporary diagnostics skips
+   review only when it meets the router's mechanical-edit exemption.
 8. **Land.** Only on the Fixed exit, with the review gate closed, closeout
    delta included, after step 7:
    invoke `land`. No stopped or unverified path lands, and neither does

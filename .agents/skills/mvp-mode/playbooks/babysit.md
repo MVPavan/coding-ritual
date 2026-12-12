@@ -95,11 +95,13 @@ one ends. Commits from a working tree are `land`, and a pull request's body is
      invoke `systematic-debugging` when its cause is unclear and `tdd` for the
      regression check.
 6. **Publish.** In `drive` or `threads-only`, whenever a fix is verified or a
-   thread disposition is ready: a verified non-trivial CI fix in `drive` first
-   passes the router's review gate (a thread fix answers the pull request's own
-   reviewer instead); a gate that cannot close keeps that fix in the tree,
-   unpushed, and the run takes Stopped. Invoke `land` for verified fixes clear of
-   the gate and push them
+   thread disposition is ready: a verified CI fix in `drive` first
+   clears the router's review gate (a verified thread fix instead takes the
+   router's review-pending handoff to land and push for the pull request's own
+   reviewer, with the shipping playbook still requiring an independent verdict
+   on the current tree before merge); a gate that cannot close keeps that fix in
+   the tree, unpushed, and the run takes Stopped. Invoke `land` for verified fixes
+   clear of the gate or taking that thread-fix handoff and push them
    in one wave to the pull request's own branch, then reply on each thread,
    citing the commit or giving the disproof. Invoke `unslop` on each drafted
    reply before it is posted. Write each reply as a JSON file

@@ -24,7 +24,9 @@ ambiguous records before execution. Preserve all pre-existing edits.
    commits does not: if no earlier phase-loop gate stopped the run, stop at each
    phase end (Stopped, no commit authority). An
    explicit no-commit restriction overrides it. Commit through `land`, staging
-   named phase-owned paths and every changed tracking and export path; if they
+   named phase-owned paths (each already cleared of the router's review gate)
+   and every changed tracking and export path (under the router's
+   generated-bookkeeping exemption); if they
    include pre-existing edits, prepare a scoped result rather than committing
    unrelated content. No push is implied. Confirm `git status` is
    clean before the next phase starts.

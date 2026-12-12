@@ -16,8 +16,12 @@ incomplete, lands nothing. Unmerged paths in the tree belong to
 
 Check that your evidence covers the final form of every path you would land. If a
 closeout or any later edit changed executable content after the last check, rerun
-the behaviour check first. If the final form is still unverified, refuse: commit
-nothing, plan nothing, and report the gap and the check that would close it.
+the behaviour check first. For any retained change not exempt under `mvp-mode`'s
+review gate (nor under a playbook-owned handoff that gate names as deferring or
+substituting review), confirm that the review gate closed on the final form. If
+the final form is still unverified or its review gate is open, refuse: commit
+nothing, plan nothing, and report the gap and the check or review that would
+close it.
 
 ## 2. Partition the tree
 
