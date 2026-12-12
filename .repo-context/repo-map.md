@@ -8,7 +8,7 @@ reading.
 |---|---|
 | Shared guidance and vocabulary | `.repo-context/` |
 | Skills | `.agents/skills/` (the real skill tree; `.claude/skills` is a link to it); handoffs to other agents use the `delegation` skill's roles, not agent definitions |
-| Runtime integrations | `.claude/` hooks/settings; `.codex/` configuration, agents and hooks; `.agents/` skills and settings |
+| Runtime integrations | `.claude/` hooks/settings; `.codex/` configuration, agents and hooks; `.agents/` skills and Antigravity hooks |
 | Curation code and tests | `curation/`, `tests/` |
 | Specs and decisions | `docs/specs/`, `docs/adr/`, `docs/decisions/` |
 | Interview outputs (`grilling`) | `docs/interviews/` |

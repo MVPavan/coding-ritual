@@ -51,6 +51,11 @@ when = [".claude/hooks/block-dangerous-commands.sh"]
 command = ["bash", "-c", "printf '%s' '{\"tool_input\":{\"command\":\"git push --force\"}}' | bash .claude/hooks/block-dangerous-commands.sh; test $? -eq 2"]
 
 [[project]]
+name = "Antigravity dangerous-commands hook still blocks"
+when = [".agents/hooks/ag-hook.py", ".agents/hooks.json", ".claude/hooks/block-dangerous-commands.sh", ".repo-context/commit-gate.toml"]
+command = ["python3", "-c", "import json, subprocess, sys\nconfig = json.load(open('.agents/hooks.json'))\ncommand = next(h['command'] for g in config['mvp-harness']['PreToolUse'] if g['matcher'] == 'run_command' for h in g['hooks'])\npayload = json.dumps({'toolCall': {'name': 'run_command', 'args': {'CommandLine': 'git push ' + '--force'}}})\ndone = subprocess.run(['sh', '-c', command], input=payload, cwd='.agents', capture_output=True, text=True)\nsys.exit(0 if done.returncode == 0 and json.loads(done.stdout).get('decision') == 'deny' else 1)"]
+
+[[project]]
 name = "beads store answers (bd ready)"
 when = [".beads/*"]
 command = ["bd", "ready"]
@@ -68,7 +73,7 @@ env = { PYTHONDONTWRITEBYTECODE = "1" }
 
 [[project]]
 name = "curation and skill-script suites"
-when = ["curation/*", "tests/curation/*", "tests/checks/*", ".agents/skills/*.py", ".agents/skills/*.sh", ".claude/hooks/*", ".claude/scripts/*"]
+when = ["curation/*", "tests/curation/*", "tests/checks/*", ".agents/skills/*.py", ".agents/skills/*.sh", ".claude/hooks/*", ".agents/hooks/*", ".agents/hooks.json", ".claude/scripts/*"]
 command = ["uv", "run", "--frozen", "python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/curation", "tests/checks"]
 env = { PYTHONDONTWRITEBYTECODE = "1" }
 
