@@ -61,3 +61,21 @@
 [submodule "reference_harnesses/kun/compact-adviser"]
 	path = reference_harnesses/kun/compact-adviser
 	url = https://github.com/kunchenguid/compact-adviser.git
+[submodule "reference_harnesses/kun/infinitary-apps"]
+	path = reference_harnesses/kun/infinitary-apps
+	url = https://github.com/infinitary-labs/infinitary-apps.git
+[submodule "reference_harnesses/kun/headless"]
+	path = reference_harnesses/kun/headless
+	url = https://github.com/kunchenguid/headless.git
+[submodule "reference_harnesses/kun/lavish-axi"]
+	path = reference_harnesses/kun/lavish-axi
+	url = https://github.com/kunchenguid/lavish-axi.git
+[submodule "reference_harnesses/kun/gh-axi"]
+	path = reference_harnesses/kun/gh-axi
+	url = https://github.com/kunchenguid/gh-axi.git
+[submodule "reference_harnesses/kun/chrome-devtools-axi"]
+	path = reference_harnesses/kun/chrome-devtools-axi
+	url = https://github.com/kunchenguid/chrome-devtools-axi.git
+[submodule "reference_harnesses/kun/runner-up"]
+	path = reference_harnesses/kun/runner-up
+	url = https://github.com/kunchenguid/runner-up.git
