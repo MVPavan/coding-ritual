@@ -19,7 +19,7 @@ Principles are not skills, so they are not listed here; the router lists them.
 
 ## Model-invocable skills
 
-`authoring-for-agents`, `beads`, `build-a-lever`, `codebase-design`, `control-loop`, `decision-trail`, `delegation`, `design-evolve`, `domain-modeling`, `grilling`, `harness-evaluate`, `harness-skill-compare`, `how`, `html-artifact`, `interrogate`, `land`, `model-council`, `mvp-mode`, `performance-optimization`, `perspective-council`, `pr`, `prototype`, `research`, `resolving-merge-conflicts`, `review`, `security`, `settle-open-questions`, `statechart`, `systematic-debugging`, `tdd`, `to-plan`, `to-roadmap`, `to-spec`, `tracker`, `unslop`, `wake`, `why`
+`authoring-for-agents`, `beads`, `build-a-lever`, `codebase-design`, `control-loop`, `decision-trail`, `delegation`, `design-evolve`, `domain-modeling`, `grilling`, `harness-evaluate`, `harness-scan`, `harness-skill-compare`, `how`, `html-artifact`, `interrogate`, `land`, `model-council`, `mvp-mode`, `performance-optimization`, `perspective-council`, `pr`, `prototype`, `research`, `resolving-merge-conflicts`, `review`, `security`, `settle-open-questions`, `statechart`, `systematic-debugging`, `tdd`, `to-plan`, `to-roadmap`, `to-spec`, `tracker`, `unslop`, `wake`, `why`
 
 ## Slash-only workflows
 
@@ -35,8 +35,6 @@ Principles are not skills, so they are not listed here; the router lists them.
 | `/grill-me` | Start a decision interview using the shared grilling workflow. |
 | `/grill-with-docs` | Start a grilling interview and record authorized domain terminology and architectural decisions. |
 | `/harness-publish` | Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — stage the shippable skills as the plugin's template payload, run the provider-neutrality and leak audits, regenerate the shipped router and Codex sidecars, rebuild the residue template, validate both manifests, bump the version. Root-only; never runs in adopted repos. |
-| `/harness-scan` | Scan a reference harness for material upstream drift and missing capabilities. |
-| `/harness-status` | Quick upstream-drift status across all reference_harnesses submodules — what changed since our pinned commits. Fetches upstream refs without moving pinned commits. |
 | `/implement` | Run settled work through the implement playbook: a bead, a plan, a roadmap phase, all remaining phases, or a spec. Thin entry point. |
 | `/improve-codebase-architecture` | Survey a named area or codebase for evidence-backed architecture improvements and recommend them, changing nothing; one interface or module decision is codebase-design. |
 | `/maintain-formal-verification-skill` | Use for /maintain-formal-verification-skill when a project's formal verify skill may no longer describe its code after changes made without it; with none, /create-formal-verification-skill makes one, and checking your own change uses the verify skill itself. Sorts every change to covered code since the sync commit, updates the model from the code, reruns, and gives each check one outcome: in sync, updated, bug or blocked. |

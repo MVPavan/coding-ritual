@@ -720,7 +720,7 @@ full rules and their rationale are in
 1. **What needs analysis.** A new upstream skill has no entry. An existing
    one needs re-analysis only when its catalog `tree_hash` differs from its
    newest analysis after an authorized pin move; an untouched skill keeps
-   every stage it reached. `scan.py drift` and `harness-status` only report;
+   every stage it reached. `scan.py drift` and `harness-scan` only report;
    moving a pin is a separate, authorized step.
 2. **Analysis.** A new skill gets a blind extraction of its whole folder,
    then a separate mapping pass (`../../.claude/skills/mvp-mode/playbooks/skill-curation/upstream-review.md` step 2). A changed skill gets a
@@ -783,6 +783,7 @@ is a thin entry for the `curation` package at the repo root
 | `report seal <path>` | Freezes a report once both critic fields are `pass` or `accepted` (§5c) and every in-scope trait has its row and evidence |
 | `record … [--supersedes <id>] [--whole-skill <kind>]` | Appends one validated event to the open round (§5b); fills `source`, lifecycle inheritance and a playbook's `target_tree_hash` |
 | `overlap <unit>` | Information only: a skill's, playbook's (by name) or `doc:` holder's traits other active units hold, its cross-unit `distinct_from` neighbours and their `.repo-context` co-holders (§4a, T6) |
+| `hash [unit …]` | Prints current `tree_hash` values for named skills, principles or `doc:` holders (`AGENTS.md`, `.repo-context/<file>`), or every stale entry in `traits/ours.yaml` when called with no arguments |
 | `steps diff <playbook> [<base>] [<head>]` | Lists a playbook's per-step changes between two git revisions; `base` defaults to `HEAD`, `head` to the working tree (§4b) |
 | `build` | Regenerates `INDEX.md`, `TRAITS.md`, `STEPS.md`, `references/*.md`, every skill record and every report's `.md` |
 | `viewer [--out PATH]` | Writes one self-contained HTML page (default `viewer/index.html`, untracked): every upstream unit of every harness with rulings beside our skills, playbooks and principles, by lifecycle stage, with verdicts, trait rulings, adoption targets, playbook–skill–principle links and the router. All text is pulled from the registry, the units and the router; two runs on the same tree give the same bytes |

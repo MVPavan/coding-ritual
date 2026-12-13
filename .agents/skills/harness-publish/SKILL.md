@@ -7,27 +7,35 @@ disable-model-invocation: true
 # harness-publish
 
 This repo is the workshop; `mvp-harness/plugins/mvp-plugin` is the one plugin both
-Claude Code and Codex install. Publishing is a manual, user-run step.
+Claude Code and Codex install (with Antigravity hooks). Publishing is a manual,
+user-authorized step. For direct edits to `mvp-plugin`'s own scripts, hooks or
+tests prior to publishing, see
+`.agents/skills/mvp-mode/playbooks/skill-curation/plugin-maintenance.md`.
 
 ## Steps
 
 1. **Prerequisites and scope.** Confirm this is the source workshop and the
-   mvp-harness submodule is initialized with `publish-plugin.sh` available. If
-   absent, report the missing prerequisite; do not pretend publication ran.
-   Read the current publish manifest/help. Confirm publication and commit
-   authority separately; a no-commit instruction remains binding.
+   `mvp-harness` submodule is initialized with `publish-plugin.sh` available. If
+   absent, report the missing prerequisite; do not pretend publication ran. Read
+   `mvp-harness/plugins/mvp-plugin/publish-manifest.txt` and confirm its `expect`
+   skill count matches the current **shipped** set (root skills minus
+   `repo-owned` entries in `.repo-context/harness-settings.txt`; workshop-only
+   skill additions or retirements leave the shipped count unchanged). Only when
+   the shipped count itself changed — and with commit authority for `mvp-harness` —
+   update and commit `publish-manifest.txt` before publishing. Confirm
+   publication, commit, tag and push authority separately; a no-commit or
+   no-push instruction remains binding.
 
-   For the `.repo-context/` layout, verify the plugin-owned template, installer,
-   updater, and doctor use that shared location and preserve the glossary. See
-   `docs/usage/mvp-plugin.md` for the migration boundary; publishing skills alone
-   does not update the adoption contract.
-
-   **Preflight here.** Required root gates must pass; the publish script may
-   require committed source unless an explicitly authorized dirty-tree mode applies:
+   **Preflight here.** Required root gates must pass; the publish script
+   requires committed source and plugin trees unless an explicitly authorized
+   dirty-tree mode applies:
 
    ```bash
-   uv run python .claude/scripts/skill-catalog.py --check  # no failures; assess warnings
-   git status --short                                     # clean (or know why not)
+   uv run python .claude/scripts/skill-catalog.py --check
+   uv run python .claude/scripts/sync-codex.py --check
+   uv run python harness_lifecycle/registry/registry.py check
+   git status --short
+   git -C mvp-harness status --short
    ```
 
 2. **Dry run.** Shows the gates, the provider-neutrality audit on the source,
@@ -55,14 +63,14 @@ Claude Code and Codex install. Publishing is a manual, user-run step.
    ```
 
    `--smoke` installs the result into a throwaway `$HOME` with `codex` and
-   asserts discovery; drop it if `codex` is not on PATH. `--allow-dirty` only
-   when the user has explicitly accepted publishing from an uncommitted tree.
-   Each `--bump` run bumps again: if a run failed after its `version ->` line,
-   re-run without `--bump`. That run left the plugin tree dirty, so the re-run
-   needs `--allow-dirty` and the same consent.
+   asserts discovery; drop it if `codex` is not on `PATH` or cannot run in the
+   current environment. `--allow-dirty` only when the user has explicitly
+   accepted publishing from an uncommitted tree. Each `--bump` run bumps again:
+   if a run failed after its `version ->` line, re-run without `--bump` (and
+   with `--allow-dirty` plus the same consent).
 
-4. **Review the plugin repo** (a separate repository on its own branch).
-   Commit only when commit authority was granted:
+4. **Review, verify and commit the plugin repo** (a separate repository on its
+   own branch). Commit only when commit authority was granted:
 
    ```bash
    git -C mvp-harness status --short
@@ -75,9 +83,33 @@ Claude Code and Codex install. Publishing is a manual, user-run step.
    lands in the release commit. Written before step 3 and left uncommitted, it
    trips the dirty-tree gate.
 
+   Run deterministic release acceptance on the candidate tree (both fresh-B and
+   legacy `196a3ce`) before committing; if plugin scripts also changed since the
+   last publish, run the plugin test suites listed in
+   `skill-curation/plugin-maintenance.md` too:
+
+   ```bash
+   (
+     set -euo pipefail
+     tmp_leg="$(mktemp -d)"
+     trap 'rm -rf -- "$tmp_leg"' EXIT
+     git -C mvp-harness archive 196a3ce plugins/mvp-plugin | tar -x -C "$tmp_leg"
+     PATH="$PWD/.venv/bin:$PATH" bash mvp-harness/plugins/mvp-plugin/test/acceptance.sh \
+       --plugin "$PWD/mvp-harness/plugins/mvp-plugin" --workshop "$PWD"
+     PATH="$PWD/.venv/bin:$PATH" bash mvp-harness/plugins/mvp-plugin/test/acceptance.sh \
+       --plugin "$PWD/mvp-harness/plugins/mvp-plugin" --legacy "$tmp_leg/plugins/mvp-plugin" --workshop "$PWD"
+   )
+   ```
+
    Stage explicit paths, commit with a message that names the plugin version
-   and the source commit from `plugins/mvp-plugin/publish-info.txt`. Do not
-   push; the user pushes and decides the branch/merge.
+   and the source commit from `plugins/mvp-plugin/publish-info.txt`. When the
+   user authorizes tagging, create the annotated tag on that release commit:
+
+   ```bash
+   git -C mvp-harness tag -a mvp-plugin-vX.Y.Z <release-sha> -m "mvp-plugin vX.Y.Z (source <src-sha>)"
+   ```
+
+   Do not push `mvp-harness` unless the user explicitly authorizes pushing it.
 
 5. **Bump the submodule pointer and commit only when authorized.** Otherwise
    report the prepared plugin state and proposed pointer update:

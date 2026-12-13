@@ -10,13 +10,14 @@ status: active
 ---
 # playbook-skill-curation
 
-adding, placing, reviewing for a merge, split or retirement, comparing, updating or retiring a skill of this repository, or reviewing an upstream harness release. A wording change that changes no trait, placement or trigger is `authoring-for-agents` with the checks in `.repo-context/verification.md` (and `registry.py build` for the hash entries); a critique of one skill's text is `review`.
+adding, placing, reviewing for a merge, split or retirement, comparing, updating or retiring a skill of this repository, reviewing an upstream harness release, or maintaining `mvp-plugin` scripts and hooks. A wording change that changes no trait, placement or trigger is `authoring-for-agents` with the checks in `.repo-context/verification.md` (and `registry.py hash` + `registry.py build` for the hash entries); a critique of one skill's text is `review`.
 
-**Boundary:** Runs a change to one of this repository's units or an upstream harness review through placement, comparison, ledger and checks; a wording change that changes no trait, placement or purpose is authoring-for-agents, and evaluating one upstream capability without a ruling is harness-evaluate.
+**Boundary:** Runs a change to one of this repository's units, an upstream harness review, or direct mvp-plugin script and hook maintenance through placement, comparison, ledger and checks; a wording change that changes no trait, placement or purpose is authoring-for-agents, and evaluating one capability or external URL without a ruling is harness-evaluate.
 
 <!-- registry:generated traits -->
 - `curation-role-separation`: Split curation into an owner who decides every ruling and approves delivery, an author who gathers evidence and drafts but never approves its own work, and a critic who reviews from a separate context and never edits during review.
-- `curation-intake-bead`: Open each curation change as one bead typed by its origin: a spike for an upstream review, a bug for an observed failure, a feature for a new capability.
+- `plugin-only-curation-branch`: For direct plugin-only edits touching no registered root unit, run intake, plugin maintenance, edit, plugin and hook tests, critic review and separate plugin commit while explicitly skipping registry recording and round sealing.
+- `curation-intake-bead-or-ruling`: Open each curation change as a typed bead (spike, bug or feature), or start from an explicit owner ruling when untracked.
 - `artifact-owned-placement`: Place a skill at the sub-stage that owns the artifact it produces, reject a placement that needs a boundary exception, add at most two secondary tags for real spans, and make two active skills in one sub-stage each state their boundary or become merge candidates.
 - `placement-vs-description`: Record a skill's placement and boundary in the registry's skill entry, and leave what the skill does and when it fires to its own description.
 - `blind-extract-then-map`: List a skill's traits in two passes: an extraction from the skill folder alone, its brief naming no trait vocabulary, then a separate mapping that reuses a definition only for the same mechanism, splits a partial match and defines a variant with distinct_from.
@@ -28,20 +29,29 @@ adding, placing, reviewing for a merge, split or retirement, comparing, updating
 - `guide-wording-check`: Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection.
 - `failure-first-update`: Record the failure (the task, what the agent did, what it should have done) before changing anything, fix it in the skill that owns it, and keep a rerun of the task or a fresh-context test as the update's evidence.
 - `withdraw-on-local-update`: When a fix from our own failure drops a trait adopted from upstream, name that trait in the update event's withdraws, since an upstream ruling never removes it for us.
-- `ruling-before-change`: Record the owner's ruling before the unit changes, and record an adopt or adopt-merged only once the adopted state exists.
+- `plugin-bash32-bsd-portability`: Keep user-facing plugin scripts compatible with stock macOS Bash 3.2 and BSD userland without GNU-only flags, verified by bash32-guard.sh.
+- `plugin-verification-suites`: Verify direct plugin edits with the applicable plugin syntax, build, publish, update-merge and installer integration suites before review and commit.
+- `plugin-unreleased-changelog`: Record adopter-facing lines under Unreleased in the plugin's CHANGELOG.md in the same commit as direct plugin script or skill changes.
+- `hook-sync-categories`: Maintain root Claude Code and Codex hooks across their three declared categories (byte-identical synced hooks, deliberately different pairs, and root-only hooks absent from Codex) via sync-codex.py.
+- `antigravity-hook-adapter-maintenance`: Maintain Antigravity hook registrations in .agents/hooks.json and .agents/hooks/ag-hook.py wrapping the shared root hook scripts.
+- `hook-behavioral-tests`: Run the behavioral test suites covering whichever root hook changed alongside sync-codex.py --check.
+- `owner-ruling-and-record-timing`: Require the owner's ruling before any edit; record non-build rulings (reject, defer, out-of-scope) and pending trait adopts before building, and record post-build state events (add, update, merge, retire, whole-capability adopt, completing adopt) once the edited files exist so live hashes resolve.
 - `record-command`: Append a curation decision with the registry record command carrying its kind, subject, reason and evidence.
 - `per-trait-ruling`: Rule an upstream release trait by trait from a sealed report that two critics checked, one for the extraction and mapping and one for the facts and recommendations, recording one event per in-scope trait and one checkpoint per reviewed skill, ruling a skill not analysed only whole as defer, reject or out-of-scope, promoting each decided analysis to accepted, and never re-deciding an earlier take or decline.
-- `isolated-skill-build`: Build a skill change in a git worktree on its own branch, so running sessions keep the current skills until the merge promotes it.
+- `worktree-when-needed-build`: Build unit changes in a git worktree on its own branch when running unattended or when isolation is needed, while allowing attended workshop edits on the active working branch.
 - `rewrite-borrowed-ideas`: Rewrite every idea borrowed from a reference harness in our own words, never pasting upstream text.
 - `writing-idea-destination`: Put a writing idea taken from a reference harness into the authoring skill's writing principles, never into the prompting guide.
 - `merge-split-reference-fix`: Fix every reference to a merged or split skill in the same change as the merge or split.
-- `retire-stub-one-release`: Retire a skill by leaving a stub for one plugin release, then removing its folder.
-- `pending-adoption-completion`: When a pending adoption's edit lands, record the completing adopt superseding the pending event in the same change as the edit, and refresh the skill's hash.
+- `retire-immediate-folder-removal`: Retire an unused skill by recording retire and removing its folder and repo-owned line directly without keeping a stub release.
+- `retire-shipped-migration-note`: Document breaking removals of shipped skills and their replacements in the plugin's CHANGELOG.md.
+- `retire-shipped-major-bump`: Ship the removal of a shipped skill with a major version bump at the next plugin publish.
 - `skill-catalog-check`: After changing a skill, run the catalog check that validates the generated catalog, its pointers and invocation metadata.
+- `pending-adoption-completion`: When a pending adoption's edit lands, record the completing adopt superseding the pending event in the same change as the edit, and refresh the skill's hash.
 - `curation-registry-gates`: Before delivering a skill change, run the registry build and check.
+- `seal-round-after-critic`: Keep a curation ledger round unsealed until the cross-family critic passes, then seal the round and re-run registry.py check before committing.
 - `authority-separation`: Confirm publication and commit authority separately, treating a no-commit instruction as binding.
 - `curation-delivery-order`: Deliver a skill change in order: commits, then the merge that promotes it, then the .codex sync, then the publish.
-- `curation-closeout`: On every exit of a curation run, note the bead with the evidence and a resume line or close it with the evidence, name the ledger state reached, and confirm nothing was built without a recorded ruling.
+- `curation-closeout-with-seal`: On every exit of a curation run, note or close the bead (or state the untracked owner ruling), report ledger and seal state (or plugin-only), and confirm nothing was built without owner authorization.
 <!-- /registry:generated traits -->
 
 <!-- registry:generated lineage -->
@@ -58,6 +68,7 @@ adding, placing, reviewing for a merge, split or retirement, comparing, updating
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-13` **update** (2026-12-13-workshop-skills-overhaul:007): Owner ruling (2026-12-13): add explicit plugin-only branch and plugin-maintenance.md (3 sync-codex hook categories, Bash 3.2/BSD portability, per-file bash -n,…
 - `2026-12-11` **update** (2026-12-11-adlc-placement:026): Building row of the playbook and its reference failure-update.md no longer say a playbook entry holds a trigger: the entry holds traits and steps and the route…
 - `2026-12-11` **update** (2026-12-11-adlc-placement:025): Reference skill-curation/placing.md now places all three unit kinds (ADLC change 3): find the nearest alternative by registry.py overlap, same-kind units in th…
 - `2026-12-11` **update** (2026-12-11-adlc-placement:021): Placed as playbook-skill-curation at core · Improvement · Codification (ADLC change 1): its outcome is a changed, placed or ruled harness unit: Improvement · C…

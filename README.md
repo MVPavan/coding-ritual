@@ -44,10 +44,12 @@ Follow `harness_learnings/reference-harness-workflow.md`.
 
 ### Curate a reference repo into the harness
 
-Run `/harness-status` (what changed upstream since our pins) then
-`/harness-scan <repo>` (what it ships that we don't), and triage candidates with
-the `harness-evaluate` skill. Deterministic tooling lives in `harness_lifecycle/`
-(`scan.py`, `registry/registry.py`).
+Use `harness-scan` (sweep all `reference_harnesses/` submodules for drift, or
+inspect one harness's drift, unruled gaps and trait status), evaluate individual
+capabilities or external URLs with `harness-evaluate` (read-only
+recommendation), and record rulings or adoptions through the `skill-curation`
+playbook. Deterministic tooling lives in `harness_lifecycle/` (`scan.py`,
+`registry/registry.py`).
 
 ## Reference Repo Policy
 

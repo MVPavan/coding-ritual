@@ -9,11 +9,11 @@
    works".
 4. Re-run the task, or a fresh-context test of it, and keep both results as
    the `update` event's evidence.
-5. Update the skill's traits in `harness_lifecycle/registry/traits/ours.yaml` and its
-   `tree_hash`.
+5. Update the skill's traits in `harness_lifecycle/registry/traits/ours.yaml` and
+   refresh its `tree_hash` with `uv run python harness_lifecycle/registry/registry.py hash`.
    Before naming a new trait, check existing definitions (T6 in
    `.repo-context/unit-kinds.md`), then run
-   `harness_lifecycle/registry/registry.py overlap <unit>`: it lists the
+   `uv run python harness_lifecycle/registry/registry.py overlap <unit>`: it lists the
    unit's traits other units hold, its cross-unit `distinct_from` neighbours
    and its `.repo-context` co-holders. Act on any overlap it shows before
    recording.

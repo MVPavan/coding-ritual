@@ -76,22 +76,17 @@ ours:grilling:
     exhaustive-completion: "An option, not the default: after the settled stop, grilling offers to visit every remaining branch and does so only if the user says yes."
     questionnaire-artifact: "Saved to the interview folder (docs/interviews/ unless the project names another) with a dated, slug and kind name, not the current directory; the closing summary is saved there too."
 ours:harness-evaluate:
-  tree_hash: "81d53772845f95d6a4a170a1b4afba021c04d623fa8589ddcb5eea4a99721758"
-  traits: [read-first, decision-dimensions, disposition-choice, recommendation-vs-record, record-command, edit-canonical-source, template-adoption-gate, material-risk-review, adopt-after-state-exists]
+  tree_hash: "b29b75bc357d800549bd114f5df41e875a81ed72df45f4367b8515d577e67c2c"
+  traits: [read-first, adhoc-external-provenance, adlc-candidate-placement, trait-gap-classification, chat-only-compare-handoff, decision-dimensions, disposition-choice, target-and-boundary-proposal, invocation-mode-proposal, recommendation-only-stop]
 ours:harness-publish:
-  tree_hash: "e7a7276e60a263c3a23fa1f81a561a2b437853739a8128e5b2d0f527d07577d8"
-  traits: [manual-root-only, prerequisites-scope, repo-context-check, authority-separation, preflight-gates, dry-run, publish-bump, semver-bump-promise, release-changelog-curated, version-changelog-tag-alignment, plugin-repo-review, submodule-pointer, failure-table, never-edit-build-output]
+  tree_hash: "141bd568bbbe121bbe4ea618bd71d04caf3f63d616c1121b8e1d89cffe8cb990"
+  traits: [manual-root-only, prerequisites-scope, publish-manifest-expect-check, authority-separation, preflight-gates, publish-hook-sync-preflight, publish-registry-preflight, dry-run, publish-bump, deterministic-release-acceptance, semver-bump-promise, release-changelog-curated, version-changelog-tag-alignment, plugin-repo-review, submodule-pointer, failure-table, never-edit-build-output]
 ours:harness-scan:
-  tree_hash: "4f9ea1d107731642b20f793149a36c23cb3a4cda3b010b15eda781ce532659e6"
-  traits: [resolve-target, drift-scan, gap-report, material-report, pin-move-catalog-refresh, beads-followup, pin-preserving-fetch, reject-valid]
+  tree_hash: "dc33498529ea25f0c517defb798c31b6b6fd605ea5d9d4e745bd38c2c97c6efb"
+  traits: [resolve-target, gitmodules-submodule-discovery, drift-scan, summary-table, scan-candidates, offline-continue, concise-output, catalog-presence-check, gap-report, trait-curation-status-check, adlc-and-trait-framing, material-report, pin-move-catalog-refresh, catalog-refresh-pin-verify, beads-followup, pin-preserving-fetch, reject-valid]
 ours:harness-skill-compare:
-  tree_hash: "b3ea53430d866eef560de1d7510acbf87b736cf919e637ac696a61fc73dee83d"
-  traits: [scale-to-question, inspected-vs-executed, registry-consult, skill-review-file, component-inventory, presence-matrix, verdict, narrow-stays-in-chat]
-ours:harness-status:
-  tree_hash: "77e9f20b0a2443d569cfa50586bceab09811a71fbfc9a37670fcd283ace354cf"
-  traits: [drift-scan, summary-table, scan-candidates, pin-preserving-fetch, offline-continue, concise-output]
-  notes:
-    drift-scan: "Run for every submodule under the reference harnesses directory."
+  tree_hash: "22862019ae4c19b3c446b3073a70bdcd243a4af2a3ebf4108462197a2f18e568"
+  traits: [scale-to-question, inspected-vs-executed, registry-consult, registry-traits-and-overlap-first, read-only-vs-durable-compare-mode, skill-review-file, review-adlc-and-traits-section, component-inventory, presence-matrix, verdict, narrow-stays-in-chat]
 ours:html-artifact:
   tree_hash: "aa7ccba8a8393ea0112a4402ceeed0d388a88b2bdd01c687d97fffedd99bbd8c"
   traits: [self-contained-contract, accessibility-contract, progressive-enhancement, honest-content, preset-report, preset-dashboard, preset-explainer, preset-editor, tokens-first-style, component-vocabulary, svg-figure-grammar, svg-complexity-budget, svg-accessibility, honest-data-encoding, deliver-verify]
@@ -117,7 +112,7 @@ ours:model-council:
   tree_hash: "b6667bad7abcd08497850e7a69dc63447be078024c21ede17448976307e61733"
   traits: [member-resolution, saved-council-resolution, runtime-capability-check, neutral-framing, member-isolation, report-preservation, independent-synthesis, consolidated-delivery, identity-recording, failed-member-recovery, no-silent-substitution, artifact-named-up-front, task-rubric-criteria, rubric-withheld-from-candidates, own-output-location, rationale-names-rejected, dropout-proceeds-noted, read-only-judge, judge-other-family-or-stated, rubric-given-to-judge, path-labelled-candidates, judge-criterion-scores, judge-recommends-base, full-read-before-pick, picker-criterion-scores, pick-compared-with-judge, disagreement-rereads-rationales, base-chosen-for-extensibility, near-tie-smaller-surface, loser-graft-pass, sparse-grafts, hand-folded-grafts, converged-shape-no-graft, divergence-reframes-once, graft-change-rerun, verify-miss-returns-once, single-synthesized-artifact, synthesis-decision-record, note-judge-status, note-convergence-dropouts, note-verification-result, no-judge-no-pick, sketch-by-parallel-runners]
 ours:mvp-mode:
-  tree_hash: "7a3e04967802c54a0b7641eade292ebcf2ecd234d4bc8eb0fd56385c103fb90d"
+  tree_hash: "f958264c38f0fa656236cb0668d6767474f6225f815ae1d87983ea6374850f2d"
   traits: [unit-kind-lines, playbook-pick, need-to-skill-routing, overlap-arbitration, layered-catalog, platform-skill-invocation, no-playbook-in-delegate, delegate-independent-by-default, no-onward-delegation, playbook-steps-as-todos, recorded-step-skip, evidence-backed-step-skip, whole-callee, playbook-exit, legacy-entrypoint-flagging, catalog-trust-boundary, per-unit-review-gate-mechanical-and-tracker-exempt, attended-or-away-boundary, explorer-when-flooding, brief-carries-found-facts]
 ours:performance-optimization:
   tree_hash: "51fa72a156f815f7a9fd45f68b8ca7f2332a9b9fe809dff11aede9b61d1e2096"
@@ -982,26 +977,26 @@ doc:.claude/skills/mvp-mode/playbooks/shipping.md:
       actions: [{trait: merge-evidence-bead-close}]
       calls: [{to: "skill:tracker", when: "a pull request was read back as merged and Beads is in use"}]
 doc:.claude/skills/mvp-mode/playbooks/skill-curation.md:
-  traits: [curation-role-separation]   # new
+  traits: [curation-role-separation, plugin-only-curation-branch]   # new
   steps:
     - id: skill-curation#1
       when: always
-      actions: [{trait: curation-intake-bead}]   # new
+      actions: [{trait: curation-intake-bead-or-ruling}]
     - id: skill-curation#2
       when: always; read only the references the applicable branches need
-      actions: [{trait: artifact-owned-placement}, {trait: placement-vs-description}, {trait: blind-extract-then-map}, {trait: skill-entries-with-change}, {trait: upstream-review-on-pin-move}, {trait: append-only-trait-analysis}, {trait: report-pairing-coverage}, {trait: row-recommendation-rules}, {trait: guide-wording-check}, {trait: failure-first-update}, {trait: withdraw-on-local-update}]   # all new but upstream-review-on-pin-move; the first two for Place and Add, the third for Place, Add and an upstream release, the fourth for Place, Add and an update from our own failure, the next five for an upstream release, the last two for an update from our own failure
-      calls: [{to: "skill:harness-skill-compare", when: "Compare, Merge or split, or two skills in one sub-stage"}, {to: "skill:harness-evaluate", when: "Add with an upstream source, or a new non-skill capability in an upstream release"}, {to: "skill:authoring-for-agents", when: "an update from our own failure: picking the form of the fix"}]
-      loads: [{path: skill-curation/placing.md, when: "Place, Add, or finding the owning skill of a failure"}, {path: skill-curation/upstream-review.md, when: "an upstream release; for Place or Add, only its step 2 (extract blind, then map)"}, {path: skill-curation/skill-review.md, when: "Compare, Merge or split, or placing.md step 4 finding two skills in one sub-stage"}, {path: skill-curation/candidate-evaluation.md, when: "Add with an upstream source, or a new non-skill capability in an upstream release"}, {path: skill-curation/failure-update.md, when: an update from our own failure}]
+      actions: [{trait: artifact-owned-placement}, {trait: placement-vs-description}, {trait: blind-extract-then-map}, {trait: skill-entries-with-change}, {trait: upstream-review-on-pin-move}, {trait: append-only-trait-analysis}, {trait: report-pairing-coverage}, {trait: row-recommendation-rules}, {trait: guide-wording-check}, {trait: failure-first-update}, {trait: withdraw-on-local-update}, {trait: plugin-bash32-bsd-portability}, {trait: plugin-verification-suites}, {trait: plugin-unreleased-changelog}, {trait: hook-sync-categories}, {trait: antigravity-hook-adapter-maintenance}, {trait: hook-behavioral-tests}]   # last six for direct mvp-plugin and hook maintenance
+      calls: [{to: "skill:harness-skill-compare", when: "Compare, Merge or split, or two skills in one sub-stage"}, {to: "skill:harness-evaluate", when: "Add with an upstream or external source, or a new non-skill capability in an upstream release"}, {to: "skill:authoring-for-agents", when: "an update from our own failure: picking the form of the fix"}]
+      loads: [{path: skill-curation/placing.md, when: "Place, Add, or finding the owning skill of a failure"}, {path: skill-curation/upstream-review.md, when: "an upstream release; for Place or Add, only its step 2 (extract blind, then map)"}, {path: skill-curation/skill-review.md, when: "Compare, Merge or split, or placing.md step 4 finding two skills in one sub-stage"}, {path: skill-curation/candidate-evaluation.md, when: "Add with an upstream or external source, or a new non-skill capability in an upstream release"}, {path: skill-curation/failure-update.md, when: an update from our own failure}, {path: skill-curation/plugin-maintenance.md, when: "direct edits to mvp-plugin scripts, hooks or tests"}]
     - id: skill-curation#3
-      when: the evidence is ready
-      actions: [{trait: ruling-before-change}, {trait: record-command}, {trait: per-trait-ruling}]   # the first and third new; the last for an upstream release
+      when: the evidence is ready (skipped on plugin-only changes touching no registered unit)
+      actions: [{trait: owner-ruling-and-record-timing}, {trait: record-command}, {trait: per-trait-ruling}]
     - id: skill-curation#4
-      when: the owner's ruling calls for a change, recorded first unless it is a whole-capability adoption
-      actions: [{trait: isolated-skill-build}, {trait: skill-entries-with-change}, {trait: rewrite-borrowed-ideas}, {trait: writing-idea-destination}, {trait: merge-split-reference-fix}, {trait: retire-stub-one-release}, {trait: pending-adoption-completion}]   # new; the fifth for Merge or split, the sixth for Retire, the last when a pending adoption's edit lands
+      when: the owner's ruling calls for a change, recorded first when a pending trait adopt is required
+      actions: [{trait: worktree-when-needed-build}, {trait: skill-entries-with-change}, {trait: rewrite-borrowed-ideas}, {trait: writing-idea-destination}, {trait: merge-split-reference-fix}, {trait: retire-immediate-folder-removal}, {trait: retire-shipped-migration-note}, {trait: retire-shipped-major-bump}]
       calls: [{to: "skill:authoring-for-agents"}]
     - id: skill-curation#5
       when: skill-curation#4 changed something
-      actions: [{trait: skill-catalog-check}, {trait: curation-registry-gates}]
+      actions: [{trait: skill-catalog-check}, {trait: record-command}, {trait: pending-adoption-completion}, {trait: curation-registry-gates}, {trait: seal-round-after-critic}]
       calls: [{to: "skill:authoring-for-agents", needs: [verification]}, {to: "skill:review", when: "the router's review gate for the edit; its reviewer is the critic"}]
     - id: skill-curation#6
       when: skill-curation#5 passed, each part only with the owner's approval for this change; after skill-curation#5 passes, call land for its commit plan even when commits await approval
@@ -1009,7 +1004,7 @@ doc:.claude/skills/mvp-mode/playbooks/skill-curation.md:
       calls: [{to: "skill:land"}]   # /harness-publish is manual: suggest it to the owner, who runs it
     - id: skill-curation#7
       when: every exit
-      actions: [{trait: curation-closeout}]   # new
+      actions: [{trait: curation-closeout-with-seal}]
 doc:.claude/skills/mvp-mode/playbooks/trace-forensics.md:
   traits: [fixed-artifact-gate, no-fix-handback]   # new; variant of diagnosis-only, with no instrumentation allowed
   steps:

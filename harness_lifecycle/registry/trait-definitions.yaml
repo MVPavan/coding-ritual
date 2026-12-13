@@ -11399,3 +11399,118 @@ single-question-answer-escape:
 pasteable-session-state:
   definition: "Support save-state and resume commands that emit and restore a compact pasteable block holding topic, target level, focus, skill map, phase, outstanding promotion checks, misconceptions and ground covered without writing files."
   placement: {domain: core, stage: U, substage: Tutoring}
+gitmodules-submodule-discovery:
+  definition: "Discover every reference_harnesses submodule path from .gitmodules, including nested submodules, rather than assuming a flat directory."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+catalog-presence-check:
+  definition: "Distinguish submodule paths from catalog identifiers, running gap and status only when a catalog exists and reporting unavailability explicitly without writing a catalog unasked."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+catalog-refresh-pin-verify:
+  definition: "When refreshing a catalog after an authorized pin move, pass an explicit --out path and confirm its source_commit matches the submodule HEAD."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+trait-curation-status-check:
+  definition: "Run registry.py status during a single-harness scan to show each upstream skill's trait-curation stage alongside drift and gap results."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+adlc-and-trait-framing:
+  definition: "Frame upstream scan findings and candidate capabilities using ADLC coordinates and existing trait coverage."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+adhoc-external-provenance:
+  definition: "Fetch an ad-hoc external skill, repository or URL read-only into scratchpad and record its upstream URL, pinned commit or git tree SHA, and SHA-256 digest."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+adlc-candidate-placement:
+  definition: "Place an evaluated candidate on the repository's ADLC coordinate (domain, stage, sub-stage) and inspect every active unit already at that sub-stage."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+trait-gap-classification:
+  definition: "Compare an evaluated candidate's mechanisms against trait-definitions.yaml, traits/ours.yaml and registry.py overlap to separate held mechanisms, deliberate variants and gaps."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+target-and-boundary-proposal:
+  definition: "When recommending adoption or adaptation of a capability, propose its target (existing unit vs new standalone unit), ADLC coordinate and boundary."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+invocation-mode-proposal:
+  definition: "When recommending adoption or adaptation of a capability, state whether it should be model-invocable or slash-only."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+recommendation-only-stop:
+  definition: "Stop an evaluation at cited evidence and a disposition recommendation with no project edits or ledger writes, handing off rulings and builds to the curation playbook."
+  placement: {domain: core, stage: Improvement, substage: Evaluation}
+  distinct_from: [recommendation-vs-record]
+  note: "recommendation-vs-record also records one event per capability under authorization; this delegates all recording to the curation playbook."
+chat-only-compare-handoff:
+  definition: "Invoke skill comparison in read-only chat mode (writing no review file) when an evaluation needs a component breakdown."
+  placement: {domain: core, stage: Improvement, substage: Evaluation}
+registry-traits-and-overlap-first:
+  definition: "Consult INDEX.md ADLC coordinates, trait files and registry.py overlap before reading full skill bodies during a skill comparison."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+review-adlc-and-traits-section:
+  definition: "Include an ADLC and traits summary section (coordinate, boundaries, shared traits and distinct_from variants) in durable skill review files."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+read-only-vs-durable-compare-mode:
+  definition: "Run comparisons in read-only chat mode (writing no file) for narrow questions and evaluation calls, reserving durable review files for authorized curation operations."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+publish-manifest-expect-check:
+  definition: "Confirm publish-manifest.txt's expected shipped skill count matches the current shipped set and update it in the plugin repository with commit authority only when the shipped count changed."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+publish-hook-sync-preflight:
+  definition: "Run sync-codex.py --check during publish preflight to verify root hook parity before staging."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+publish-registry-preflight:
+  definition: "Run registry.py check during publish preflight to verify the curation registry is clean before staging."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+deterministic-release-acceptance:
+  definition: "Run deterministic acceptance.sh for both fresh adoption and legacy upgrade on the candidate plugin tree using an isolated temporary directory and fail-fast shell checks before committing a release."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+curation-intake-bead-or-ruling:
+  definition: "Open each curation change as a typed bead (spike, bug or feature), or start from an explicit owner ruling when untracked."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [curation-intake-bead]
+  note: "curation-intake-bead requires a bead for every curation change; this also accepts an explicit untracked owner ruling."
+curation-closeout-with-seal:
+  definition: "On every exit of a curation run, note or close the bead (or state the untracked owner ruling), report ledger and seal state (or plugin-only), and confirm nothing was built without owner authorization."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [curation-closeout]
+  note: "curation-closeout assumes a bead and does not name round-seal or plugin-only state; this covers untracked rulings, round sealing and plugin-only exits."
+plugin-only-curation-branch:
+  definition: "For direct plugin-only edits touching no registered root unit, run intake, plugin maintenance, edit, plugin and hook tests, critic review and separate plugin commit while explicitly skipping registry recording and round sealing."
+  placement: {domain: core, stage: X, substage: Coordination}
+worktree-when-needed-build:
+  definition: "Build unit changes in a git worktree on its own branch when running unattended or when isolation is needed, while allowing attended workshop edits on the active working branch."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+  distinct_from: [isolated-skill-build]
+  note: "isolated-skill-build requires a separate worktree for every edit; this scopes mandatory worktrees to unattended or isolation-needed runs."
+retire-immediate-folder-removal:
+  definition: "Retire an unused skill by recording retire and removing its folder and repo-owned line directly without keeping a stub release."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+  distinct_from: [retire-stub-one-release]
+  note: "retire-stub-one-release keeps a stub folder for one plugin release; Model B tombstones and orphan retire handle adopted repos without a stub."
+retire-shipped-migration-note:
+  definition: "Document breaking removals of shipped skills and their replacements in the plugin's CHANGELOG.md."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+retire-shipped-major-bump:
+  definition: "Ship the removal of a shipped skill with a major version bump at the next plugin publish."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+seal-round-after-critic:
+  definition: "Keep a curation ledger round unsealed until the cross-family critic passes, then seal the round and re-run registry.py check before committing."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+plugin-bash32-bsd-portability:
+  definition: "Keep user-facing plugin scripts compatible with stock macOS Bash 3.2 and BSD userland without GNU-only flags, verified by bash32-guard.sh."
+  placement: {domain: engineering, stage: Verification, substage: Testing}
+plugin-verification-suites:
+  definition: "Verify direct plugin edits with the applicable plugin syntax, build, publish, update-merge and installer integration suites before review and commit."
+  placement: {domain: engineering, stage: Verification, substage: Testing}
+plugin-unreleased-changelog:
+  definition: "Record adopter-facing lines under Unreleased in the plugin's CHANGELOG.md in the same commit as direct plugin script or skill changes."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+hook-sync-categories:
+  definition: "Maintain root Claude Code and Codex hooks across their three declared categories (byte-identical synced hooks, deliberately different pairs, and root-only hooks absent from Codex) via sync-codex.py."
+  placement: {domain: engineering, stage: Building, substage: Implementation}
+antigravity-hook-adapter-maintenance:
+  definition: "Maintain Antigravity hook registrations in .agents/hooks.json and .agents/hooks/ag-hook.py wrapping the shared root hook scripts."
+  placement: {domain: engineering, stage: Building, substage: Implementation}
+hook-behavioral-tests:
+  definition: "Run the behavioral test suites covering whichever root hook changed alongside sync-codex.py --check."
+  placement: {domain: engineering, stage: Verification, substage: Testing}
+owner-ruling-and-record-timing:
+  definition: "Require the owner's ruling before any edit; record non-build rulings (reject, defer, out-of-scope) and pending trait adopts before building, and record post-build state events (add, update, merge, retire, whole-capability adopt, completing adopt) once the edited files exist so live hashes resolve."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+  secondary: [Governance]
+  distinct_from: [ruling-before-change, adopt-after-state-exists]
+  note: "ruling-before-change requires every ruling except adopt/adopt-merged to be recorded before the unit changes; this records non-build rulings and pending trait adopts before building and records hash-bearing state events once the edited files exist, before registry build and check."

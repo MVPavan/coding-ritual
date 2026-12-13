@@ -21,11 +21,14 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 #### core · Delivery · Release — harness-publish
 - `manual-root-only`: Run publishing as a manual, user-run step only in the source workshop, never in an adopted repo.
 - `prerequisites-scope`: Confirm the plugin submodule is initialized with its publish script present, reporting a missing prerequisite rather than pretending publication ran.
-- `repo-context-check`: Verify the plugin-owned template, installer, updater and doctor use the shared repo-context location and preserve the glossary.
+- `publish-manifest-expect-check`: Confirm publish-manifest.txt's expected shipped skill count matches the current shipped set and update it in the plugin repository with commit authority only when the shipped count changed.
 - `authority-separation`: Confirm publication and commit authority separately, treating a no-commit instruction as binding.
 - `preflight-gates`: Before publishing, run the catalog check and require a clean tree unless an explicitly authorized dirty-tree mode applies.
+- `publish-hook-sync-preflight`: Run sync-codex.py --check during publish preflight to verify root hook parity before staging.
+- `publish-registry-preflight`: Run registry.py check during publish preflight to verify the curation registry is clean before staging.
 - `dry-run`: Run the publish script's check mode to preview the gates, neutrality audit and rsync diff while writing nothing, fixing anything it reports in the source repo rather than the shipped plugin.
 - `publish-bump`: Run the publish bump at the level chosen from what changed, with an optional throwaway smoke install and a dirty-tree override only on explicit consent.
+- `deterministic-release-acceptance`: Run deterministic acceptance.sh for both fresh adoption and legacy upgrade on the candidate plugin tree using an isolated temporary directory and fail-fast shell checks before committing a release.
 - `semver-bump-promise`: Choose each release's semver bump from observable effects on adopters across all shipped inputs since the last release, treating breaking changes as major even before 1.0.
 - `release-changelog-curated`: Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits.
 - `version-changelog-tag-alignment`: Let the publish script alone set version numbers across manifests and publish-info, match the changelog heading to that version, and create plugin-scoped annotated tags when the user chooses to without moving published tags.
@@ -133,21 +136,31 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 
 #### core · Improvement · Codification — harness-evaluate
 - `read-first`: Before judging a candidate, read its canonical source, the relevant prior ledger decision and the closest local implementation, keeping reference repositories as read-only evidence.
+- `adhoc-external-provenance`: Fetch an ad-hoc external skill, repository or URL read-only into scratchpad and record its upstream URL, pinned commit or git tree SHA, and SHA-256 digest.
+- `adlc-candidate-placement`: Place an evaluated candidate on the repository's ADLC coordinate (domain, stage, sub-stage) and inspect every active unit already at that sub-stage.
+- `trait-gap-classification`: Compare an evaluated candidate's mechanisms against trait-definitions.yaml, traits/ours.yaml and registry.py overlap to separate held mechanisms, deliberate variants and gaps.
+- `chat-only-compare-handoff`: Invoke skill comparison in read-only chat mode (writing no review file) when an evaluation needs a component breakdown.
 - `decision-dimensions`: Weigh a candidate on behavioural gain, overlap, dependencies, context cost and maintenance.
 - `disposition-choice`: Choose among reject or defer, merge into an existing capability, a separate plugin for a distinct dependency or domain, or shared-template adoption for broadly useful low-cost guidance.
-- `recommendation-vs-record`: Treat evaluation as yielding only a recommendation and record a curation event solely under authorization, one per capability in the open round.
-- `record-command`: Append a curation decision with the registry record command carrying its kind, subject, reason and evidence.
-- `edit-canonical-source`: Make an authorized adoption edit the one canonical source, placing shared policy in the shared files without duplicating it across provider directories.
-- `template-adoption-gate`: For template adoption, verify the initialized template tools, run the sync and template-build scripts, and inspect the neutrality and leak results.
-- `material-risk-review`: Route an artifact or change with material risk or a broad blast radius through an independent critic review before it is accepted.
-- `adopt-after-state-exists`: Record the event that delivers an adoption only after the adopted state exists (a trait adopt's completing event, or a whole capability's one adopt or adopt-merged), passing the adaptation as JSON for a merge, then update the skill's record.
+- `target-and-boundary-proposal`: When recommending adoption or adaptation of a capability, propose its target (existing unit vs new standalone unit), ADLC coordinate and boundary.
+- `invocation-mode-proposal`: When recommending adoption or adaptation of a capability, state whether it should be model-invocable or slash-only.
+- `recommendation-only-stop`: Stop an evaluation at cited evidence and a disposition recommendation with no project edits or ledger writes, handing off rulings and builds to the curation playbook.
 
 #### core · Improvement · Codification — harness-scan
 - `resolve-target`: Resolve the named reference harness or path, asking only when it is ambiguous.
+- `gitmodules-submodule-discovery`: Discover every reference_harnesses submodule path from .gitmodules, including nested submodules, rather than assuming a flat directory.
 - `drift-scan`: Run the drift scan to surface upstream changes since our pin.
+- `summary-table`: Summarise the result as a table of repo, added, removed, material-changed and minor.
+- `scan-candidates`: Flag the repos with material changes as candidates for a deeper scan.
+- `offline-continue`: On a failed fetch, note it and continue with the remaining repos.
+- `concise-output`: Keep status output to the table plus a one-line recommendation, never dumping full diffs.
+- `catalog-presence-check`: Distinguish submodule paths from catalog identifiers, running gap and status only when a catalog exists and reporting unavailability explicitly without writing a catalog unasked.
 - `gap-report`: Run the gap report for capabilities never ruled on, changed upstream since their ruling, or held but never ruled on.
+- `trait-curation-status-check`: Run registry.py status during a single-harness scan to show each upstream skill's trait-curation stage alongside drift and gap results.
+- `adlc-and-trait-framing`: Frame upstream scan findings and candidate capabilities using ADLC coordinates and existing trait coverage.
 - `material-report`: Report the material drift and useful candidates against existing equivalents.
 - `pin-move-catalog-refresh`: When the submodule pointer moves, regenerate the catalog at the new pin and report which skills need analysis, leaving the review itself to the curation route.
+- `catalog-refresh-pin-verify`: When refreshing a catalog after an authorized pin move, pass an explicit --out path and confirm its source_commit matches the submodule HEAD.
 - `beads-followup`: Let the gap command print tracker-create lines to review by hand, never auto-running them, and only within filing authority.
 - `pin-preserving-fetch`: Fetching upstream refs updates only the local cache and never moves pinned submodule commits, with a no-fetch option to skip the network when offline.
 - `reject-valid`: Treat reject or defer as a valid outcome when a candidate adds no durable behavioural value.
@@ -156,19 +169,14 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `scale-to-question`: Scale comparison depth to the question — descriptions and relevant branches for a narrow overlap, every shipped instruction, metadata and script for a full comparison.
 - `inspected-vs-executed`: Distinguish inspected code from executed behaviour and never infer invocation frequency from description text.
 - `registry-consult`: Consult the registry index, skill records and reference pages for classification and prior decisions.
+- `registry-traits-and-overlap-first`: Consult INDEX.md ADLC coordinates, trait files and registry.py overlap before reading full skill bodies during a skill comparison.
+- `read-only-vs-durable-compare-mode`: Run comparisons in read-only chat mode (writing no file) for narrow questions and evaluation calls, reserving durable review files for authorized curation operations.
 - `skill-review-file`: For a durable merge, upgrade or rebuild decision, write a dated skill review file that opens with the compared set and that a later ruling cites as evidence.
+- `review-adlc-and-traits-section`: Include an ADLC and traits summary section (coordinate, boundaries, shared traits and distinct_from variants) in durable skill review files.
 - `component-inventory`: Cite each behavioural component — step, gate, template, rule, heuristic or red-flag table — with file and line, treating a heading as not a component.
 - `presence-matrix`: Tabulate one row per component and one column per skill, marking present, variant or absent, and explain how each varying row is realised and which is stronger.
 - `verdict`: Conclude whether the skills substitute or complement, stating what to take, from where, and what to leave, each with a reason.
 - `narrow-stays-in-chat`: Keep a narrow comparison in chat with no file, stating its coverage and any unverified behaviour.
-
-#### core · Improvement · Codification — harness-status
-- `drift-scan`: Run the drift scan to surface upstream changes since our pin.
-- `summary-table`: Summarise the result as a table of repo, added, removed, material-changed and minor.
-- `scan-candidates`: Flag the repos with material changes as candidates for a deeper scan.
-- `pin-preserving-fetch`: Fetching upstream refs updates only the local cache and never moves pinned submodule commits, with a no-fetch option to skip the network when offline.
-- `offline-continue`: On a failed fetch, note it and continue with the remaining repos.
-- `concise-output`: Keep status output to the table plus a one-line recommendation, never dumping full diffs.
 
 #### core · Improvement · Codification — migrate-claude-to-codex
 - `dry-run-default`: Preview all planned changes by default and write only under an explicit apply flag.
@@ -2064,7 +2072,8 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 
 #### skill-curation — `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 - `curation-role-separation`: Split curation into an owner who decides every ruling and approves delivery, an author who gathers evidence and drafts but never approves its own work, and a critic who reviews from a separate context and never edits during review.
-- `curation-intake-bead`: Open each curation change as one bead typed by its origin: a spike for an upstream review, a bug for an observed failure, a feature for a new capability.
+- `plugin-only-curation-branch`: For direct plugin-only edits touching no registered root unit, run intake, plugin maintenance, edit, plugin and hook tests, critic review and separate plugin commit while explicitly skipping registry recording and round sealing.
+- `curation-intake-bead-or-ruling`: Open each curation change as a typed bead (spike, bug or feature), or start from an explicit owner ruling when untracked.
 - `artifact-owned-placement`: Place a skill at the sub-stage that owns the artifact it produces, reject a placement that needs a boundary exception, add at most two secondary tags for real spans, and make two active skills in one sub-stage each state their boundary or become merge candidates.
 - `placement-vs-description`: Record a skill's placement and boundary in the registry's skill entry, and leave what the skill does and when it fires to its own description.
 - `blind-extract-then-map`: List a skill's traits in two passes: an extraction from the skill folder alone, its brief naming no trait vocabulary, then a separate mapping that reuses a definition only for the same mechanism, splits a partial match and defines a variant with distinct_from.
@@ -2076,20 +2085,29 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `guide-wording-check`: Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection.
 - `failure-first-update`: Record the failure (the task, what the agent did, what it should have done) before changing anything, fix it in the skill that owns it, and keep a rerun of the task or a fresh-context test as the update's evidence.
 - `withdraw-on-local-update`: When a fix from our own failure drops a trait adopted from upstream, name that trait in the update event's withdraws, since an upstream ruling never removes it for us.
-- `ruling-before-change`: Record the owner's ruling before the unit changes, and record an adopt or adopt-merged only once the adopted state exists.
+- `plugin-bash32-bsd-portability`: Keep user-facing plugin scripts compatible with stock macOS Bash 3.2 and BSD userland without GNU-only flags, verified by bash32-guard.sh.
+- `plugin-verification-suites`: Verify direct plugin edits with the applicable plugin syntax, build, publish, update-merge and installer integration suites before review and commit.
+- `plugin-unreleased-changelog`: Record adopter-facing lines under Unreleased in the plugin's CHANGELOG.md in the same commit as direct plugin script or skill changes.
+- `hook-sync-categories`: Maintain root Claude Code and Codex hooks across their three declared categories (byte-identical synced hooks, deliberately different pairs, and root-only hooks absent from Codex) via sync-codex.py.
+- `antigravity-hook-adapter-maintenance`: Maintain Antigravity hook registrations in .agents/hooks.json and .agents/hooks/ag-hook.py wrapping the shared root hook scripts.
+- `hook-behavioral-tests`: Run the behavioral test suites covering whichever root hook changed alongside sync-codex.py --check.
+- `owner-ruling-and-record-timing`: Require the owner's ruling before any edit; record non-build rulings (reject, defer, out-of-scope) and pending trait adopts before building, and record post-build state events (add, update, merge, retire, whole-capability adopt, completing adopt) once the edited files exist so live hashes resolve.
 - `record-command`: Append a curation decision with the registry record command carrying its kind, subject, reason and evidence.
 - `per-trait-ruling`: Rule an upstream release trait by trait from a sealed report that two critics checked, one for the extraction and mapping and one for the facts and recommendations, recording one event per in-scope trait and one checkpoint per reviewed skill, ruling a skill not analysed only whole as defer, reject or out-of-scope, promoting each decided analysis to accepted, and never re-deciding an earlier take or decline.
-- `isolated-skill-build`: Build a skill change in a git worktree on its own branch, so running sessions keep the current skills until the merge promotes it.
+- `worktree-when-needed-build`: Build unit changes in a git worktree on its own branch when running unattended or when isolation is needed, while allowing attended workshop edits on the active working branch.
 - `rewrite-borrowed-ideas`: Rewrite every idea borrowed from a reference harness in our own words, never pasting upstream text.
 - `writing-idea-destination`: Put a writing idea taken from a reference harness into the authoring skill's writing principles, never into the prompting guide.
 - `merge-split-reference-fix`: Fix every reference to a merged or split skill in the same change as the merge or split.
-- `retire-stub-one-release`: Retire a skill by leaving a stub for one plugin release, then removing its folder.
-- `pending-adoption-completion`: When a pending adoption's edit lands, record the completing adopt superseding the pending event in the same change as the edit, and refresh the skill's hash.
+- `retire-immediate-folder-removal`: Retire an unused skill by recording retire and removing its folder and repo-owned line directly without keeping a stub release.
+- `retire-shipped-migration-note`: Document breaking removals of shipped skills and their replacements in the plugin's CHANGELOG.md.
+- `retire-shipped-major-bump`: Ship the removal of a shipped skill with a major version bump at the next plugin publish.
 - `skill-catalog-check`: After changing a skill, run the catalog check that validates the generated catalog, its pointers and invocation metadata.
+- `pending-adoption-completion`: When a pending adoption's edit lands, record the completing adopt superseding the pending event in the same change as the edit, and refresh the skill's hash.
 - `curation-registry-gates`: Before delivering a skill change, run the registry build and check.
+- `seal-round-after-critic`: Keep a curation ledger round unsealed until the cross-family critic passes, then seal the round and re-run registry.py check before committing.
 - `authority-separation`: Confirm publication and commit authority separately, treating a no-commit instruction as binding.
 - `curation-delivery-order`: Deliver a skill change in order: commits, then the merge that promotes it, then the .codex sync, then the publish.
-- `curation-closeout`: On every exit of a curation run, note the bead with the evidence and a resume line or close it with the evidence, name the ledger state reached, and confirm nothing was built without a recorded ruling.
+- `curation-closeout-with-seal`: On every exit of a curation run, note or close the bead (or state the untracked owner ruling), report ledger and seal state (or plugin-only), and confirm nothing was built without owner authorization.
 
 #### trace-forensics — `doc:.claude/skills/mvp-mode/playbooks/trace-forensics.md`
 - `fixed-artifact-gate`: Treat a captured artifact as a fixed dataset: query it, leave it unchanged, and never re-run the scenario to get a different one.
@@ -5963,7 +5981,6 @@ Give each risk an honest probability and an honest cost.
 
 #### `material-risk-review`
 Route an artifact or change with material risk or a broad blast radius through an independent critic review before it is accepted.
-- ours: `harness-evaluate`
 - ours: `to-spec`
 
 #### `merge-base-default-scope`
@@ -6312,7 +6329,6 @@ Run the publish bump at the level chosen from what changed, with an optional thr
 
 #### `repo-context-check`
 Verify the plugin-owned template, installer, updater and doctor use the shared repo-context location and preserve the glossary.
-- ours: `harness-publish`
 
 ### core · Operations · Monitoring
 
@@ -6334,7 +6350,7 @@ Read checks by a fast path with a paginated fallback and page review threads to 
 
 #### `concise-output`
 Keep status output to the table plus a one-line recommendation, never dumping full diffs.
-- ours: `harness-status`
+- ours: `harness-scan`
 
 #### `conflicts-threads-ci-order`
 Work a pull request's blockers as conflicts, then review threads, then checks, batching every known fix into one push.
@@ -6426,7 +6442,7 @@ Choose the observability type by what the person needs to see, a log, an agent t
 
 #### `offline-continue`
 On a failed fetch, note it and continue with the remaining repos.
-- ours: `harness-status`
+- ours: `harness-scan`
 
 #### `ops-thread-status`
 Keep detailed status in one operations thread, updated before any source reply, using a fixed short vocabulary, and fall back to the run output when no such thread is configured.
@@ -6443,7 +6459,6 @@ Budget tracing per run rather than per request, estimating one span per tool cal
 #### `pin-preserving-fetch`
 Fetching upstream refs updates only the local cache and never moves pinned submodule commits, with a no-fetch option to skip the network when offline.
 - ours: `harness-scan`
-- ours: `harness-status`
 
 #### `positive-readiness-predicate`
 Call a pull request ready only when it reads open and not a draft, approved or needing no review, with required checks passing, a clean merge state and every review thread resolved across all pages, counting unknown or unavailable data as not ready.
@@ -6471,7 +6486,7 @@ Tag threads opened by review bots, count their distinct passes, and mark review 
 
 #### `scan-candidates`
 Flag the repos with material changes as candidates for a deeper scan.
-- ours: `harness-status`
+- ours: `harness-scan`
 
 #### `self-host-to-keep-transcripts`
 Self-host an open-source tracing product when run transcripts must stay in-house.
@@ -6491,7 +6506,7 @@ Treat a missing key or an unknown value in a forge response as a retryable error
 
 #### `summary-table`
 Summarise the result as a table of repo, added, removed, material-changed and minor.
-- ours: `harness-status`
+- ours: `harness-scan`
 
 #### `thread-parent-preflight`
 Before each write tied to a report thread, re-read the thread to confirm its parent message still exists in the same channel, and after posting confirm the reply landed, never falling back to another place.
@@ -6529,9 +6544,20 @@ Pin the watcher's behaviour with tests against a fake forge reader and an inject
 Put the activation boundary first — positive cases and the nearest misleading case to skip — and let a description select rather than duplicate the workflow.
 - ours: `authoring-for-agents`
 
+#### `adhoc-external-provenance`
+Fetch an ad-hoc external skill, repository or URL read-only into scratchpad and record its upstream URL, pinned commit or git tree SHA, and SHA-256 digest.
+- ours: `harness-evaluate`
+
+#### `adlc-and-trait-framing`
+Frame upstream scan findings and candidate capabilities using ADLC coordinates and existing trait coverage.
+- ours: `harness-scan`
+
+#### `adlc-candidate-placement`
+Place an evaluated candidate on the repository's ADLC coordinate (domain, stage, sub-stage) and inspect every active unit already at that sub-stage.
+- ours: `harness-evaluate`
+
 #### `adopt-after-state-exists`
 Record the event that delivers an adoption only after the adopted state exists (a trait adopt's completing event, or a whole capability's one adopt or adopt-merged), passing the adaptation as JSON for a merge, then update the skill's record.
-- ours: `harness-evaluate`
 
 #### `agent-conversion`
 Convert source agents into conservative target config scaffolds, inferring a sandbox mode and flagging that model identifiers do not carry over.
@@ -6556,6 +6582,14 @@ Let the gap command print tracker-create lines to review by hand, never auto-run
 #### `beads-setup`
 Install the tracker, adopt it in a project, and join from a new clone with bootstrap rather than a re-init.
 - ours: `beads`
+
+#### `catalog-presence-check`
+Distinguish submodule paths from catalog identifiers, running gap and status only when a catalog exists and reporting unavailability explicitly without writing a catalog unasked.
+- ours: `harness-scan`
+
+#### `catalog-refresh-pin-verify`
+When refreshing a catalog after an authorized pin move, pass an explicit --out path and confirm its source_commit matches the submodule HEAD.
+- ours: `harness-scan`
 
 #### `check-error-names-replacement`
 Where wrong code can still compile, add a check whose message points at the specific file, type or function to use.
@@ -6670,7 +6704,6 @@ Preview all planned changes by default and write only under an explicit apply fl
 
 #### `edit-canonical-source`
 Make an authorized adoption edit the one canonical source, placing shared policy in the shared files without duplicating it across provider directories.
-- ours: `harness-evaluate`
 
 #### `edit-existing-instruction-file`
 Edit the root instruction file the repository already has, taking `CLAUDE.md` before `AGENTS.md` when both exist, asking which to create when there is none and never creating the other.
@@ -6715,6 +6748,10 @@ Try fixes for a repeated mistake in order of architecture, types, lint or CI, te
 #### `generic-person-naming`
 Say "the user" or "the human" in instructions, never the author's name.
 - `cursor_plugins:skill:pstack/skills/automate-me` — reject
+
+#### `gitmodules-submodule-discovery`
+Discover every reference_harnesses submodule path from .gitmodules, including nested submodules, rather than assuming a flat directory.
+- ours: `harness-scan`
 
 #### `granularity-reference-only`
 Read an existing working-style skill for its level of detail only, never copying its content.
@@ -6768,13 +6805,16 @@ Choose model-invoked or user-invoked activation, setting the disable-model-invoc
 - ours: `authoring-for-agents`
 - `mattpocock_skills:skill:skills/productivity/writing-for-agents` — adopt → authoring-for-agents#invocation-mode
 
+#### `invocation-mode-proposal`
+When recommending adoption or adaptation of a capability, state whether it should be model-invocable or slash-only.
+- ours: `harness-evaluate`
+
 #### `invocation-sidecar-sync`
 Pair the manual-invocation flag with the provider's implicit-invocation policy and regenerate the catalog and sidecars together after metadata edits.
 - ours: `authoring-for-agents`
 
 #### `isolated-skill-build`
 Build a skill change in a git worktree on its own branch, so running sessions keep the current skills until the merge promotes it.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `iterate-draft-and-cut`
 Show the draft over several feedback rounds and cut it hard.
@@ -6862,6 +6902,10 @@ Write agent-facing text operationally, with no restating of other skills, metaph
 State outputs, material invariants, authority boundaries and stop conditions explicitly.
 - ours: `authoring-for-agents`
 
+#### `owner-ruling-and-record-timing`
+Require the owner's ruling before any edit; record non-build rulings (reject, defer, out-of-scope) and pending trait adopts before building, and record post-build state events (add, update, merge, retire, whole-capability adopt, completing adopt) once the edited files exist so live hashes resolve.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `pending-adoption-completion`
 When a pending adoption's edit lands, record the completing adopt superseding the pending event in the same change as the edit, and refresh the skill's hash.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
@@ -6908,9 +6952,12 @@ When a pattern is already widespread, fail only on changes that add more of it.
 - ours: `authoring-for-agents`
 - `cursor_plugins:skill:pstack/skills/correct` — adopt → authoring-for-agents#ratchet-on-common-patterns
 
+#### `read-only-vs-durable-compare-mode`
+Run comparisons in read-only chat mode (writing no file) for narrow questions and evaluation calls, reserving durable review files for authorized curation operations.
+- ours: `harness-skill-compare`
+
 #### `record-command`
 Append a curation decision with the registry record command carrying its kind, subject, reason and evidence.
-- ours: `harness-evaluate`
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `recurring-lesson-to-check`
@@ -6924,6 +6971,10 @@ When a correction or instruction recurs, encode it as a lint, flag, runtime chec
 Refer to other skills and principle files by path instead of pasting excerpts.
 - `cursor_plugins:skill:pstack/skills/automate-me` — reject
 
+#### `registry-traits-and-overlap-first`
+Consult INDEX.md ADLC coordinates, trait files and registry.py overlap before reading full skill bodies during a skill comparison.
+- ours: `harness-skill-compare`
+
 #### `relevance-check`
 Check every line still bears on the document's task, pruning stale or irrelevant ones.
 - ours: `authoring-for-agents`
@@ -6933,9 +6984,16 @@ Check every line still bears on the document's task, pruning stale or irrelevant
 Capture an automated change's judgement as a discoverable repository-local skill with ordered steps, completion criteria and its templates in references.
 - `humanlayer_skills:skill:plugins/design-control-loop/skills/design-control-loop` — adopt → control-loop#loop-actuator-instructions
 
+#### `retire-immediate-folder-removal`
+Retire an unused skill by recording retire and removing its folder and repo-owned line directly without keeping a stub release.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `retire-stub-one-release`
 Retire a skill by leaving a stub for one plugin release, then removing its folder.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
+#### `review-adlc-and-traits-section`
+Include an ADLC and traits summary section (coordinate, boundaries, shared traits and distinct_from variants) in durable skill review files.
+- ours: `harness-skill-compare`
 
 #### `review-catches-become-checks`
 Turn what human review catches into new automated checks and sharper automated review.
@@ -6959,12 +7017,15 @@ Maintain in the agent instruction file a table pairing each rule with what enfor
 
 #### `ruling-before-change`
 Record the owner's ruling before the unit changes, and record an adopt or adopt-merged only once the adopted state exists.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `same-command-local-and-ci`
 Run the identical command on a developer machine and in CI.
 - ours: `build-a-lever`
 - `cursor_plugins:skill:pstack/skills/correct` — adopt → build-a-lever#same-command-local-and-ci
+
+#### `seal-round-after-critic`
+Keep a curation ledger round unsealed until the cross-family critic passes, then seal the round and re-run registry.py check before committing.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `sections-only-for-non-default-rules`
 Include a section only where the person has a specific rule that differs from the default, omitting any section with nothing in it.
@@ -7055,9 +7116,12 @@ Delete a reference that carries no novel content instead of leaving a stub that 
 Choose the right owner for an instruction — policy file, project document with a pointer, skill, manual alias, conditional reference, or an existing hook or check — and search for an existing owner first.
 - ours: `authoring-for-agents`
 
+#### `target-and-boundary-proposal`
+When recommending adoption or adaptation of a capability, propose its target (existing unit vs new standalone unit), ADLC coordinate and boundary.
+- ours: `harness-evaluate`
+
 #### `template-adoption-gate`
 For template adoption, verify the initialized template tools, run the sync and template-build scripts, and inspect the neutrality and leak results.
-- ours: `harness-evaluate`
 
 #### `test-before-reliance`
 Run the migrator's own tests and trial it in a disposable target before relying on changed behavior.
@@ -7078,6 +7142,14 @@ Before going on, wire up the chosen host's remote and treat the host's command l
 #### `tracker-verb-mapping`
 Map the generic tracker actions, such as publish, fetch, comment, label and close, to one tracker's concrete commands.
 - `mattpocock_skills:skill:skills/engineering/setup-matt-pocock-skills` — reject
+
+#### `trait-curation-status-check`
+Run registry.py status during a single-harness scan to show each upstream skill's trait-curation stage alongside drift and gap results.
+- ours: `harness-scan`
+
+#### `trait-gap-classification`
+Compare an evaluated candidate's mechanisms against trait-definitions.yaml, traits/ours.yaml and registry.py overlap to separate held mechanisms, deliberate variants and gaps.
+- ours: `harness-evaluate`
 
 #### `triad-collapse`
 Hunt restated triads and long gestures and collapse each into a single leading word.
@@ -7133,6 +7205,10 @@ When a fix from our own failure drops a trait adopted from upstream, name that t
 Look for a fixed set of working-style signals and group them into fixed sections: reply style, autonomy, understanding first, helpers, prose and code discipline, review, process and skills.
 - `cursor_plugins:skill:pstack/skills/automate-me` — defer
 
+#### `worktree-when-needed-build`
+Build unit changes in a git worktree on its own branch when running unattended or when isolation is needed, while allowing attended workshop edits on the active working branch.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `writing-idea-destination`
 Put a writing idea taken from a reference harness into the authoring skill's writing principles, never into the prompting guide.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
@@ -7159,6 +7235,10 @@ Run each candidate inside an enforced boundary that refuses to start without its
 Grade which units a candidate used from its own tool calls matched to their results, counting only successful skill invocations and reads tied to the exact file in the run's workspace, sending unprovable shell evidence to a person and reporting delegates' reads apart, never from its own claims.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/eval.md`
 
+#### `chat-only-compare-handoff`
+Invoke skill comparison in read-only chat mode (writing no review file) when an evaluation needs a component breakdown.
+- ours: `harness-evaluate`
+
 #### `component-inventory`
 Cite each behavioural component — step, gate, template, rule, heuristic or red-flag table — with file and line, treating a heading as not a component.
 - ours: `harness-skill-compare`
@@ -7174,7 +7254,6 @@ Choose among reject or defer, merge into an existing capability, a separate plug
 #### `drift-scan`
 Run the drift scan to surface upstream changes since our pin.
 - ours: `harness-scan`
-- ours: `harness-status`
 
 #### `eval-closeout`
 On every exit of a trial, keep the logs, prompts, rubric and patterns, record the runs and their cost, and leave the variant's real home unchanged.
@@ -7255,9 +7334,12 @@ Before judging a candidate, read its canonical source, the relevant prior ledger
 Treat reference repositories as read-only except for explicitly authorized work on them or pointer updates.
 - `doc:AGENTS.md`
 
+#### `recommendation-only-stop`
+Stop an evaluation at cited evidence and a disposition recommendation with no project edits or ledger writes, handing off rulings and builds to the curation playbook.
+- ours: `harness-evaluate`
+
 #### `recommendation-vs-record`
 Treat evaluation as yielding only a recommendation and record a curation event solely under authorization, one per capability in the open round.
-- ours: `harness-evaluate`
 
 #### `registry-consult`
 Consult the registry index, skill records and reference pages for classification and prior decisions.
@@ -9598,6 +9680,9 @@ Have work reviewed by a model from a different family than its author's, and get
 
 #### `curation-closeout`
 On every exit of a curation run, note the bead with the evidence and a resume line or close it with the evidence, name the ledger state reached, and confirm nothing was built without a recorded ruling.
+
+#### `curation-closeout-with-seal`
+On every exit of a curation run, note or close the bead (or state the untracked owner ruling), report ledger and seal state (or plugin-only), and confirm nothing was built without owner authorization.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `curation-delivery-order`
@@ -9606,6 +9691,9 @@ Deliver a skill change in order: commits, then the merge that promotes it, then 
 
 #### `curation-intake-bead`
 Open each curation change as one bead typed by its origin: a spike for an upstream review, a bug for an observed failure, a feature for a new capability.
+
+#### `curation-intake-bead-or-ruling`
+Open each curation change as a typed bead (spike, bug or feature), or start from an explicit owner ruling when untracked.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `curation-role-separation`
@@ -10157,6 +10245,10 @@ Run the playbook the user names; otherwise run the one whose router line fits th
 Copy a playbook's steps into the todo list before any task-specific todos.
 - ours: `mvp-mode`
 - `cursor_plugins:skill:pstack/skills/poteto-mode` — adopt → mvp-mode#playbook-steps-as-todos
+
+#### `plugin-only-curation-branch`
+For direct plugin-only edits touching no registered root unit, run intake, plugin maintenance, edit, plugin and hook tests, critic review and separate plugin commit while explicitly skipping registry recording and round sealing.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `pointer-only-subagent-briefs`
 Keep subagent communication sparse by passing pointers to the spec, tickets, notes and commits rather than copying their content.
@@ -14146,6 +14238,10 @@ Stop when a person claims the fix, gives a concrete plan or asks another agent t
 Leave an ambiguous deletion deleted, and delete a kept comment that is refuted or stays ambiguous.
 - `cursor_plugins:skill:pstack/skills/no-comments` — adopt → principle-no-comments#unsure-comment-kept-and-flagged
 
+#### `antigravity-hook-adapter-maintenance`
+Maintain Antigravity hook registrations in .agents/hooks.json and .agents/hooks/ag-hook.py wrapping the shared root hook scripts.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `append-only-supersede`
 Never edit or delete a ledger record; correct or reverse one by appending a record that supersedes it.
 - ours: `decision-trail`
@@ -14424,6 +14520,10 @@ Name guards with an is or has prefix.
 Require a type guard to really prove what it asserts, treating a false guard as worse than a cast.
 - ours: `principle-type-system-discipline`
 - `cursor_plugins:skill:pstack/skills/typescript-best-practices` — adopt → principle-type-system-discipline#guards-must-verify
+
+#### `hook-sync-categories`
+Maintain root Claude Code and Codex hooks across their three declared categories (byte-identical synced hooks, deliberately different pairs, and root-only hooks absent from Codex) via sync-codex.py.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `hot-path-positional-exception`
 Skip object arguments on per-frame rendering, tokenizers, parsers and other tight loops where allocation matters.
@@ -15702,6 +15802,10 @@ Check a test for the usual hollow forms: an assertion looser than the contract, 
 - ours: `principle-test-behavior-not-implementation`
 - `cursor_plugins:skill:pstack/skills/principle-test-behavior-not-implementation` — adopt → principle-test-behavior-not-implementation#hollow-test-forms
 
+#### `hook-behavioral-tests`
+Run the behavioral test suites covering whichever root hook changed alongside sync-codex.py --check.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `identity-screenshot`
 Capture a screenshot of the app's current state showing enough of its chrome to prove the right app is under test, returned with its path, capture time, app marker and what should be visible.
 - ours: `create-verification-skill`
@@ -15943,9 +16047,17 @@ Give each run its own throwaway data folder keyed by a run id, so concurrent run
 Give performance verification exactly four boxes in order: metric, probe, baseline and rule.
 - `cursor_plugins:skill:pstack/skills/poteto-mode` — reject
 
+#### `plugin-bash32-bsd-portability`
+Keep user-facing plugin scripts compatible with stock macOS Bash 3.2 and BSD userland without GNU-only flags, verified by bash32-guard.sh.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `plugin-harness-or-unverified`
 For a plugin change, run that plugin's own test harness once its prerequisites are in place, and report the change as unverified when the harness cannot run.
 - `doc:.repo-context/verification.md`
+
+#### `plugin-verification-suites`
+Verify direct plugin edits with the applicable plugin syntax, build, publish, update-merge and installer integration suites before review and commit.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `pre-agreed-test-seams`
 Test only at seams agreed before the build starts, never choosing new ones during it.
@@ -17435,9 +17547,37 @@ Confirm a worktree's base before work starts in it and, on a mismatch, preserve 
 
 ### engineering · Delivery · Release
 
+#### `deterministic-release-acceptance`
+Run deterministic acceptance.sh for both fresh adoption and legacy upgrade on the candidate plugin tree using an isolated temporary directory and fail-fast shell checks before committing a release.
+- ours: `harness-publish`
+
+#### `plugin-unreleased-changelog`
+Record adopter-facing lines under Unreleased in the plugin's CHANGELOG.md in the same commit as direct plugin script or skill changes.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
+#### `publish-hook-sync-preflight`
+Run sync-codex.py --check during publish preflight to verify root hook parity before staging.
+- ours: `harness-publish`
+
+#### `publish-manifest-expect-check`
+Confirm publish-manifest.txt's expected shipped skill count matches the current shipped set and update it in the plugin repository with commit authority only when the shipped count changed.
+- ours: `harness-publish`
+
+#### `publish-registry-preflight`
+Run registry.py check during publish preflight to verify the curation registry is clean before staging.
+- ours: `harness-publish`
+
 #### `release-changelog-curated`
 Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits.
 - ours: `harness-publish`
+
+#### `retire-shipped-major-bump`
+Ship the removal of a shipped skill with a major version bump at the next plugin publish.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
+#### `retire-shipped-migration-note`
+Document breaking removals of shipped skills and their replacements in the plugin's CHANGELOG.md.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `semver-bump-promise`
 Choose each release's semver bump from observable effects on adopters across all shipped inputs since the last release, treating breaking changes as major even before 1.0.
@@ -18398,7 +18538,6 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `dependency-edges` | doc:.claude/skills/mvp-mode/playbooks/implement.md, tracker, wayfinder | Each lets the tracker graph's readiness drive the work: tracker writes the genuine edges of stages, plan stages and decision tickets by returned ID, wayfinder picks a map's genuine prerequisites and works its ready frontier, and implement's spec scope runs a spec's tickets from the ready frontier, adding a blocking edge it finds missing; edge semantics stay in beads. |
 | `destination-protection` | create-verification-skill, migrate-claude-to-codex | Each writes a skill folder and never overwrites one already there: migrate-claude-to-codex a converted skill's destination, create-verification-skill an occupied verify-skill folder, where it stops blocked and asks the person (plan 82 misfit 6, critic-82d N1). |
 | `domain-vocabulary` | brief-me, create-formal-verification-skill, improve-codebase-architecture, prototype, teach | Each writes for its reader in the project's own terms: brief-me in its re-pitches, teach in its lessons, prototype in its states, actions and labels, so an answer transfers to the real code, and improve-codebase-architecture in its candidates and their friction. create-formal-verification-skill names the model, the property and everything the person reads as the project does (its adopted P2 row). |
-| `drift-scan` | harness-scan, harness-status | Both run the one drift command, scan for a single harness and status as a sweep of all of them; a pointer between them would add a hop to a one-line command. |
 | `dropout-proceeds-noted` | interrogate, model-council | A failed member and a failed adversary are handled alike, going on and reporting it, but what is left when too few remain differs: no pick for one, not run for the other. |
 | `dry-run-skips-observed` | create-verification-skill, maintain-verification-skill | The generator records what a generated skill's offline mode really skips, and the maintenance pass re-observes it on each drive (Q1). |
 | `edit-pass-before-posting` | doc:.claude/skills/mvp-mode/playbooks/babysit.md, doc:.claude/skills/mvp-mode/playbooks/shipping.md | Both post text people read, Babysit its review-thread replies and Shipping its verdict records, and each passes its own draft through unslop at its own posting step; the owner's 2026-11-22 adoption (bead cr-r2pa.3.10) covers both. |
@@ -18424,7 +18563,6 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `installed-recipe-or-blocked` | maintain-formal-verification-skill, maintain-verification-skill | Each maintenance unit installs a missing tool only by the recipe the target records, per user or per project and pinned, never system-wide, and otherwise marks the work blocked: maintain-verification-skill for its driving tools, maintain-formal-verification-skill for the checker and its runtime (decision 6). |
 | `limit-bounded-hold` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | Each long loop stops starting at its own limit with an idea left; the rule is one short sentence, and a skill for it would be ceremony. |
 | `live-service-isolation` | create-verification-skill, maintain-verification-skill | The generator writes the isolation controls into a generated skill, and the maintenance pass drives one only through them, stopping blocked when a control is missing (ruling A). |
-| `material-risk-review` | harness-evaluate, to-spec | Each gates acceptance of its own output, a spec or a template adoption, on an independent critic; the critic itself belongs to review. |
 | `member-isolation` | model-council, perspective-council | Each council dispatches its own members in isolation. |
 | `minimal-visual-selection` | pr, show-me | show-me is manual, so a model writing a PR body cannot invoke it or read its file; pr carries the compact visual technique itself, as its upstream does, and names show-me for the person (plan 69 D3). |
 | `named-scope-first` | create-formal-verification-skill, interrogate, no-comments | Each works on a scope a person may name, interrogate on the change it attacks and no-comments on the files it sweeps, and each defaults differently without one; a pointer between two unrelated jobs would add a hop to one sentence. create-formal-verification-skill begins with the area, promise or bug the person names (its adopted P2 row). |
@@ -18437,7 +18575,6 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `no-target-points-to-create` | maintain-formal-verification-skill, maintain-verification-skill | With no target, each maintenance unit stops and points to its generator: maintain-verification-skill to create-verification-skill, maintain-formal-verification-skill to /create-formal-verification-skill. |
 | `optional-record-sections` | domain-modeling, teach | Each keeps its own record folder (ADRs, learning records) in one minimal format. |
 | `own-output-location` | interrogate, model-council | Council members and adversaries each run independently on shared work, so each needs its own place to write; one is a branch of a council and the other a review, and neither calls the other. |
-| `pin-preserving-fetch` | harness-scan, harness-status | Both run the fetching drift command themselves, so each must state that a fetch never moves pins and that --no-fetch skips the network. |
 | `pre-existing-edit-separation` | create-formal-verification-skill, maintain-formal-verification-skill, review | review separates a task's changes from pre-existing ones by the task baseline; create-formal-verification-skill records the product checkout's baseline before its planted edit, never clears the person's changes, and proves the restoration against that baseline. maintain-formal-verification-skill records the checkout's status, diff and the target's hash list before any edit, so the person's own edits stay apart from the pass's. |
 | `preserve-reproducers` | doc:.claude/skills/mvp-mode/playbooks/bug-fix.md, systematic-debugging | Each cleans up after its own work: the diagnosis when called alone, the bug-fix playbook at its closeout on every exit. Both keep reproducers, so neither cleanup deletes the evidence the other relies on. |
 | `property-fails-on-broken-variant` | create-formal-verification-skill, maintain-formal-verification-skill | create-formal-verification-skill owns references/model-fidelity.md "Broken variants" and proves each property failing on a kept variant; maintain-formal-verification-skill reruns every kept variant after an update, adds one for a guard no variant removes, and accepts variant verdicts only from a run whose main run holds (decision 4). |
@@ -18447,7 +18584,6 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `read-trail-first` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | Each looping playbook reads its own trail before choosing the next change; each trail has its own columns and rows. |
 | `real-code-names` | create-formal-verification-skill, create-verification-skill, show-me | Each writes text that must name the real code it describes: show-me a visual of a change, create-verification-skill the commands, routes, ports and paths a generated skill gives (plan 77 §5). create-formal-verification-skill applies generated-skill.md's "Writing rules", which require the real names from the code, to the formal skill it writes (decision 3). |
 | `recommended-answer` | grilling, settle-open-questions | As question-batching: a short rule each skill applies inside its own flow. |
-| `record-command` | doc:.claude/skills/mvp-mode/playbooks/skill-curation.md, harness-evaluate | harness-evaluate records its own ruling; the playbook's ruling step names the same command for every curation operation. A pointer would add a hop to one command line. |
 | `registering-generated-frontmatter` | create-formal-verification-skill, create-verification-skill | Both generators give the skill they write registering frontmatter by generated-skill.md's "Frontmatter"; create-formal-verification-skill uses the formal name <area>-verification and its own description (decision 3). |
 | `regression-proof-and-rerun` | doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md, doc:.claude/skills/mvp-mode/playbooks/implement.md | Autopilot-full's build step is implement's Task loop, which proves a fix with a regression check and reruns the failing scenario (bead cr-p3em.4). |
 | `reply-is-the-deliverable` | recall, teach | Each skill's reply is its product, an explanation or a brief, so neither may hand back a report of having done it instead. Batch P1 rows 2026-11-06-batch-p1:053 (teach) and :207 (recall), owner-ruled 2026-11-06. |

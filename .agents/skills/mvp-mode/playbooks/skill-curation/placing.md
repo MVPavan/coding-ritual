@@ -23,12 +23,16 @@ principle `principle-<name>` and a playbook `playbook-<name>`.
    Two active units of one kind in one sub-stage, in any domain, each state a
    `boundary` naming the nearest peer and the difference, or they are merge
    candidates (`skill-review.md`).
-5. Write the placement and boundary in `harness_lifecycle/registry/skills.yaml`.
-   What a skill does and when it fires is its `SKILL.md` description; a
-   principle's or playbook's purpose is its router line. Then list its traits
-   in `harness_lifecycle/registry/traits/ours.yaml` by the procedure in `upstream-review.md` step 2 (extract
-   blind, then map): a skill's with its folder's `tree_hash`, a playbook's as its
-   `doc:<path>` entry. Run `registry.py build`.
-6. Record the `add` with the nearest existing alternative from step 4 in its
-   `evidence` as a repository `path:line` outside the new unit; `record` and
-   `check` refuse an `add` dated 2026-12-11 or later without one.
+5. During `skill-curation.md` Step 4 (Building), write the placement and
+   boundary in `harness_lifecycle/registry/skills.yaml`. What a skill does and
+   when it fires is its `SKILL.md` description; a principle's or playbook's
+   purpose is its router line. Then list its traits in
+   `harness_lifecycle/registry/traits/ours.yaml` by the procedure in
+   `upstream-review.md` step 2 (extract blind, then map): a skill's with its
+   folder's `tree_hash` via `registry.py hash`, a playbook's as its
+   `doc:<path>` entry. Leave `registry.py build` and `check` to
+   `skill-curation.md` Step 5.
+6. When `skill-curation.md` Step 5 records the `add` (before `registry.py build`
+   and `registry.py check`), include the nearest existing alternative from step
+   4 in its `evidence` as a repository `path:line` outside the new unit;
+   `record` and `check` refuse an `add` dated 2026-12-11 or later without one.

@@ -165,7 +165,7 @@ harness-evaluate:
   family: null
   aliases: []
   status: active
-  boundary: "Decides one reference capability (adopt, reject, defer, sync); finding candidates is harness-scan, and a deep side-by-side analysis is harness-skill-compare."
+  boundary: "Evaluates one reference-harness capability or ad-hoc external skill/URL against ADLC coordinates and traits, recommending adopt, adapt, reject or defer with no edits; scanning submodules is harness-scan, deep side-by-side comparison is harness-skill-compare, and recording rulings or building is playbook-skill-curation."
 harness-publish:
   domain: core
   stage: Delivery
@@ -183,7 +183,7 @@ harness-scan:
   family: null
   aliases: []
   status: active
-  boundary: "Finds drift and unruled candidates in one reference harness and reports them; the decision is harness-evaluate, and the quick view across all harnesses is harness-status."
+  boundary: "Sweeps upstream drift across all reference_harnesses submodules (from .gitmodules) without moving pins, and checks drift plus catalog-backed gaps and trait-curation status for a named submodule; evaluating one candidate or external URL is harness-evaluate, and comparing skills in depth is harness-skill-compare."
 harness-skill-compare:
   domain: core
   stage: Improvement
@@ -192,7 +192,7 @@ harness-skill-compare:
   family: null
   aliases: []
   status: active
-  boundary: "Compares skills' triggers, behaviour and curation choices in depth as evidence; it records no decision (harness-evaluate) and scans no harness (harness-scan)."
+  boundary: "Compares two or more skills' triggers, ADLC placement, traits, behaviour and curation choices as read-only evidence; evaluating one candidate is harness-evaluate, scanning submodules is harness-scan, and recording rulings is playbook-skill-curation."
 harness-status:
   domain: core
   stage: Improvement
@@ -200,8 +200,8 @@ harness-status:
   secondary: []
   family: null
   aliases: []
-  status: active
-  boundary: "Summarises drift across every reference harness in one table without moving pins; candidates within one harness are harness-scan."
+  status: retired
+  boundary: "Merged into harness-scan on 2026-12-13, which now sweeps all reference_harnesses submodules from .gitmodules; its folder was removed and it delivers none of its former traits."
 html-artifact:
   domain: core
   stage: X
@@ -872,7 +872,7 @@ playbook-skill-curation:
   family: null
   aliases: []
   status: active
-  boundary: "Runs a change to one of this repository's units or an upstream harness review through placement, comparison, ledger and checks; a wording change that changes no trait, placement or purpose is authoring-for-agents, and evaluating one upstream capability without a ruling is harness-evaluate."
+  boundary: "Runs a change to one of this repository's units, an upstream harness review, or direct mvp-plugin script and hook maintenance through placement, comparison, ledger and checks; a wording change that changes no trait, placement or purpose is authoring-for-agents, and evaluating one capability or external URL without a ruling is harness-evaluate."
 playbook-trace-forensics:
   domain: engineering
   stage: Building

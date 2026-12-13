@@ -6,12 +6,24 @@ re-decides an earlier take or decline. Other kinds (agents, commands, hooks)
 keep one ruling per capability. Traits and their rules:
 `harness_lifecycle/registry/README.md` §4a; the stages and status: §5c; the ruling rules: §5b.
 
-1. **What needs analysis.** Run `python3 harness_lifecycle/scan.py drift reference_harnesses/<harness>`
-   and `uv run python harness_lifecycle/registry/registry.py gap <harness>` (what `/harness-scan` runs).
+1. **What needs analysis.** Distinguish the submodule path from `.gitmodules`
+   (`<submodule-path>`, for example `reference_harnesses/superpowers` or
+   `reference_harnesses/kun/firstmate`) and its top-level catalog identifier
+   (`<catalog-name>`, the stem of `harness_lifecycle/catalogs/<catalog-name>.json`).
+   Run `uv run python harness_lifecycle/scan.py drift <submodule-path>`
+   and (when a catalog exists)
+   `uv run python harness_lifecycle/registry/registry.py gap harness_lifecycle/catalogs/<catalog-name>.json`
+   (or `harness-scan`). Pass the explicit catalog JSON path to `gap` so it
+   reads the catalog rather than preferring a directory under
+   `reference_harnesses/`.
    Add `--no-fetch` to `drift` when offline or when network access is outside the
    request, and report drift against the locally available upstream ref.
    With the owner's authorization, move the pin and regenerate the catalog
-   (`scan.py catalog`). `registry.py status <harness>` then shows each skill's
+   (`uv run python harness_lifecycle/scan.py catalog <submodule-path> --out harness_lifecycle/catalogs/<catalog-name>.json`,
+   adding `--name <catalog-name>` when `<catalog-name>` differs from the
+   submodule's directory basename), confirming its `source_commit` matches the
+   authorized pin.
+   `registry.py status <catalog-name>` then shows each skill's
    stage: *not analysed* (new) or *needs re-analysis* (its folder's
    `tree_hash` changed). Every other skill keeps its stage.
 2. **Analysis.** For each new or changed skill, list its traits in two
@@ -26,12 +38,12 @@ keep one ruling per capability. Traits and their rules:
       matches, or gets a new definition. A looser or stricter variant is a
       new trait with `distinct_from`.
 
-   Add the result to the skill's entry in `harness_lifecycle/registry/traits/<harness>.yaml` as
+   Add the result to the skill's entry in `harness_lifecycle/registry/traits/<catalog-name>.yaml` as
    a new analysis at the new sha, named by `proposed`: for a changed skill,
    `added`, `changed` (same meaning) and `removed` traits from the diff;
    untouched traits stay. Never edit an earlier analysis.
 3. Evaluate each **new non-skill** capability by `candidate-evaluation.md`.
-4. **Report.** `registry.py report draft <harness> --skill <id> --with <our
+4. **Report.** `registry.py report draft <catalog-name> --skill <id> --with <our
    skill|none>` per skill. Pick the compared skill from the pairing signals
    (trait overlap, placement, and purpose: what each produces and when it
    fires); set `pairing.flag` with the reason when they disagree. The tool
@@ -63,4 +75,4 @@ keep one ruling per capability. Traits and their rules:
    the catalog and the trait files.
 8. When a pending adoption's edit lands, record the completing `adopt` with
    `record --supersedes <pending id>` in the same change as the edit, and
-   refresh the skill's `tree_hash`.
+   refresh the skill's `tree_hash` via `registry.py hash`.

@@ -79,20 +79,18 @@ The map of our units on the lifecycle (`../adlc/GUIDE.md` §1): domain → stage
 #### Codification
 
 - Playbooks
-  - **skill-curation**: adding, placing, reviewing for a merge, split or retirement, comparing, updating or retiring a skill of this repository, or reviewing an upstream harness release. A wording change that changes no trait, placement or trigger is `authoring-for-agents` with the checks in `.repo-context/verification.md` (and `registry.py build` for the hash entries); a critique of one skill's text is `review`.
-    - Boundary: Runs a change to one of this repository's units or an upstream harness review through placement, comparison, ledger and checks; a wording change that changes no trait, placement or purpose is authoring-for-agents, and evaluating one upstream capability without a ruling is harness-evaluate.
+  - **skill-curation**: adding, placing, reviewing for a merge, split or retirement, comparing, updating or retiring a skill of this repository, reviewing an upstream harness release, or maintaining `mvp-plugin` scripts and hooks. A wording change that changes no trait, placement or trigger is `authoring-for-agents` with the checks in `.repo-context/verification.md` (and `registry.py hash` + `registry.py build` for the hash entries); a critique of one skill's text is `review`.
+    - Boundary: Runs a change to one of this repository's units, an upstream harness review, or direct mvp-plugin script and hook maintenance through placement, comparison, ledger and checks; a wording change that changes no trait, placement or purpose is authoring-for-agents, and evaluating one capability or external URL without a ruling is harness-evaluate.
     - Calls: `skill:harness-skill-compare`, `skill:harness-evaluate`, `skill:authoring-for-agents`, `skill:review`, `skill:land`
 - Skills
   - **authoring-for-agents**: Use when writing or changing the text of agent instructions (AGENTS.md, a skill, playbook or principle, or its description).
     - Boundary: Writes or changes our own agent instructions and their triggers; judging upstream capabilities is the harness-* skills, and porting assets to Codex is migrate-claude-to-codex.
-  - **harness-evaluate**: Use when evaluating one reference-harness capability and recommending adoption, rejection, deferral or synchronization, with no ruling wanted.
-    - Boundary: Decides one reference capability (adopt, reject, defer, sync); finding candidates is harness-scan, and a deep side-by-side analysis is harness-skill-compare.
-  - **harness-scan**: Scan a reference harness for material upstream drift and missing capabilities.
-    - Boundary: Finds drift and unruled candidates in one reference harness and reports them; the decision is harness-evaluate, and the quick view across all harnesses is harness-status.
-  - **harness-skill-compare**: Use for a substantive comparison of skill triggers, behavior or curation choices.
-    - Boundary: Compares skills' triggers, behaviour and curation choices in depth as evidence; it records no decision (harness-evaluate) and scans no harness (harness-scan).
-  - **harness-status**: Quick upstream-drift status across all reference_harnesses submodules — what changed since our pinned commits.
-    - Boundary: Summarises drift across every reference harness in one table without moving pins; candidates within one harness are harness-scan.
+  - **harness-evaluate**: Use to evaluate one reference-harness capability or an ad-hoc external skill/URL against this repository's ADLC coordinates and trait vocabulary, recommending…
+    - Boundary: Evaluates one reference-harness capability or ad-hoc external skill/URL against ADLC coordinates and traits, recommending adopt, adapt, reject or defer with no edits; scanning submodules is harness-scan, deep side-by-side comparison is harness-skill-compare, and recording rulings or building is playbook-skill-curation.
+  - **harness-scan**: Use to check upstream drift across all reference_harnesses submodules, or drift, unruled gaps and trait-curation status for a named submodule without moving…
+    - Boundary: Sweeps upstream drift across all reference_harnesses submodules (from .gitmodules) without moving pins, and checks drift plus catalog-backed gaps and trait-curation status for a named submodule; evaluating one candidate or external URL is harness-evaluate, and comparing skills in depth is harness-skill-compare.
+  - **harness-skill-compare**: Use for a substantive comparison of two or more skills' triggers, ADLC placement, traits, behavior or curation choices.
+    - Boundary: Compares two or more skills' triggers, ADLC placement, traits, behaviour and curation choices as read-only evidence; evaluating one candidate is harness-evaluate, scanning submodules is harness-scan, and recording rulings is playbook-skill-curation.
   - **migrate-claude-to-codex**: Adapt Claude harness assets for Codex while preserving shared AGENTS.md policy and canonical skills.
     - Boundary: Ports existing Claude harness assets to Codex form; writing or changing the instructions themselves is authoring-for-agents.
 
@@ -441,7 +439,7 @@ Two or more active units of one kind share a sub-stage, in any domain; each stat
 - Verification · Review (skills): interrogate, no-comments, review, security
 - Delivery · Integration (playbooks): babysit, shipping
 - Delivery · Integration (skills): land, pr, resolving-merge-conflicts
-- Improvement · Codification (skills): authoring-for-agents, create-formal-verification-skill, create-verification-skill, harness-evaluate, harness-scan, harness-skill-compare, harness-status, maintain-formal-verification-skill, maintain-verification-skill, migrate-claude-to-codex
+- Improvement · Codification (skills): authoring-for-agents, create-formal-verification-skill, create-verification-skill, harness-evaluate, harness-scan, harness-skill-compare, maintain-formal-verification-skill, maintain-verification-skill, migrate-claude-to-codex
 - X · Communication (skills): brief-me, html-artifact, show-me, unslop
 - X · Continuity (playbooks): pause-safely, session-pickup
 - X · Continuity (skills): beads, decision-trail, recall, wake

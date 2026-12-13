@@ -1,49 +1,72 @@
 ---
 name: harness-evaluate
-description: Use when evaluating one reference-harness capability and recommending adoption, rejection, deferral or synchronization, with no ruling wanted; recording a ruling, adopting, or reviewing an upstream release is the skill-curation playbook. Inspection alone authorizes no adoption.
+description: Use to evaluate one reference-harness capability or an ad-hoc external skill/URL against this repository's ADLC coordinates and trait vocabulary, recommending adopt, adapt, reject or defer with no edits. Scanning submodules for drift is harness-scan; deep side-by-side skill comparison is harness-skill-compare; recording rulings or adopting is the skill-curation playbook.
 ---
 
 # Harness Evaluate
 
-Evaluate a reference capability against the maintained shared harness. Read the
-candidate's canonical source, relevant prior ledger decision and closest local
-implementation. Reference repositories remain read-only evidence.
+Evaluate one external capability — either inside a pinned `reference_harnesses/`
+submodule or from an ad-hoc external repository/URL — against our shared
+harness, returning evidence and a recommendation with no project edits or ledger
+writes.
 
-Compare behavioral gain, overlap, dependencies, context cost and maintenance.
-Choose reject/defer, merge into an existing capability, a separate plugin for a
-distinct dependency/domain boundary, or shared template adoption for broadly
-useful low-cost guidance. Use harness-skill-compare for a substantive comparison.
+## 1. Read the primary source and closest local peer
 
-This skill returns evidence and a recommendation. Record rulings and carry out
-adoption only through the applicable branch of `skill-curation.md` §2; the
-commands and event flags below are reference for that branch, in the open round
-(`harness_lifecycle/registry/README.md` §5–§5c, method in `.claude/skills/mvp-mode/playbooks/skill-curation.md`).
-An upstream skill is ruled trait by trait, each event citing a sealed report
-(`--json` with `report`); a skill without an accepted analysis may only be ruled
-whole as `defer`, `reject` or `out-of-scope` (`--whole-skill`). Other capabilities
-get one event each. A `defer` carries `revisit_when`:
+- **Pinned reference-harness capability:** Read the candidate's canonical source
+  folder (including references and scripts) under `reference_harnesses/`, plus
+  any prior ledger decision in `harness_lifecycle/registry/references/<harness>.md`
+  and `traits/<harness>.yaml`. Reference submodules remain read-only.
+- **Ad-hoc external skill, repository or URL (not in `reference_harnesses/`):**
+  Fetch the primary source read-only into gitignored `scratchpad/` — never judge
+  from memory or secondary summaries. Record immutable provenance: upstream URL,
+  pinned commit or git tree SHA (when available) and the fetched file's SHA-256
+  digest.
+- **Closest local implementation:** Always read the closest existing skill,
+  playbook or policy file in this repository before judging overlap or gain.
 
-```text
-uv run python harness_lifecycle/registry/registry.py record --kind <reject|defer|out-of-scope|adopt|adopt-merged> --subject <repo>:<logical_id> --why <reason> --evidence <path:line or registry/reviews/<file>>
-```
+## 2. Place on the ADLC and map traits
 
-Adoption, through that branch, edits the actual canonical source. Shared policy belongs in
-AGENTS.md and shared skills/project docs; Codex integration links or adapts them.
-Do not duplicate semantic edits across provider directories. Inspect current sync
-and publish manifests before selecting destination; template output is generated.
+1. **ADLC coordinate:** Place the candidate on `domain · stage · sub-stage`
+   (`harness_lifecycle/adlc/GUIDE.md` §1) and inspect every active unit already
+   in that sub-stage via `harness_lifecycle/registry/INDEX.md`.
+2. **Trait comparison:** Extract the candidate's concrete mechanisms and compare
+   them against `harness_lifecycle/registry/trait-definitions.yaml` and the
+   nearest local peer's entry in `traits/ours.yaml` (run
+   `uv run python harness_lifecycle/registry/registry.py overlap <nearest-peer>`
+   when checking shared or `distinct_from` traits). Separate:
+   - mechanisms we already hold;
+   - deliberate variants where our trade-off differs;
+   - genuine gaps worth considering.
+3. Call `harness-skill-compare` in **read-only chat mode** (writing no review
+   file) when the evaluation needs a component-by-component comparison against
+   an existing skill.
 
-For template adoption, verify the initialized mvp-harness tools exist, run
-`check-sync.sh` and `build-template.sh` under its mvp-plugin scripts directory,
-and inspect neutrality/leak results. Obtain independent review when the broad
-blast radius warrants it under shared delegation policy. New/existing plugin
-implementation also requires authorization for that submodule work.
+## 3. Weigh five dimensions
 
-An adoption follows the branch for its kind in `skill-curation.md` §2; this
-skill stops at the recommendation. An
-`adopt` or `adopt-merged` event takes `--skill <our-skill>`. For
-`adopt-merged`, pass the adaptation (`merged_from`,
-`modifications`, `deliberately_dropped`) with `--json`. The source commit and
-content hash are filled from the catalog. Then run `registry.py build`; skill
-records are generated, never edited. Publication,
-commits and pointer updates require their own existing authority; otherwise
-report the prepared result. Borrow the smallest useful pattern.
+Compare the candidate on:
+
+- **Behavioral gain** over what our nearest unit already enforces;
+- **Overlap and boundary ownership** (new standalone unit vs fold into an
+  existing unit vs separate plugin for a distinct runtime/dependency boundary);
+- **Dependencies** (tools, CLIs, trackers, other skills);
+- **Context cost** (model-invocable vs slash-only `disable-model-invocation: true`,
+  plus reference size);
+- **Maintenance** (how often upstream churns and how tightly coupled it is).
+
+## 4. Return a recommendation (stop before edits)
+
+Recommend one disposition with cited evidence:
+
+- `adopt` (take whole) or `adopt-merged` / adapt (borrow the smallest useful
+  mechanisms, rewritten in our words);
+- `reject` (not taken, on merit);
+- `defer` (with a concrete `revisit_when` trigger);
+- `out-of-scope` (not our kind of work).
+
+If recommending adoption or adaptation, state the proposed target (existing
+skill vs new standalone unit), proposed ADLC coordinate and boundary, and
+whether it should be model-invocable or slash-only.
+
+Inspection alone authorizes no adoption, file edits, submodule changes or ledger
+writes. Once the owner rules, hand off recording, implementation, `registry.py`
+updates and review to `.agents/skills/mvp-mode/playbooks/skill-curation.md`.

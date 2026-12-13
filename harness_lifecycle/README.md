@@ -131,11 +131,18 @@ Nothing live reads `archive/`. See [`archive/README.md`](archive/README.md).
 The lifecycle is driven from the root harness. Everything here is curation-only and
 kept out of the shipped template by `template-exclude.txt`:
 
-- **`/harness-status`** — upstream-drift one-liner across all reference harnesses.
-- **`/harness-scan <name>`** — deep drift + gap for one harness, then routing.
-- **`harness-evaluate` skill** — decide template / new-plugin / merge / reject for a
-  candidate and drive the sync-back; records the decision in the registry ledger.
-- **`harness-*` skills and `AGENTS.md`** — curation and repository guardrails.
+- **`harness-scan` skill** — sweep upstream drift across all
+  `reference_harnesses/` submodules (from `.gitmodules`), or inspect drift,
+  unruled gaps and trait-curation status for one named harness without moving
+  pins.
+- **`harness-evaluate` skill** — read-only evaluation of one reference-harness
+  capability or ad-hoc external skill/URL against our ADLC coordinates and trait
+  vocabulary, returning a recommendation with no edits; rulings and adoption run
+  through the `skill-curation` playbook.
+- **`harness-skill-compare` skill** — substantive comparison of two or more
+  skills grounded in ADLC placement, traits and component matrices.
+- **`/harness-publish`** — publish shippable skills and residue into
+  `mvp-harness/plugins/mvp-plugin` under the release contract.
 - **`.claude/hooks/harness-staleness-nudge.sh`** — SessionStart reminder when the
   catalogs are more than 30 days old.
 
