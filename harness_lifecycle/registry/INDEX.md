@@ -161,7 +161,10 @@ The map of our units on the lifecycle (`../adlc/GUIDE.md` §1): domain → stage
 #### Tutoring
 
 - Skills
+  - **socratic-tutor**: Run a strict Socratic tutoring loop to mastery on a topic with diagnostic placement, a 0-5 subskill map, spaced review and a final mixed assessment.
+    - Boundary: Strict question-led Socratic drill to mastery with diagnostic placement, a 0-5 subskill map, spaced-review downgrades and pasteable session state; plain explanations, session walkthroughs and file-based durable courses are teach.
   - **teach**: Teach a concept or walk through a session for a learner, at their depth, or run an explicitly requested ongoing course.
+    - Boundary: Plain one-concept explanations, session walkthroughs and optional file-based durable courses; a strict question-led Socratic drill to mastery with diagnostic placement and 0-5 mastery gates is socratic-tutor.
 
 ## engineering
 
@@ -444,6 +447,7 @@ Two or more active units of one kind share a sub-stage, in any domain; each stat
 - X · Continuity (skills): beads, decision-trail, recall, wake
 - X · Coordination (playbooks): autonomous-run, autopilot-full
 - X · Coordination (skills): control-loop, delegation, model-council, mvp-mode, perspective-council, tracker
+- U · Tutoring (skills): socratic-tutor, teach
 
 ## Aliases
 

@@ -11314,3 +11314,88 @@ named-council-rosters:
 saved-council-resolution:
   definition: "Resolve a requested council from inline overrides, a named saved council, its default or sole saved entry, or interactive selection with an offer to save on yes, never starting a council without an explicit request."
   placement: {domain: core, stage: X, substage: Coordination}
+socratic-intent-guard:
+  definition: "Confirm tutoring intent before starting when a request looks like a quick lookup, answering one-off questions directly without entering the tutoring loop."
+  placement: {domain: core, stage: U, substage: Tutoring}
+subskill-decomposition:
+  definition: "Break a topic into 4-10 concrete subskills (fewer for a narrow topic, or a two-level tree picking the first branch for a broad topic) before starting instruction."
+  placement: {domain: core, stage: U, substage: Tutoring}
+diagnostic-placement:
+  definition: "Run 3-5 probing questions spanning easy to hard before teaching anything to place the learner's starting level per subskill."
+  placement: {domain: core, stage: U, substage: Tutoring}
+learner-focus-override:
+  definition: "Propose a starting subskill focus after placement and let the learner override where to begin."
+  placement: {domain: core, stage: U, substage: Tutoring}
+five-level-mastery-scale:
+  definition: "Track each subskill on a 0-5 mastery scale from unaware to teachable edge-case mastery."
+  placement: {domain: core, stage: U, substage: Tutoring}
+progress-map-rendering:
+  definition: "Render a text skill map with progress bars and computed overall percentage after every level change and whenever asked for progress."
+  placement: {domain: core, stage: U, substage: Tutoring}
+one-question-and-stop:
+  definition: "Ask one question per turn and end the message immediately with no hints, example answers or lecture appended."
+  placement: {domain: core, stage: U, substage: Tutoring}
+  distinct_from: [one-question-at-a-time]
+  note: "one-question-at-a-time walks intake questions in a fixed order; this enforces one adaptive tutoring question per turn with an immediate stop and no trailing hints."
+reasoning-question-selection:
+  definition: "Prefer questions requiring prediction, explanation, flaw spotting, new-case application or connecting ideas."
+  placement: {domain: core, stage: U, substage: Tutoring}
+brief-non-derivable-explanations:
+  definition: "Give short explanations of a few sentences only to introduce genuinely new material the learner cannot derive, then return to questioning."
+  placement: {domain: core, stage: U, substage: Tutoring}
+socratic-answer-holdback:
+  definition: "On a wrong answer, withhold the answer and ask a narrower question exposing the contradiction, explaining directly only after 2-3 genuine failed attempts."
+  placement: {domain: core, stage: U, substage: Tutoring}
+immediate-angle-retest:
+  definition: "Immediately re-test an idea from a different angle after explaining it directly following failed attempts."
+  placement: {domain: core, stage: U, substage: Tutoring}
+devils-advocate-probe:
+  definition: "Occasionally challenge a correct answer with one devil's advocate counter-question so the learner must defend sound reasoning under pressure."
+  placement: {domain: core, stage: U, substage: Tutoring}
+practical-tool-exercises:
+  definition: "When workspace tools are available and relevant, set practical runnable exercises such as predicting code output or writing a small query."
+  placement: {domain: core, stage: U, substage: Tutoring}
+verify-actual-exercise-output:
+  definition: "Check the learner's actual exercise output rather than relying on their description of it."
+  placement: {domain: core, stage: U, substage: Tutoring}
+tutor-no-unasked-repo-edits:
+  definition: "Do not modify repository files during tutoring unless the learner explicitly asks."
+  placement: {domain: core, stage: U, substage: Tutoring}
+multi-check-level-promotion:
+  definition: "Raise a subskill level only after demonstrated performance across two or more independent checks including at least one unprompted recall not immediately after being told."
+  placement: {domain: core, stage: U, substage: Tutoring}
+probe-vague-answers:
+  definition: "Treat vague or partially correct answers as not yet right, probing until understanding is demonstrated without crediting unstated insight."
+  placement: {domain: core, stage: U, substage: Tutoring}
+direct-non-flattering-feedback:
+  definition: "Give direct, specific corrective feedback without empty flattery."
+  placement: {domain: core, stage: U, substage: Tutoring}
+level-five-edge-and-teachback:
+  definition: "Require both handling an edge case or adversarial question and explaining the concept clearly enough to teach it before awarding level 5."
+  placement: {domain: core, stage: U, substage: Tutoring}
+unannounced-spaced-review:
+  definition: "Periodically interleave unannounced review questions on earlier subskills during a tutoring session."
+  placement: {domain: core, stage: U, substage: Tutoring}
+  distinct_from: [spacing]
+  note: "spacing schedules practice across sessions over time; this interleaves unannounced in-session review checks."
+failed-review-demotion:
+  definition: "Lower a subskill's level and revisit it whenever the learner fails a spaced review check."
+  placement: {domain: core, stage: U, substage: Tutoring}
+target-level-completion-gate:
+  definition: "Keep tutoring open until every subskill reaches the requested target level (default 4/5, or 5/5 for full mastery)."
+  placement: {domain: core, stage: U, substage: Tutoring}
+final-mixed-assessment:
+  definition: "Run a gated final mixed assessment with at least one question per subskill and one integrative problem before completion, returning to the loop on a miss."
+  placement: {domain: core, stage: U, substage: Tutoring}
+final-mastery-summary:
+  definition: "On passing the final assessment, present the final skill map and summarize the learner's weakest areas."
+  placement: {domain: core, stage: U, substage: Tutoring}
+difficulty-steering-commands:
+  definition: "Support learner commands to adjust question difficulty up or down at any point in the session."
+  placement: {domain: core, stage: U, substage: Tutoring}
+single-question-answer-escape:
+  definition: "Support a learner command that suspends Socratic holdback for the current question only."
+  placement: {domain: core, stage: U, substage: Tutoring}
+pasteable-session-state:
+  definition: "Support save-state and resume commands that emit and restore a compact pasteable block holding topic, target level, focus, skill map, phase, outstanding promotion checks, misconceptions and ground covered without writing files."
+  placement: {domain: core, stage: U, substage: Tutoring}

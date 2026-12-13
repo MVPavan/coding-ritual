@@ -10,7 +10,9 @@ status: active
 ---
 # teach
 
-Teach a concept or walk through a session for a learner, at their depth, or run an explicitly requested ongoing course. Use for /teach; explaining how this project's code works, with citations, is how.
+Teach a concept or walk through a session for a learner, at their depth, or run an explicitly requested ongoing course. Use for /teach; a strict question-led drill to mastery is /socratic-tutor, and explaining how this project's code works, with citations, is how.
+
+**Boundary:** Plain one-concept explanations, session walkthroughs and optional file-based durable courses; a strict question-led Socratic drill to mastery with diagnostic placement and 0-5 mastery gates is socratic-tutor.
 
 <!-- registry:generated traits -->
 - `learning-shape`: Choose one of a single concept explanation, a session walkthrough, or an explicitly requested ongoing course.
@@ -144,6 +146,7 @@ Teach a concept or walk through a session for a learner, at their depth, or run 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-13` **update** (2026-12-13-add-socratic-tutor:002): Owner ruling (2026-12-13): sharpen teach description and skills.yaml boundary against the new slash-only /socratic-tutor skill.
 - `2026-11-27` **update** (2026-11-27-prose-pass:065): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-20` **reject** (2026-11-20-deferred-crosscutting-utilities:055): Owner ruling 2026-11-20 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Ours uses a small exercise or predicti…
 - `2026-11-20` **reject** (2026-11-20-deferred-crosscutting-utilities:054): Owner ruling 2026-11-20 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Ours keeps each lesson focused on an o…

@@ -269,6 +269,36 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `issue-template-and-title`: Write a new issue as a self-contained record with a plain area-and-symptom title that never states a guessed cause, the reporter's words, expected and observed behaviour, version, trigger, frequency, link, labelled hypotheses and media.
 - `external-author-pr-filter`: List pull requests for triage by leaving out authors who are owners, members or collaborators.
 
+#### core · U · Tutoring — socratic-tutor
+- `retrieval-practice`: Have the learner retrieve answers from memory through exercises or questions.
+- `socratic-intent-guard`: Confirm tutoring intent before starting when a request looks like a quick lookup, answering one-off questions directly without entering the tutoring loop.
+- `subskill-decomposition`: Break a topic into 4-10 concrete subskills (fewer for a narrow topic, or a two-level tree picking the first branch for a broad topic) before starting instruction.
+- `diagnostic-placement`: Run 3-5 probing questions spanning easy to hard before teaching anything to place the learner's starting level per subskill.
+- `learner-focus-override`: Propose a starting subskill focus after placement and let the learner override where to begin.
+- `five-level-mastery-scale`: Track each subskill on a 0-5 mastery scale from unaware to teachable edge-case mastery.
+- `progress-map-rendering`: Render a text skill map with progress bars and computed overall percentage after every level change and whenever asked for progress.
+- `one-question-and-stop`: Ask one question per turn and end the message immediately with no hints, example answers or lecture appended.
+- `reasoning-question-selection`: Prefer questions requiring prediction, explanation, flaw spotting, new-case application or connecting ideas.
+- `brief-non-derivable-explanations`: Give short explanations of a few sentences only to introduce genuinely new material the learner cannot derive, then return to questioning.
+- `socratic-answer-holdback`: On a wrong answer, withhold the answer and ask a narrower question exposing the contradiction, explaining directly only after 2-3 genuine failed attempts.
+- `immediate-angle-retest`: Immediately re-test an idea from a different angle after explaining it directly following failed attempts.
+- `devils-advocate-probe`: Occasionally challenge a correct answer with one devil's advocate counter-question so the learner must defend sound reasoning under pressure.
+- `practical-tool-exercises`: When workspace tools are available and relevant, set practical runnable exercises such as predicting code output or writing a small query.
+- `verify-actual-exercise-output`: Check the learner's actual exercise output rather than relying on their description of it.
+- `tutor-no-unasked-repo-edits`: Do not modify repository files during tutoring unless the learner explicitly asks.
+- `multi-check-level-promotion`: Raise a subskill level only after demonstrated performance across two or more independent checks including at least one unprompted recall not immediately after being told.
+- `probe-vague-answers`: Treat vague or partially correct answers as not yet right, probing until understanding is demonstrated without crediting unstated insight.
+- `direct-non-flattering-feedback`: Give direct, specific corrective feedback without empty flattery.
+- `level-five-edge-and-teachback`: Require both handling an edge case or adversarial question and explaining the concept clearly enough to teach it before awarding level 5.
+- `unannounced-spaced-review`: Periodically interleave unannounced review questions on earlier subskills during a tutoring session.
+- `failed-review-demotion`: Lower a subskill's level and revisit it whenever the learner fails a spaced review check.
+- `target-level-completion-gate`: Keep tutoring open until every subskill reaches the requested target level (default 4/5, or 5/5 for full mastery).
+- `final-mixed-assessment`: Run a gated final mixed assessment with at least one question per subskill and one integrative problem before completion, returning to the loop on a miss.
+- `final-mastery-summary`: On passing the final assessment, present the final skill map and summarize the learner's weakest areas.
+- `difficulty-steering-commands`: Support learner commands to adjust question difficulty up or down at any point in the session.
+- `single-question-answer-escape`: Support a learner command that suspends Socratic holdback for the current question only.
+- `pasteable-session-state`: Support save-state and resume commands that emit and restore a compact pasteable block holding topic, target level, focus, skill map, phase, outstanding promotion checks, misconceptions and ground covered without writing files.
+
 #### core · U · Tutoring — teach
 - `learning-shape`: Choose one of a single concept explanation, a session walkthrough, or an explicitly requested ongoing course.
 - `level-adaptation`: Infer the learner's level from the conversation and adjust from their responses.
@@ -10733,6 +10763,10 @@ Treat every teaching request as a stateful multi-session course kept in the work
 Open a course workspace only for an explicitly requested ongoing course, in an authorized supplied location, creating its files lazily.
 - ours: `teach`
 
+#### `brief-non-derivable-explanations`
+Give short explanations of a few sentences only to introduce genuinely new material the learner cannot derive, then return to questioning.
+- ours: `socratic-tutor`
+
 #### `build-up-order`
 Proceed from definition to mechanism, then deeper reasons, then edge cases.
 - ours: `teach`
@@ -10769,9 +10803,25 @@ Omit what the person evidently already knows and spend the depth on the area the
 - ours: `teach`
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#depth-where-asked
 
+#### `devils-advocate-probe`
+Occasionally challenge a correct answer with one devil's advocate counter-question so the learner must defend sound reasoning under pressure.
+- ours: `socratic-tutor`
+
+#### `diagnostic-placement`
+Run 3-5 probing questions spanning easy to hard before teaching anything to place the learner's starting level per subskill.
+- ours: `socratic-tutor`
+
 #### `difficulty-by-kind`
 Minimise difficulty when conveying knowledge but make retrieval effortful when building skills.
 - `mattpocock_skills:skill:skills/productivity/teach` — defer
+
+#### `difficulty-steering-commands`
+Support learner commands to adjust question difficulty up or down at any point in the session.
+- ours: `socratic-tutor`
+
+#### `direct-non-flattering-feedback`
+Give direct, specific corrective feedback without empty flattery.
+- ours: `socratic-tutor`
 
 #### `exercise-variant-folders`
 Give each exercise at least one problem, solution or explainer folder.
@@ -10780,6 +10830,10 @@ Give each exercise at least one problem, solution or explainer folder.
 #### `explainer-stub-default`
 Stub an exercise as an explainer unless the plan says otherwise.
 - `mattpocock_skills:skill:skills/misc/scaffold-exercises` — out-of-scope
+
+#### `failed-review-demotion`
+Lower a subskill's level and revisit it whenever the learner fails a spaced review check.
+- ours: `socratic-tutor`
 
 #### `field-term-resolution`
 Record in the glossary how loosely used field terms are resolved in this workspace.
@@ -10795,6 +10849,18 @@ Add a figure when a picture would land faster than prose, and omit one for a sin
 - ours: `teach`
 - `cursor_plugins:skill:pstack/skills/ketchup` — adopt, pending cr-r2pa.2.13.2 → ketchup#figure-when-faster
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#figure-when-faster
+
+#### `final-mastery-summary`
+On passing the final assessment, present the final skill map and summarize the learner's weakest areas.
+- ours: `socratic-tutor`
+
+#### `final-mixed-assessment`
+Run a gated final mixed assessment with at least one question per subskill and one integrative problem before completion, returning to the loop on a miss.
+- ours: `socratic-tutor`
+
+#### `five-level-mastery-scale`
+Track each subskill on a 0-5 mastery scale from unaware to teachable edge-case mastery.
+- ours: `socratic-tutor`
 
 #### `follow-up-prompt`
 Remind the learner in each lesson to ask follow-up questions.
@@ -10822,6 +10888,10 @@ Admit only high-trust sources to the resources file, leaving out marketing posin
 #### `html-lessons`
 Deliver every lesson as one self-contained HTML file.
 - `mattpocock_skills:skill:skills/productivity/teach` — reject
+
+#### `immediate-angle-retest`
+Immediately re-test an idea from a different angle after explaining it directly following failed attempts.
+- ours: `socratic-tutor`
 
 #### `in-place-definition-revision`
 Revise glossary definitions in place as understanding deepens.
@@ -10858,6 +10928,10 @@ Open an explanation on its central point and on what matters most to this reader
 Work out why the person is asking and what they already know from the conversation, not by questioning them.
 - ours: `teach`
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#learner-context-from-conversation
+
+#### `learner-focus-override`
+Propose a starting subskill focus after placement and let the learner override where to begin.
+- ours: `socratic-tutor`
 
 #### `learning-record-criteria`
 Write a learning record only for demonstrated understanding, disclosed prior knowledge, a corrected misconception or a mission shift, never for coverage, glossary duplicates or activity logs.
@@ -10896,6 +10970,10 @@ Recommend one top primary source with each lesson.
 Infer the learner's level from the conversation and adjust from their responses.
 - ours: `teach`
 
+#### `level-five-edge-and-teachback`
+Require both handling an edge case or adversarial question and explaining the concept clearly enough to teach it before awarding level 5.
+- ours: `socratic-tutor`
+
 #### `minimal-learning-record-template`
 Write a learning record as a title and one to three sentences of what was learned and why it matters later.
 - ours: `teach`
@@ -10920,6 +10998,10 @@ When the learning mission is unclear or empty, ask the learner why they want to 
 When the mission shifts or goes stale, confirm with the learner, revise the mission and add a learning record.
 - ours: `teach`
 - `mattpocock_skills:skill:skills/productivity/teach` — adopt → teach#mission-shift-handling
+
+#### `multi-check-level-promotion`
+Raise a subskill level only after demonstrated performance across two or more independent checks including at least one unprompted recall not immediately after being told.
+- ours: `socratic-tutor`
 
 #### `narrow-rationale-search`
 Keep a slow rationale search narrow by default through the question it is given, so it records what it skipped, widening only when the reasoning is the point.
@@ -10958,6 +11040,10 @@ Keep exactly one mission per learning workspace.
 - ours: `teach`
 - `mattpocock_skills:skill:skills/productivity/teach` — adopt → teach#one-mission-per-workspace
 
+#### `one-question-and-stop`
+Ask one question per turn and end the message immediately with no hints, example answers or lecture appended.
+- ours: `socratic-tutor`
+
 #### `one-screen-mission`
 Keep the mission document within one screen.
 - ours: `teach`
@@ -10975,6 +11061,10 @@ Read a body of work only far enough to get oriented, and take the digging from a
 #### `parallel-investigations-combined`
 Run the how and why investigations at the same time and merge what they return.
 - `cursor_plugins:skill:pstack/skills/teach` — reject
+
+#### `pasteable-session-state`
+Support save-state and resume commands that emit and restore a compact pasteable block holding topic, target level, focus, skill map, phase, outstanding promotion checks, misconceptions and ground covered without writing files.
+- ours: `socratic-tutor`
 
 #### `pick-few-takeaways`
 Choose a small number of things the person should come away understanding before explaining anything.
@@ -10999,14 +11089,26 @@ Read sections, exercises and variants from the plan, then create every folder an
 Make lessons visually polished with clean typography so they serve later review.
 - `mattpocock_skills:skill:skills/productivity/teach` — reject
 
+#### `practical-tool-exercises`
+When workspace tools are available and relevant, set practical runnable exercises such as predicting code output or writing a small query.
+- ours: `socratic-tutor`
+
 #### `preference-notes`
 Record the learner's stated teaching preferences in a notes file to steer future lessons.
 - `mattpocock_skills:skill:skills/productivity/teach` — reject
+
+#### `probe-vague-answers`
+Treat vague or partially correct answers as not yet right, probing until understanding is demonstrated without crediting unstated insight.
+- ours: `socratic-tutor`
 
 #### `problem-and-mechanism-per-part`
 For each part, explain the problem it addresses and how it actually operates.
 - ours: `teach`
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#problem-and-mechanism-per-part
+
+#### `progress-map-rendering`
+Render a text skill map with progress bars and computed overall percentage after every level change and whenever asked for progress.
+- ours: `socratic-tutor`
 
 #### `proximal-next-lesson`
 When the learner names no target, choose the next lesson from the learning records and mission so it challenges them just enough.
@@ -11024,6 +11126,10 @@ Keep quiz options plausible and free of giveaways, never matched to exact answer
 #### `quiz-equal-length`
 Make every quiz answer the same number of words, and characters where possible, so formatting gives nothing away.
 - `mattpocock_skills:skill:skills/productivity/teach` — reject
+
+#### `reasoning-question-selection`
+Prefer questions requiring prediction, explanation, flaw spotting, new-case application or connecting ideas.
+- ours: `socratic-tutor`
 
 #### `reference-sheets`
 Build durable quick-reference documents that outlive the lessons that spawned them.
@@ -11051,6 +11157,7 @@ A curated, annotated set of high-trust knowledge and community sources, with gap
 
 #### `retrieval-practice`
 Have the learner retrieve answers from memory through exercises or questions.
+- ours: `socratic-tutor`
 - ours: `teach`
 - `mattpocock_skills:skill:skills/productivity/teach` — adopt → teach#retrieval-practice
 
@@ -11077,6 +11184,10 @@ Merge the findings of separate investigations into one continuous explanation, n
 - ours: `teach`
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#single-blended-account
 
+#### `single-question-answer-escape`
+Support a learner command that suspends Socratic holdback for the current question only.
+- ours: `socratic-tutor`
+
 #### `skill-practice-forms`
 Teach skills through quizzes, in-browser tasks or guided real-world step lists.
 - `mattpocock_skills:skill:skills/productivity/teach` — reject
@@ -11088,6 +11199,14 @@ Interleave related topics only when practising skills, not when conveying knowle
 #### `smallest-complete-answer-first`
 Give a complete answer of one or two sentences first, then stop, adding layers only when asked and never delivering an unbroken block.
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#requested-depth-first-answer
+
+#### `socratic-answer-holdback`
+On a wrong answer, withhold the answer and ask a narrower question exposing the contradiction, explaining directly only after 2-3 genuine failed attempts.
+- ours: `socratic-tutor`
+
+#### `socratic-intent-guard`
+Confirm tutoring intent before starting when a request looks like a quick lookup, answering one-off questions directly without entering the tutoring loop.
+- ours: `socratic-tutor`
 
 #### `sourced-explanations`
 Draw explanations from trusted, cited sources and check unfamiliar or changing facts rather than relying on unverified recall.
@@ -11103,6 +11222,14 @@ Space practice over time to build long-term retention.
 Favour long-term retention over in-the-moment fluency, which can give an illusory sense of mastery.
 - ours: `teach`
 - `mattpocock_skills:skill:skills/productivity/teach` — adopt → teach#storage-strength
+
+#### `subskill-decomposition`
+Break a topic into 4-10 concrete subskills (fewer for a narrow topic, or a two-level tree picking the first branch for a broad topic) before starting instruction.
+- ours: `socratic-tutor`
+
+#### `target-level-completion-gate`
+Keep tutoring open until every subskill reaches the requested target level (default 4/5, or 5/5 for full mastery).
+- ours: `socratic-tutor`
 
 #### `teaching-workspace`
 Keep a multi-session course's state (mission, resources, learning records, glossary and lessons) as files in one course workspace.
@@ -11122,6 +11249,14 @@ Teach skills through an interactive feedback loop that is as tight and immediate
 Vary the balance between knowledge teaching and skills practice with the topic.
 - `mattpocock_skills:skill:skills/productivity/teach` — defer
 
+#### `tutor-no-unasked-repo-edits`
+Do not modify repository files during tutoring unless the learner explicitly asks.
+- ours: `socratic-tutor`
+
+#### `unannounced-spaced-review`
+Periodically interleave unannounced review questions on earlier subskills during a tutoring session.
+- ours: `socratic-tutor`
+
 #### `variant-main-file`
 Give a variant that has code a main source file of more than one line.
 - `mattpocock_skills:skill:skills/misc/scaffold-exercises` — out-of-scope
@@ -11134,6 +11269,10 @@ Give every variant folder a readme that is not empty, starting from a title and 
 Vary which position holds the correct answer across questions so order gives nothing away.
 - ours: `teach`
 - `mattpocock_skills:skill:skills/productivity/teach` — adopt → teach#vary-answer-position
+
+#### `verify-actual-exercise-output`
+Check the learner's actual exercise output rather than relying on their description of it.
+- ours: `socratic-tutor`
 
 #### `walkthrough-of-user-action`
 When it helps the idea land, trace what happens step by step as someone performs the action.
@@ -18312,6 +18451,7 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `registering-generated-frontmatter` | create-formal-verification-skill, create-verification-skill | Both generators give the skill they write registering frontmatter by generated-skill.md's "Frontmatter"; create-formal-verification-skill uses the formal name <area>-verification and its own description (decision 3). |
 | `regression-proof-and-rerun` | doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md, doc:.claude/skills/mvp-mode/playbooks/implement.md | Autopilot-full's build step is implement's Task loop, which proves a fix with a regression check and reruns the failing scenario (bead cr-p3em.4). |
 | `reply-is-the-deliverable` | recall, teach | Each skill's reply is its product, an explanation or a brief, so neither may hand back a report of having done it instead. Batch P1 rows 2026-11-06-batch-p1:053 (teach) and :207 (recall), owner-ruled 2026-11-06. |
+| `retrieval-practice` | socratic-tutor, teach | Both require the learner to retrieve answers from memory through questions or exercises; teach pairs optional retrieval checks with plain explanations and courses, while socratic-tutor enforces unprompted recall inside a strict Socratic mastery loop. |
 | `revert-ineffective-experiments` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/bug-fix.md, performance-optimization | Each runs its own loop of attempts, fix attempts in the bug-fix playbook and optimization experiments in performance-optimization, and removes its own failed edits before the next attempt. |
 | `row-then-checkpoint` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | Each loop writes its own row and checkpoint in this order, around its own keep-or-discard step, so a closing return can trust them. |
 | `run-limits-first` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | Each long loop fixes its own limits before its first change, from the same stated defaults, and gives them to `wake`. |

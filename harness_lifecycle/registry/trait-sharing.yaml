@@ -448,3 +448,7 @@ saved-council-resolution:
   skills: [model-council, perspective-council]
   why: "Both councils resolve optional named rosters from .delegation/councils[.local].toml with inline overrides and offer to save on yes, each under its own section ([model.*] vs [perspective.*]) and trigger (bead cr-r2pa.3.44)."
   reviewed: "2026-12-12"
+retrieval-practice:
+  skills: [socratic-tutor, teach]
+  why: "Both require the learner to retrieve answers from memory through questions or exercises; teach pairs optional retrieval checks with plain explanations and courses, while socratic-tutor enforces unprompted recall inside a strict Socratic mastery loop."
+  reviewed: "2026-12-13"

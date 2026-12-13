@@ -589,6 +589,15 @@ skill-router:
   aliases: []
   status: retired
   boundary: "Merged into mvp-mode on 2026-10-31, which now routes every task; its folder was removed 2026-12-08 (cr-r2pa.3.24) and its lineage and history read through mvp-mode's record. It delivers none of its former traits."
+socratic-tutor:
+  domain: core
+  stage: U
+  substage: Tutoring
+  secondary: []
+  family: learning-content
+  aliases: []
+  status: active
+  boundary: "Strict question-led Socratic drill to mastery with diagnostic placement, a 0-5 subskill map, spaced-review downgrades and pasteable session state; plain explanations, session walkthroughs and file-based durable courses are teach."
 statechart:
   domain: engineering
   stage: Design
@@ -615,7 +624,7 @@ teach:
   family: learning-content
   aliases: [teach-session]
   status: active
-  boundary: null
+  boundary: "Plain one-concept explanations, session walkthroughs and optional file-based durable courses; a strict question-led Socratic drill to mastery with diagnostic placement and 0-5 mastery gates is socratic-tutor."
 tdd:
   domain: engineering
   stage: Building
