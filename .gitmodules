@@ -4,9 +4,6 @@
 [submodule "reference_harnesses/superpowers"]
 	path = reference_harnesses/superpowers
 	url = https://github.com/obra/superpowers.git
-[submodule "reference_harnesses/claude-code-best-practice"]
-	path = reference_harnesses/claude-code-best-practice
-	url = https://github.com/shanraisshan/claude-code-best-practice.git
 [submodule "reference_harnesses/agent-skills"]
 	path = reference_harnesses/agent-skills
 	url = https://github.com/addyosmani/agent-skills.git
@@ -16,33 +13,9 @@
 [submodule "reference_harnesses/humanlayer_skills"]
 	path = reference_harnesses/humanlayer_skills
 	url = https://github.com/humanlayer/skills.git
-[submodule "reference_harnesses/The-Claude-Protocol"]
-	path = reference_harnesses/The-Claude-Protocol
-	url = https://github.com/AvivK5498/The-Claude-Protocol.git
 [submodule "reference_harnesses/diagram-design"]
 	path = reference_harnesses/diagram-design
 	url = https://github.com/cathrynlavery/diagram-design.git
-[submodule "reference_harnesses/html-artifacts"]
-	path = reference_harnesses/html-artifacts
-	url = https://github.com/dogum/html-artifacts.git
-[submodule "reference_tools/Skill_Seekers"]
-	path = reference_tools/Skill_Seekers
-	url = https://github.com/yusufkaraaslan/Skill_Seekers.git
-[submodule "reference_tools/codeburn"]
-	path = reference_tools/codeburn
-	url = https://github.com/getagentseal/codeburn.git
-[submodule "reference_tools/omnigent"]
-	path = reference_tools/omnigent
-	url = https://github.com/omnigent-ai/omnigent.git
-[submodule "reference_tools/beadboard"]
-	path = reference_tools/beadboard
-	url = https://github.com/jordanhindo/beadboard.git
-[submodule "reference_tools/aweb"]
-	path = reference_tools/aweb
-	url = https://github.com/awebai/aweb.git
-[submodule "reference_tools/looptroop"]
-	path = reference_tools/looptroop
-	url = https://github.com/looptroop-ai/LoopTroop.git
 [submodule "reference_harnesses/cursor_plugins"]
 	path = reference_harnesses/cursor_plugins
 	url = https://github.com/cursor/plugins.git

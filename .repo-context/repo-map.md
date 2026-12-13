@@ -20,8 +20,8 @@ reading.
 `docs/workstreams/` holds active roadmaps, plans, and execution evidence.
 `mvp-harness/` is the distribution submodule; its plugins
 live under `mvp-harness/plugins/`.
-`reference_harnesses/` and `reference_tools/` are external reference submodules.
-Check initialization before using their paths. The `.repo-context/` installer
+`reference_harnesses/` holds external reference submodules; written codebase research
+reports live under `docs/research/codebases/`. Check initialization before using submodule paths. The `.repo-context/` installer
 migration is a separate distribution change; see `docs/usage/mvp-plugin.md`.
 
 Python dependencies live in `pyproject.toml`; Bash handles scripts and hooks.
