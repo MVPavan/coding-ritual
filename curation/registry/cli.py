@@ -13,6 +13,8 @@ Commands (see README.md §6):
   record ...                           append one validated event to the open round
   report draft|seal ...                draft a review report / seal a passed one
   status <harness> [--skill X] [--traits]  where each upstream skill stands
+  overlap <unit>                       info: shared and distinct_from-linked traits
+  hash [unit ...]                      print current tree_hash for units (or stale entries)
   build                                regenerate INDEX.md, references/*.md, records
   check                                validate the ledger, records and generated files
   viewer [--out PATH]                  write the untracked HTML registry viewer
@@ -71,6 +73,7 @@ from curation.registry.checks.traits import (
     _check_trait_level,
     _check_traits_yaml,
     _retired_trait_warnings,
+    doc_holder_kind,
 )
 from curation.registry.config import RegistryConfig, _rel
 from curation.registry.ledger import (
@@ -107,6 +110,7 @@ from curation.registry.models import (
     ChangeInfo,
     Event,
     Frontmatter,
+    OursTraitEntry,
     RoundHeader,
     UpstreamTraitEntry,
 )
@@ -119,6 +123,8 @@ from curation.registry.steps import (
 )
 from curation.registry.text import _one_line
 from curation.registry.traits import (
+    _doc_tree_hash,
+    _our_tree_hashes,
     _ours_traits,
     _upstream_traits,
     holders,
@@ -757,6 +763,92 @@ def cmd_steps(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_hash(cfg: RegistryConfig, args: argparse.Namespace) -> int:
+    """Print current tree_hash values for named units, or for every stale entry
+    in traits/ours.yaml when no unit is given."""
+    ours_hashes = _our_tree_hashes(build_ours(cfg))
+    if args.units:
+        errors: list[str] = []
+        rows: list[tuple[str, str]] = []
+        for raw in args.units:
+            if raw == "AGENTS.md" or raw.startswith(("doc:", ".repo-context/")):
+                rel = raw.removeprefix("doc:")
+                kind = doc_holder_kind(cfg, rel)
+                if kind == "playbook":
+                    errors.append(
+                        f"{raw}: playbooks have no traits/ours.yaml tree_hash "
+                        "(`record` computes target_tree_hash automatically)"
+                    )
+                    continue
+                if kind is None:
+                    errors.append(
+                        f"{raw}: doc: key must be AGENTS.md or .repo-context/<file>"
+                    )
+                    continue
+                path = cfg.repo_root / rel
+                if not path.is_file():
+                    errors.append(f"doc:{rel}: no such file")
+                    continue
+                rows.append((f"doc:{rel}", _doc_tree_hash(rel, path.read_bytes())))
+            else:
+                skill = raw.removeprefix("ours:")
+                digest = ours_hashes.get(skill)
+                if digest is None:
+                    errors.append(f"{raw}: unknown skill or principle")
+                    continue
+                rows.append((f"ours:{skill}", digest))
+        if errors:
+            for msg in errors:
+                print(f"error: {msg}", file=sys.stderr)
+            return 1
+        for key, digest in rows:
+            print(f"{key}: {digest}")
+        return 0
+
+    traits, load_errors = load_traits(cfg)
+    if load_errors:
+        for msg in load_errors:
+            print(f"error: {msg}", file=sys.stderr)
+        return 1
+    stale: list[tuple[str, str]] = []
+    missing_errors: list[str] = []
+    for key, entry in traits.items():
+        if not isinstance(entry, OursTraitEntry):
+            continue
+        if key.startswith("doc:"):
+            rel = key.removeprefix("doc:")
+            if doc_holder_kind(cfg, rel) not in ("agents", "project-document"):
+                missing_errors.append(
+                    f"traits/ours.yaml: {key}: invalid doc: key (expected AGENTS.md or .repo-context/<file>)"
+                )
+                continue
+            path = cfg.repo_root / rel
+            if not path.is_file():
+                missing_errors.append(f"traits/ours.yaml: {key}: no such file")
+                continue
+            current = _doc_tree_hash(rel, path.read_bytes())
+        else:
+            skill = key.removeprefix("ours:")
+            current = ours_hashes.get(skill, "")
+            if not current:
+                missing_errors.append(
+                    f"traits/ours.yaml: {key}: unresolved skill or principle"
+                )
+                continue
+        if current != entry.tree_hash:
+            stale.append((key, current))
+    if missing_errors:
+        for msg in missing_errors:
+            print(f"error: {msg}", file=sys.stderr)
+        return 1
+    if not stale:
+        print("all tree_hash entries in traits/ours.yaml are current")
+        return 0
+    for key, digest in stale:
+        print(f"{key}: {digest}")
+    return 0
+
+
 def cmd_viewer(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     """Write the self-contained registry viewer page (untracked; `build` and
     `check` never read it)."""
@@ -851,6 +943,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_overlap.add_argument("unit", help="a skill, a playbook's name or a doc: key")
     p_overlap.set_defaults(func=cmd_overlap)
+
+    p_hash = sub.add_parser(
+        "hash",
+        help="print current tree_hash for named units, or stale entries in traits/ours.yaml",
+    )
+    p_hash.add_argument(
+        "units",
+        nargs="*",
+        help="optional skill, principle, ours:<name> or doc:<path> keys",
+    )
+    p_hash.set_defaults(func=cmd_hash)
 
     p_steps = sub.add_parser("steps", help="a playbook's step changes")
     steps_sub = p_steps.add_subparsers(dest="steps_command", required=True)
