@@ -20,7 +20,7 @@ commit; they install the plugin only to run `adopt`, `update` or `doctor`.
 |---|---|
 | `coding-ritual` (this repo, the workshop) | the canonical `.agents/skills` with its Claude view, `.claude/hooks`, `.codex/`, `.repo-context/` (incl. `harness-settings.txt`: `upstream`, `repo-owned` units that never ship) |
 | `mvp-harness/plugins/mvp-plugin/` | the build artifact: `skills/{adopt,update,doctor}`, `template/` payload (`agents/skills/` 62 skills, `claude/`, `codex/`, `CLAUDE.md`, `AGENTS.md`), `scripts/` |
-| an adopted repo | `.agents/skills/*` + the Claude view of `skill-layout.txt`, `.claude/{hooks,settings.json}`, `CLAUDE.md`, `AGENTS.md`, `.codex/{config.toml,hooks*,rules/default.rules}`, `.repo-context/*`, `.beads/`, `.agents/plugins/marketplace.json`, records `.harness-manifest.txt` and `.harness-wiring.txt` |
+| an adopted repo | `.agents/skills/*` + the Claude view of `skill-layout.txt`, `.claude/{hooks,settings.json}`, `CLAUDE.md`, `AGENTS.md`, `.codex/{config.toml,hooks*,rules/default.rules}`, `.repo-context/*` (including `harness-manifest.txt` and `harness-wiring.txt`), `.beads/`, `.agents/plugins/marketplace.json` |
 
 No `.claude/agents`, `.codex/agents`, `.claude/rules`, `.claude/project`, `.codex/project`
 or `.codex/rules/{core,python}` in an adopted repo: the installer creates none of them,
@@ -78,9 +78,9 @@ fails `skill-catalog.py --check`), so neither tool auto-triggers them.
      untouched ones are retired through the stamp.
    - Each other `.claude/skills/<n>` moves into `.agents/skills` and is listed
      `repo-owned` in `.repo-context/harness-settings.txt`.
-   - Lays the payload with a three-way merge (base = `.harness-manifest.txt`); a file
+   - Lays the payload with a three-way merge (base = `.repo-context/harness-manifest.txt`); a file
      changed locally and upstream keeps the local copy and gets `<file>.template-new`
-     plus a report line. Units in `.harness-retired.txt` are never laid or retired.
+     plus a report line. Units in `.repo-context/harness-retired.txt` are never laid or retired.
    - Writes stubs only when absent (`install-harness.sh --list-stubs` prints them): the
      overlay, `GLOSSARY.md`, `coding-style.md` (from `overrides/python`) and
      `harness-settings.txt` (`upstream` from `publish-info.txt`) in `.repo-context/`;
@@ -90,7 +90,7 @@ fails `skill-catalog.py --check`), so neither tool auto-triggers them.
      the new manifest, and builds the Claude view of `scripts/skill-layout.txt`.
    - Records each link, the marketplace file and the `.gitignore` block it created
      (never one that was already there) in
-     `.harness-wiring.txt` (`link <path> <target>`, `created <path> <sha256>`,
+     `.repo-context/harness-wiring.txt` (`link <path> <target>`, `created <path> <sha256>`,
      `gitignore-block - <fingerprint>`). Each hook entry and key it adds to
      `.claude/settings.json` or `.codex/hooks.json` gets a `settings-hook` or
      `settings-key` row (`<file> <event> <command>` or `<file> <key>`, then a
@@ -131,7 +131,7 @@ fails `skill-catalog.py --check`), so neither tool auto-triggers them.
 
 Never overwritten by update: `.repo-context/*`, `.agents/skills/mvp-mode/routes.md`
 (repo routes and `Replaces <old> with <new>` lines, read by the shipped router),
-`.harness-retired.txt`.
+`.repo-context/harness-retired.txt`.
 
 ## 5. Plugin directory structure
 
@@ -207,7 +207,7 @@ A repo without `.github/workflows/bead-reference-check.yml` is not incomplete. I
   one with no valid row fails; every stamped file by hash: missing fails, edited is listed, a tombstoned unit is
   reported retired; every `.template-new` under `.agents`, `.claude`, `.codex` (and beside the
   root `AGENTS.md`/`CLAUDE.md`) is listed once, also after a release retired its entry; a
-  linked `.harness-retired.txt` fails, unread;
+  linked `.repo-context/harness-retired.txt` fails, unread;
 - a `repo-owned` unit that collides with a stamped one, an unstamped skill that declares a
   stamped skill's `name:`, and a Claude view that differs from `skill-layout.txt` (or
   dangles), fail; a linked `.repo-context/harness-settings.txt` fails, unread, and no
