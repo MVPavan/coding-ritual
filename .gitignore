@@ -10,7 +10,7 @@
 
 **/scratchpad/*
 
-# Run ledger: the database is per machine, the export is tracked
+# Retired workflow-interpreter local ledger sidecars (older checkouts)
 .wf/ledger.db*
 
 # Beads / Dolt files (added by bd init)
@@ -34,5 +34,8 @@ harness_lifecycle/fable_analysis/tools/scratch/
 # bd 1.3.0 lock files (never delete while bd runs)
 *.gate.lock*
 
-# delegation skill: the owner's roster and generated model lists stay local
-.delegation/
+# delegation skill: the roster and named councils are committed; their
+# per-machine overrides and the generated model lists stay local
+.delegation/roster.local.toml
+.delegation/councils.local.toml
+.delegation/models/

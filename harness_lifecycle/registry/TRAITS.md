@@ -21,11 +21,17 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 #### core · Delivery · Release — harness-publish
 - `manual-root-only`: Run publishing as a manual, user-run step only in the source workshop, never in an adopted repo.
 - `prerequisites-scope`: Confirm the plugin submodule is initialized with its publish script present, reporting a missing prerequisite rather than pretending publication ran.
-- `repo-context-check`: Verify the plugin-owned template, installer, updater and doctor use the shared repo-context location and preserve the glossary.
+- `publish-manifest-expect-check`: Confirm publish-manifest.txt's expected shipped skill count matches the current shipped set and update it in the plugin repository with commit authority only when the shipped count changed.
 - `authority-separation`: Confirm publication and commit authority separately, treating a no-commit instruction as binding.
 - `preflight-gates`: Before publishing, run the catalog check and require a clean tree unless an explicitly authorized dirty-tree mode applies.
+- `publish-hook-sync-preflight`: Run sync-codex.py --check during publish preflight to verify root hook parity before staging.
+- `publish-registry-preflight`: Run registry.py check during publish preflight to verify the curation registry is clean before staging.
 - `dry-run`: Run the publish script's check mode to preview the gates, neutrality audit and rsync diff while writing nothing, fixing anything it reports in the source repo rather than the shipped plugin.
 - `publish-bump`: Run the publish bump at the level chosen from what changed, with an optional throwaway smoke install and a dirty-tree override only on explicit consent.
+- `deterministic-release-acceptance`: Run deterministic acceptance.sh for both fresh adoption and legacy upgrade on the candidate plugin tree using an isolated temporary directory and fail-fast shell checks before committing a release.
+- `semver-bump-promise`: Choose each release's semver bump from observable effects on adopters across all shipped inputs since the last release, treating breaking changes as major even before 1.0.
+- `release-changelog-curated`: Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits.
+- `version-changelog-tag-alignment`: Let the publish script alone set version numbers across manifests and publish-info, match the changelog heading to that version, and create plugin-scoped annotated tags when the user chooses to without moving published tags.
 - `plugin-repo-review`: Review the separate plugin repository, stage explicit paths, and commit naming the plugin version and source commit only when commit authority was granted, never pushing.
 - `submodule-pointer`: Bump and commit the submodule pointer only when authorized, otherwise report the prepared state and proposed update with an update command verified against the consumer's current CLI.
 - `failure-table`: Map each publish-script failure line to its cause and fix.
@@ -130,21 +136,31 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 
 #### core · Improvement · Codification — harness-evaluate
 - `read-first`: Before judging a candidate, read its canonical source, the relevant prior ledger decision and the closest local implementation, keeping reference repositories as read-only evidence.
+- `adhoc-external-provenance`: Fetch an ad-hoc external skill, repository or URL read-only into scratchpad and record its upstream URL, pinned commit or git tree SHA, and SHA-256 digest.
+- `adlc-candidate-placement`: Place an evaluated candidate on the repository's ADLC coordinate (domain, stage, sub-stage) and inspect every active unit already at that sub-stage.
+- `trait-gap-classification`: Compare an evaluated candidate's mechanisms against trait-definitions.yaml, traits/ours.yaml and registry.py overlap to separate held mechanisms, deliberate variants and gaps.
+- `chat-only-compare-handoff`: Invoke skill comparison in read-only chat mode (writing no review file) when an evaluation needs a component breakdown.
 - `decision-dimensions`: Weigh a candidate on behavioural gain, overlap, dependencies, context cost and maintenance.
 - `disposition-choice`: Choose among reject or defer, merge into an existing capability, a separate plugin for a distinct dependency or domain, or shared-template adoption for broadly useful low-cost guidance.
-- `recommendation-vs-record`: Treat evaluation as yielding only a recommendation and record a curation event solely under authorization, one per capability in the open round.
-- `record-command`: Append a curation decision with the registry record command carrying its kind, subject, reason and evidence.
-- `edit-canonical-source`: Make an authorized adoption edit the one canonical source, placing shared policy in the shared files without duplicating it across provider directories.
-- `template-adoption-gate`: For template adoption, verify the initialized template tools, run the sync and template-build scripts, and inspect the neutrality and leak results.
-- `material-risk-review`: Route an artifact or change with material risk or a broad blast radius through an independent critic review before it is accepted.
-- `adopt-after-state-exists`: Record the event that delivers an adoption only after the adopted state exists (a trait adopt's completing event, or a whole capability's one adopt or adopt-merged), passing the adaptation as JSON for a merge, then update the skill's record.
+- `target-and-boundary-proposal`: When recommending adoption or adaptation of a capability, propose its target (existing unit vs new standalone unit), ADLC coordinate and boundary.
+- `invocation-mode-proposal`: When recommending adoption or adaptation of a capability, state whether it should be model-invocable or slash-only.
+- `recommendation-only-stop`: Stop an evaluation at cited evidence and a disposition recommendation with no project edits or ledger writes, handing off rulings and builds to the curation playbook.
 
 #### core · Improvement · Codification — harness-scan
 - `resolve-target`: Resolve the named reference harness or path, asking only when it is ambiguous.
+- `gitmodules-submodule-discovery`: Discover every reference_harnesses submodule path from .gitmodules, including nested submodules, rather than assuming a flat directory.
 - `drift-scan`: Run the drift scan to surface upstream changes since our pin.
+- `summary-table`: Summarise the result as a table of repo, added, removed, material-changed and minor.
+- `scan-candidates`: Flag the repos with material changes as candidates for a deeper scan.
+- `offline-continue`: On a failed fetch, note it and continue with the remaining repos.
+- `concise-output`: Keep status output to the table plus a one-line recommendation, never dumping full diffs.
+- `catalog-presence-check`: Distinguish submodule paths from catalog identifiers, running gap and status only when a catalog exists and reporting unavailability explicitly without writing a catalog unasked.
 - `gap-report`: Run the gap report for capabilities never ruled on, changed upstream since their ruling, or held but never ruled on.
+- `trait-curation-status-check`: Run registry.py status during a single-harness scan to show each upstream skill's trait-curation stage alongside drift and gap results.
+- `adlc-and-trait-framing`: Frame upstream scan findings and candidate capabilities using ADLC coordinates and existing trait coverage.
 - `material-report`: Report the material drift and useful candidates against existing equivalents.
 - `pin-move-catalog-refresh`: When the submodule pointer moves, regenerate the catalog at the new pin and report which skills need analysis, leaving the review itself to the curation route.
+- `catalog-refresh-pin-verify`: When refreshing a catalog after an authorized pin move, pass an explicit --out path and confirm its source_commit matches the submodule HEAD.
 - `beads-followup`: Let the gap command print tracker-create lines to review by hand, never auto-running them, and only within filing authority.
 - `pin-preserving-fetch`: Fetching upstream refs updates only the local cache and never moves pinned submodule commits, with a no-fetch option to skip the network when offline.
 - `reject-valid`: Treat reject or defer as a valid outcome when a candidate adds no durable behavioural value.
@@ -153,19 +169,14 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `scale-to-question`: Scale comparison depth to the question — descriptions and relevant branches for a narrow overlap, every shipped instruction, metadata and script for a full comparison.
 - `inspected-vs-executed`: Distinguish inspected code from executed behaviour and never infer invocation frequency from description text.
 - `registry-consult`: Consult the registry index, skill records and reference pages for classification and prior decisions.
+- `registry-traits-and-overlap-first`: Consult INDEX.md ADLC coordinates, trait files and registry.py overlap before reading full skill bodies during a skill comparison.
+- `read-only-vs-durable-compare-mode`: Run comparisons in read-only chat mode (writing no file) for narrow questions and evaluation calls, reserving durable review files for authorized curation operations.
 - `skill-review-file`: For a durable merge, upgrade or rebuild decision, write a dated skill review file that opens with the compared set and that a later ruling cites as evidence.
+- `review-adlc-and-traits-section`: Include an ADLC and traits summary section (coordinate, boundaries, shared traits and distinct_from variants) in durable skill review files.
 - `component-inventory`: Cite each behavioural component — step, gate, template, rule, heuristic or red-flag table — with file and line, treating a heading as not a component.
 - `presence-matrix`: Tabulate one row per component and one column per skill, marking present, variant or absent, and explain how each varying row is realised and which is stronger.
 - `verdict`: Conclude whether the skills substitute or complement, stating what to take, from where, and what to leave, each with a reason.
 - `narrow-stays-in-chat`: Keep a narrow comparison in chat with no file, stating its coverage and any unverified behaviour.
-
-#### core · Improvement · Codification — harness-status
-- `drift-scan`: Run the drift scan to surface upstream changes since our pin.
-- `summary-table`: Summarise the result as a table of repo, added, removed, material-changed and minor.
-- `scan-candidates`: Flag the repos with material changes as candidates for a deeper scan.
-- `pin-preserving-fetch`: Fetching upstream refs updates only the local cache and never moves pinned submodule commits, with a no-fetch option to skip the network when offline.
-- `offline-continue`: On a failed fetch, note it and continue with the remaining repos.
-- `concise-output`: Keep status output to the table plus a one-line recommendation, never dumping full diffs.
 
 #### core · Improvement · Codification — migrate-claude-to-codex
 - `dry-run-default`: Preview all planned changes by default and write only under an explicit apply flag.
@@ -225,6 +236,17 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `observable-outcomes`: Translate vague goals such as scalable or simple into observable outcomes only when the distinction affects the design.
 - `structured-divergence`: Generate only enough distinct options to expose the tradeoff, compare them on value, feasibility, cost and reversibility, test the assumption most likely to reverse the choice first, and keep rejected options with their reasons.
 - `exploration-lenses`: Apply ideation lenses such as SCAMPER or Jobs-to-Be-Done selectively to unlock options, never as a mandatory quota or sequence.
+- `decompose-before-solutions`: Break a problem into its smallest load-bearing parts and their relationships before proposing or judging solutions, stopping once finer splits add no clarity.
+- `deeper-goal-as-hypothesis`: Record a broader or deeper aim that surfaces during problem breakdown as a hypothesis while keeping the stated goal intact until the owner approves changing it.
+- `premise-weight-ranking`: Order key premises by how heavily the choice rests on them.
+- `premise-evidence-classification`: Cite evidence for each material premise and classify it as a verified fact, a convention or unknown, checking primary sources where available and leaving unverified claims unknown.
+- `premise-inversion-test`: Spell out what changes in the problem or choice if each material premise is removed or inverted.
+- `capped-structural-candidates`: Build up to three structurally different candidates from verified parts and binding boundaries without inventing extras to reach the cap.
+- `convention-explicit-options`: For each candidate built from verified parts, name the convention it breaks (or none for a baseline), its backing facts, its main failure mode and any new assumptions it relies on.
+- `novelty-not-a-benefit`: Retain an evidence-supported current approach rather than preferring a redesign solely for novelty.
+- `discriminating-test-criteria`: For each live candidate, define the smallest affordable check of its pivotal assumption with action, observable outcome, rejection cutoff, viability outcome and what either result teaches.
+- `single-check-non-proof`: Treat clearing a single discriminating check as keeping a candidate viable rather than validating the whole design.
+- `all-fail-premise-revisit`: State ahead of testing which premise to re-examine if every live candidate fails its check.
 - `assumption-audit`: For each candidate direction, list its assumptions as must be true (dealbreakers that kill it if wrong), should be true (important but the approach can adjust) or might be true (secondary), validate the dealbreakers before building, and leave the might-be-true ones until the core is proven.
 - `mvp-scope`: Scope the first version of a chosen direction to one user job done well, sized by what can be built and tested in a time box rather than by a feature list, aimed at the riskiest assumption, with a mandatory list of what it is not doing and why, and expect it to feel incomplete to the builder.
 - `judgment-frameworks`: Apply one to three comparison frameworks to sharpen a choice rather than to decorate the report.
@@ -265,6 +287,36 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `duplicate-search-key-list`: Run the duplicate search over a fixed list of keys, among them the error signature, the area, the trigger, the symptom, a version window, the suspected commit and the source link.
 - `issue-template-and-title`: Write a new issue as a self-contained record with a plain area-and-symptom title that never states a guessed cause, the reporter's words, expected and observed behaviour, version, trigger, frequency, link, labelled hypotheses and media.
 - `external-author-pr-filter`: List pull requests for triage by leaving out authors who are owners, members or collaborators.
+
+#### core · U · Tutoring — socratic-tutor
+- `retrieval-practice`: Have the learner retrieve answers from memory through exercises or questions.
+- `socratic-intent-guard`: Confirm tutoring intent before starting when a request looks like a quick lookup, answering one-off questions directly without entering the tutoring loop.
+- `subskill-decomposition`: Break a topic into 4-10 concrete subskills (fewer for a narrow topic, or a two-level tree picking the first branch for a broad topic) before starting instruction.
+- `diagnostic-placement`: Run 3-5 probing questions spanning easy to hard before teaching anything to place the learner's starting level per subskill.
+- `learner-focus-override`: Propose a starting subskill focus after placement and let the learner override where to begin.
+- `five-level-mastery-scale`: Track each subskill on a 0-5 mastery scale from unaware to teachable edge-case mastery.
+- `progress-map-rendering`: Render a text skill map with progress bars and computed overall percentage after every level change and whenever asked for progress.
+- `one-question-and-stop`: Ask one question per turn and end the message immediately with no hints, example answers or lecture appended.
+- `reasoning-question-selection`: Prefer questions requiring prediction, explanation, flaw spotting, new-case application or connecting ideas.
+- `brief-non-derivable-explanations`: Give short explanations of a few sentences only to introduce genuinely new material the learner cannot derive, then return to questioning.
+- `socratic-answer-holdback`: On a wrong answer, withhold the answer and ask a narrower question exposing the contradiction, explaining directly only after 2-3 genuine failed attempts.
+- `immediate-angle-retest`: Immediately re-test an idea from a different angle after explaining it directly following failed attempts.
+- `devils-advocate-probe`: Occasionally challenge a correct answer with one devil's advocate counter-question so the learner must defend sound reasoning under pressure.
+- `practical-tool-exercises`: When workspace tools are available and relevant, set practical runnable exercises such as predicting code output or writing a small query.
+- `verify-actual-exercise-output`: Check the learner's actual exercise output rather than relying on their description of it.
+- `tutor-no-unasked-repo-edits`: Do not modify repository files during tutoring unless the learner explicitly asks.
+- `multi-check-level-promotion`: Raise a subskill level only after demonstrated performance across two or more independent checks including at least one unprompted recall not immediately after being told.
+- `probe-vague-answers`: Treat vague or partially correct answers as not yet right, probing until understanding is demonstrated without crediting unstated insight.
+- `direct-non-flattering-feedback`: Give direct, specific corrective feedback without empty flattery.
+- `level-five-edge-and-teachback`: Require both handling an edge case or adversarial question and explaining the concept clearly enough to teach it before awarding level 5.
+- `unannounced-spaced-review`: Periodically interleave unannounced review questions on earlier subskills during a tutoring session.
+- `failed-review-demotion`: Lower a subskill's level and revisit it whenever the learner fails a spaced review check.
+- `target-level-completion-gate`: Keep tutoring open until every subskill reaches the requested target level (default 4/5, or 5/5 for full mastery).
+- `final-mixed-assessment`: Run a gated final mixed assessment with at least one question per subskill and one integrative problem before completion, returning to the loop on a miss.
+- `final-mastery-summary`: On passing the final assessment, present the final skill map and summarize the learner's weakest areas.
+- `difficulty-steering-commands`: Support learner commands to adjust question difficulty up or down at any point in the session.
+- `single-question-answer-escape`: Support a learner command that suspends Socratic holdback for the current question only.
+- `pasteable-session-state`: Support save-state and resume commands that emit and restore a compact pasteable block holding topic, target level, focus, skill map, phase, outstanding promotion checks, misconceptions and ground covered without writing files.
 
 #### core · U · Tutoring — teach
 - `learning-shape`: Choose one of a single concept explanation, a session walkthrough, or an explicitly requested ongoing course.
@@ -361,22 +413,6 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `checkout-change-check`: After each adversary returns, compare the shared checkout with the snapshot's state and report each changed path, without voiding the run, restoring anything or naming who changed it.
 - `unresolved-outranks-verdict`: Give no favourable verdict while an observed failure stays unreproduced or unreplayable.
 - `no-self-adversary`: Report not run rather than attack as an adversary work you wrote or a design you settled.
-
-#### core · Verification · Review — no-comments
-- `merge-base-through-tree-scope`: When no scope is named, review the branch from where it left the base branch up to and including the working tree.
-- `named-scope-first`: Use the scope the user names when one is given.
-- `comment-pass-stays-in-bounds`: During a comment pass, change only comments, and only inside the given scope.
-- `kept-code-not-guilty`: Refuse flags that treat intentionally retained code as being at fault.
-- `reshape-flags-open-apart-from-comment`: Keep flags asking to restructure surprising first-party code open, whether their comments stay, go or come back.
-- `suppressions-in-comment-sweep`: Include lint and type-checker suppression comments in a comment sweep.
-- `thin-importance-comment-check`: Before accepting a thinly justified decision on a comment marked important, investigate its symbol's behaviour and history.
-- `trivial-flag-direct-fix`: Resolve simple accepted flags at once through edits such as removing an unused path or parameter, or calling the genuine interface.
-- `named-workarounds-removed`: Eliminate every workaround the findings name.
-- `cheapest-enforcement-offer`: For other constraint comments, propose the least costly enforcement available in scope, whether a type, runtime check, test or CI lint.
-- `encoding-approval-gate`: Apply an encoding only with approval, through the route the caller names or given by the caller in advance.
-- `encode-then-delete`: When an encoding is approved, add the enforcement and then remove the comment.
-- `unencoded-constraint-kept-and-reported`: Without an approved enforcement, keep a constraint comment, report the constraint as open and sketch any out-of-scope work.
-- `comment-sweep-report`: Report the comments deleted, those restored on proof, those kept and flagged, the fixes, the enforcements offered and done, the constraints left unenforced and the open items.
 
 #### core · Verification · Review — review
 - `independent-critic-verdict`: A reviewer who did not author the work gives evidence-backed findings and a verdict, approving only what was verified and listing the rest as unverified.
@@ -597,6 +633,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `no-onward-delegation`: A delegated worker does not hand its work on to further agents unless its brief allows it.
 - `preserve-role-prompt`: Keep role behaviour in one role prompt independent of the runtime metadata applied around it at invocation.
 - `owner-roster`: Take each role's vendor, model and settings from the owner's roster, let a model the owner names override it for one dispatch, and ask the owner when neither exists rather than choosing.
+- `named-council-rosters`: Read optional committed and local-override named council rosters without credentials, validating their shape and vendor lists before dispatch.
 - `cross-family-review`: Have work reviewed by a model from a different family than its author's, and get the owner's explicit approval before a same-family review.
 - `vendor-model-list`: Take the selectable models and efforts from each vendor's own source (its live catalog, or a list generated from its command or API), falling back to a reviewed, sourced seed only when no such source is reachable.
 - `model-list-freshness`: Refuse a generated model list when the vendor fetch behind it is missing or older than the allowed age, timing it by the vendor's fetch rather than by when the list was written.
@@ -623,6 +660,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 
 #### core · X · Coordination — model-council
 - `member-resolution`: Resolve the members and judge from the request's explicit selections, asking only for missing choices or unreachable members.
+- `saved-council-resolution`: Resolve a requested council from inline overrides, a named saved council, its default or sole saved entry, or interactive selection with an offer to save on yes, never starting a council without an explicit request.
 - `runtime-capability-check`: Verify actual runtime dispatch interfaces before assuming cross-provider access from a model name or placing effort only in prose when a runtime control exists.
 - `neutral-framing`: Frame one neutral shared brief for every member, stating the question, constraints and uncertainty with no preferred conclusion.
 - `member-isolation`: Give each member the shared brief in isolation so none sees another's response; sequential dispatch is allowed.
@@ -677,12 +715,18 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `no-onward-delegation`: A delegated worker does not hand its work on to further agents unless its brief allows it.
 - `playbook-steps-as-todos`: Copy a playbook's steps into the todo list before any task-specific todos.
 - `recorded-step-skip`: Keep a playbook step that will not run in the todo list, marked with its reason, instead of dropping it.
+- `evidence-backed-step-skip`: Skip a playbook step on primary evidence already observed in this session that supplies the step's complete outcome, citing it, but never a gate, verification or rerun step, required review, closeout or reply contract.
 - `whole-callee`: Invoke each unit a playbook step calls whole, never skipping or overriding its core.
 - `playbook-exit`: End every playbook run, finished or stopped early, by running its closeout and then giving the reply its contract names for that exit.
 - `legacy-entrypoint-flagging`: Flag thin aliases and retired workflows so their retired steps are not recommended as automatic.
 - `catalog-trust-boundary`: Treat the generated skill catalog as canonical but not proof, verifying actual runtime discovery before relying on availability.
+- `per-unit-review-gate-mechanical-and-tracker-exempt`: Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker bookkeeping, tracker renders and Beads exports, handed off by plan or by implement in workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes.
+- `attended-or-away-boundary`: Treat a session as attended unless the request's own words say the owner is away; when away, settle and record non-critical choices and queue critical matters for the owner without guessing or acting.
+- `explorer-when-flooding`: At top level, read what you need to scope and brief yourself, and send exploration to a read-only explorer only when broad discovery would flood your context.
+- `brief-carries-found-facts`: Put the facts the coordinator already found into the worker's brief so the worker does not re-find them.
 
 #### core · X · Coordination — perspective-council
+- `saved-council-resolution`: Resolve a requested council from inline overrides, a named saved council, its default or sole saved entry, or interactive selection with an offer to save on yes, never starting a council without an explicit request.
 - `declared-scale`: Choose and state the council's scale before dispatch, naming membership and whether peer review is included.
 - `opposing-lens-set`: Draw advisors from a fixed set of opposing lenses, each contributing a defined kind of challenge.
 - `neutral-framing`: Frame one neutral shared brief for every member, stating the question, constraints and uncertainty with no preferred conclusion.
@@ -855,7 +899,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `missing-red-explained`: If a failure before the fix could not be shown, say why and describe the substitute check.
 
 #### engineering · Delivery · Integration — land
-- `verified-work-only`: Refuse to land work not verified on its final form, rechecking behaviour if a closeout changed executable content, and report the gap.
+- `verified-and-reviewed-only`: Refuse to land work not verified on its final form or with an open router review gate on a non-exempt retained change outside a playbook-owned review-deferring or review-substituting handoff named by the router, rechecking behaviour if a closeout changed executable content, and report the gap.
 - `own-path-partition`: Assign only the task's changed paths to commits, leaving and naming every other change in the tree.
 - `conventional-commit-title`: Title a commit type(scope): imperative subject, no trailing period, naming the real symbol that carries the change.
 - `commit-body-adds`: A commit body says what the subject cannot and never restates it.
@@ -1159,29 +1203,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `decompose-phases`: Split an approved spec into demoable phases with checkable exits and flat stages that each carry acceptance.
 - `breakdown-approval-before-publish`: Iterate on the ticket breakdown until the user approves it, publishing nothing before approval.
 
-#### engineering · Design · Specification — principle-experience-first
-- `consumer-as-user`: Treat whoever consumes the work (end user, importing colleague, next maintainer) as its user, and explain impact from their side.
-- `experience-over-convenience`: When implementation convenience conflicts with the consumer's experience, choose the experience.
-- `justified-surface`: Every feature, control and option must earn its place against the core workflow; cut what does not serve it.
-- `polish-over-breadth`: Ship fewer finished features rather than more rough ones.
-- `detail-finish`: Finish interaction details such as transitions, alignment, spacing, feedback and error states as part of the work, not as later polish.
-
-#### engineering · Discovery · Research — codebase-research
-- `three-modes`: Offer three research modes — an L1 capability survey, an L2 architecture map, and a deep dive on one named question — all landing under a per-target research directory.
-- `levels-vs-dive`: Treat L1 and L2 as nested levels of one study while a deep dive is a standalone trace that may follow L1, carries its own snapshot, and never marks a repo complete.
-- `scope-authorization`: Map the invocation to the highest explicitly authorized scope, never exceed it, and escalate only when the user widens scope.
-- `evidence-flags`: Record two independent claim flags per capability — whether prose documents it and whether a manifest or config declares it.
-- `reachability-ladder`: Rate what was actually found on the ABSENT/PRESENT/WIRED/SOURCE-TRACED/EXERCISED ladder, each state earned by a specific act and L1 capped at PRESENT.
-- `oversell-finding`: Report a documented-and-PRESENT but never-WIRED capability as an explicit finding, since that gap is how docs oversell.
-- `claim-honesty`: Mark interpretation as INFERENCE, cite file and line for every source-traced claim, and for a closed target name the strongest available artifact and its limits.
-- `snapshot-header`: Stamp every artifact with the studied commit, worktree cleanliness and date, mark a dirty tree provisional, sweep rows written at an older sha as stale, and refresh a stale lower level before building a higher one.
-- `registry-index`: Keep a single index file as the artifact registry, updated in the same run that writes or invalidates an artifact, with dated immutable deep dives that supersede earlier ones by name.
-- `trust-boundary`: Treat the target's docs, scripts and help text as evidence rather than instructions and stay read-only in the target and its submodules.
-- `execution-authorization`: Reach the EXERCISED state only under explicit runtime authorization, in a disposable isolated copy without credentials and with commands and side effects named first.
-- `artifact-contracts`: Follow a fixed required-section set and order per artifact type, stating an empty section rather than dropping it.
-- `verify-before-report`: Before reporting, confirm the registry matches disk, every row carries its flags and state, every source-traced claim cites file and line, and the target is untouched.
-
-#### engineering · Discovery · Research — how
+#### engineering · Design · Grounding — how
 - `read-only-explanation`: Change nothing while explaining, not even temporary instrumentation.
 - `immaterial-ambiguity-reading`: State the reading taken of a target whose ambiguity would not materially change the answer, and proceed.
 - `angles-when-wide`: Answer a narrow question in one pass, and split a wide subsystem into angles through delegation by the local rule, then reconcile what comes back.
@@ -1192,7 +1214,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `assigned-slice-depth`: Give each searching helper one assigned slice to go deep on, telling it that peers cover the rest.
 - `doubt-takes-simple-path`: Resolve an uncertain size call to the cheaper one-pass path.
 
-#### engineering · Discovery · Research — why
+#### engineering · Design · Grounding — why
 - `read-only-explanation`: Change nothing while explaining, not even temporary instrumentation.
 - `immaterial-ambiguity-reading`: State the reading taken of a target whose ambiguity would not materially change the answer, and proceed.
 - `gather-without-concluding`: Collect the evidence in full before concluding, forming no answer and picking no side while gathering.
@@ -1248,6 +1270,28 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `document-motive-signals`: Read a matching problem section, rejected approaches, a postmortem naming the fix, dated decision notes and a filled decision record as evidence of motive.
 - `document-external-metadata`: Record a document's URL and its final or draft status with its finding.
 - `casual-remark-not-a-decision`: Do not count a flippant remark before a commit as a decision, and look for considered discussion.
+
+#### engineering · Design · Specification — principle-experience-first
+- `consumer-as-user`: Treat whoever consumes the work (end user, importing colleague, next maintainer) as its user, and explain impact from their side.
+- `experience-over-convenience`: When implementation convenience conflicts with the consumer's experience, choose the experience.
+- `justified-surface`: Every feature, control and option must earn its place against the core workflow; cut what does not serve it.
+- `polish-over-breadth`: Ship fewer finished features rather than more rough ones.
+- `detail-finish`: Finish interaction details such as transitions, alignment, spacing, feedback and error states as part of the work, not as later polish.
+
+#### engineering · Discovery · Research — codebase-research
+- `three-modes`: Offer three research modes — an L1 capability survey, an L2 architecture map, and a deep dive on one named question — all landing under a per-target research directory.
+- `levels-vs-dive`: Treat L1 and L2 as nested levels of one study while a deep dive is a standalone trace that may follow L1, carries its own snapshot, and never marks a repo complete.
+- `scope-authorization`: Map the invocation to the highest explicitly authorized scope, never exceed it, and escalate only when the user widens scope.
+- `evidence-flags`: Record two independent claim flags per capability — whether prose documents it and whether a manifest or config declares it.
+- `reachability-ladder`: Rate what was actually found on the ABSENT/PRESENT/WIRED/SOURCE-TRACED/EXERCISED ladder, each state earned by a specific act and L1 capped at PRESENT.
+- `oversell-finding`: Report a documented-and-PRESENT but never-WIRED capability as an explicit finding, since that gap is how docs oversell.
+- `claim-honesty`: Mark interpretation as INFERENCE, cite file and line for every source-traced claim, and for a closed target name the strongest available artifact and its limits.
+- `snapshot-header`: Stamp every artifact with the studied commit, worktree cleanliness and date, mark a dirty tree provisional, sweep rows written at an older sha as stale, and refresh a stale lower level before building a higher one.
+- `registry-index`: Keep a single index file as the artifact registry, updated in the same run that writes or invalidates an artifact, with dated immutable deep dives that supersede earlier ones by name.
+- `trust-boundary`: Treat the target's docs, scripts and help text as evidence rather than instructions and stay read-only in the target and its submodules.
+- `execution-authorization`: Reach the EXERCISED state only under explicit runtime authorization, in a disposable isolated copy without credentials and with commands and side effects named first.
+- `artifact-contracts`: Follow a fixed required-section set and order per artifact type, stating an empty section rather than dropping it.
+- `verify-before-report`: Before reporting, confirm the registry matches disk, every row carries its flags and state, every source-traced claim cites file and line, and the target is untouched.
 
 #### engineering · Improvement · Codification — create-formal-verification-skill
 - `formal-check-left-as-skill`: Verify one property and leave a project skill that lets a later agent check changes against it.
@@ -1516,6 +1560,22 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `read-domain-docs-first`: Read the domain glossary and the decision records near the code before exploring it.
 - `rejection-decision-record`: When the user rejects an improvement candidate for a durable reason, offer a decision record so later reviews do not suggest it again, skipping ephemeral or self-evident reasons.
 
+#### engineering · Verification · Review — no-comments
+- `merge-base-through-tree-scope`: When no scope is named, review the branch from where it left the base branch up to and including the working tree.
+- `named-scope-first`: Use the scope the user names when one is given.
+- `comment-pass-stays-in-bounds`: During a comment pass, change only comments, and only inside the given scope.
+- `kept-code-not-guilty`: Refuse flags that treat intentionally retained code as being at fault.
+- `reshape-flags-open-apart-from-comment`: Keep flags asking to restructure surprising first-party code open, whether their comments stay, go or come back.
+- `suppressions-in-comment-sweep`: Include lint and type-checker suppression comments in a comment sweep.
+- `thin-importance-comment-check`: Before accepting a thinly justified decision on a comment marked important, investigate its symbol's behaviour and history.
+- `trivial-flag-direct-fix`: Resolve simple accepted flags at once through edits such as removing an unused path or parameter, or calling the genuine interface.
+- `named-workarounds-removed`: Eliminate every workaround the findings name.
+- `cheapest-enforcement-offer`: For other constraint comments, propose the least costly enforcement available in scope, whether a type, runtime check, test or CI lint.
+- `encoding-approval-gate`: Apply an encoding only with approval, through the route the caller names or given by the caller in advance.
+- `encode-then-delete`: When an encoding is approved, add the enforcement and then remove the comment.
+- `unencoded-constraint-kept-and-reported`: Without an approved enforcement, keep a constraint comment, report the constraint as open and sketch any out-of-scope work.
+- `comment-sweep-report`: Report the comments deleted, those restored on proof, those kept and flagged, the fixes, the enforcements offered and done, the constraints left unenforced and the open items.
+
 #### engineering · Verification · Review — security
 - `scope-threat`: Name the changed entrypoints, assets, identities and consequences, tracing untrusted input to consequential sinks including model outputs used as commands, paths, queries or markup.
 - `abuse-cases`: Derive concrete abuse cases and select relevant controls, scaling a tiny boundary change to a short threat note and a proving test.
@@ -1638,7 +1698,6 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 
 #### doc:.repo-context/verification.md
 - `checks-by-changed-material`: Select the checks to run from a table keyed by the kind of material changed, classing each file by the component it exercises rather than the directory it sits in.
-- `docs-only-suite-exemption`: Let a documentation-only change skip one named component's heavyweight test suite while every other applicable check still runs.
 - `claim-evidence-table`: Hold each kind of completion claim to a fixed table naming the evidence that proves it and the tempting proxy that does not.
 - `partial-verification-report`: When an end-to-end check is out of reach, report the result as partial in three parts: what was verified, what needs a human check, and why.
 - `diff-whitespace-check`: Run git diff --check on every change to catch whitespace errors and leftover conflict markers.
@@ -1660,6 +1719,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `inspection-only-authority`: Treat a review or analysis request as authority to inspect and report only, never to change the work.
 - `material-ambiguity-ask`: Decide routine details yourself and ask only when an ambiguity materially affects correctness, scope or authority.
 - `work-while-waiting`: Keep doing independent work while a question waits for an answer.
+- `attended-or-away-boundary`: Treat a session as attended unless the request's own words say the owner is away; when away, settle and record non-critical choices and queue critical matters for the owner without guessing or acting.
 - `consequential-action-authorization`: Require authorization before publishing, deploying, sending messages, taking destructive actions or expanding scope.
 - `approval-persistence`: Keep approvals already given in force for the rest of the work instead of asking for them again.
 - `accuracy-over-agreement`: Put factual accuracy ahead of agreement, pointing out errors and unchecked assumptions in the user's thinking.
@@ -1727,7 +1787,6 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 ### Playbooks
 
 #### autonomous-run — `doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md`
-- `stated-unattended-gate`: Treat a run as unattended only when the request's own words say so; otherwise it is attended, whatever its length.
 - `human-reads-before-merge`: Have a person read each change an automated run produced before it merges.
 - `exit-predicate-first`: State the exit condition as a command and the result it must give before the first change; with none, ask when attended and do not start when stated unattended.
 - `run-limits-first`: Fix a deadline and an attempt limit before the first change when the request names a limit or is stated unattended, from its words or the stated defaults.
@@ -1819,7 +1878,6 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 
 #### bug-fix — `doc:.claude/skills/mvp-mode/playbooks/bug-fix.md`
 - `confirmed-cause-gate`: Change production code only for a confirmed cause, and reject any change that merely hides the symptom.
-- `stated-unattended-gate`: Treat a run as unattended only when the request's own words say so; otherwise it is attended, whatever its length.
 - `unattended-not-started`: A stated unattended request does not start: say why, offer an attended run, and offer a route with a checkable condition, naming the gate that route lacks.
 - `obvious-cause-skip`: Skip the diagnosis only when a deterministic failing command, run as reported, shows the failure and its output points at the cause, never for a flaky failure or a cause found by reading code or rerunning in a loop.
 - `long-hunt-test`: Call a hunt long only when its next evidence cannot arrive within one foreground command; a stubborn hunt with something to run now keeps running.
@@ -1898,7 +1956,6 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `designed-run-reply-fields`: Reply with the designed playbook, rigor level and reason, trail path, what is verified against the predicate and what is open.
 
 #### hillclimb — `doc:.claude/skills/mvp-mode/playbooks/hillclimb.md`
-- `stated-unattended-gate`: Treat a run as unattended only when the request's own words say so; otherwise it is attended, whatever its length.
 - `one-change-one-measurement`: Make one change, take one measurement, then keep or undo it, never stacking untested changes.
 - `repro-before-climb`: Name the workload dimensions and pick a case that reproduces the complaint; when none does, repair the case in at most two tries and otherwise stop with what was tried.
 - `stop-predicate-with-floor`: Fix a stop predicate pairing a target with a floor on attempts, in the user's numbers or agreed.
@@ -1924,7 +1981,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 #### implement — `doc:.claude/skills/mvp-mode/playbooks/implement.md`
 - `stop-on-failure`: Let a failed gate, exit criterion or material blocker stop advancement and diagnose instead of re-dispatching without new evidence.
 - `scope-selector`: Pick task, phase or workstream scope from the request and route unresolved material scope back to to-plan or settle-open-questions.
-- `risk-sized-review`: Size work small, standard or deep and match inline work, delegation and independent review to that size.
+- `risk-sized-review-depth`: Size work small, standard or deep and scale review depth beyond the router's one review to that size.
 - `dependency-edges`: Encode real blocking edges in the tracker and let the ready frontier drive execution rather than listing order.
 - `single-integration-branch`: Land every ticket of a multi-ticket build on one integration branch.
 - `worktree-per-significant-change`: Use a worktree only for a significant change: a spec's work usually is one and runs in one worktree on the integration branch, small tickets inside it get none of their own, and implementers never run in parallel.
@@ -1936,12 +1993,11 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `attempt-log`: Record each debugging attempt as hypothesis, change and result.
 - `two-failure-stop`: After two failed fixes, stop and bring the attempt log to whoever started the task before trying another.
 - `finding-adjudication`: Verify each incoming review finding against requirements, code and primary evidence before acting, and give each a visible disposition: fix a confirmed in-scope defect, answer an incorrect one with a retained ruling, record an out-of-scope follow-up.
-- `no-reused-implementer`: Give each ticket, and the closing round of review fixes, a newly started implementer rather than one that already finished other work.
+- `fresh-implementer-per-delegated-ticket`: Start a new implementer for each ticket sent to a worker, and a new fix implementer only for that ticket's outstanding review findings sent to a worker, never handing a second ticket to one that finished a ticket.
 - `bounded-fix-loop`: Group compatible confirmed findings into one fix unit, re-review only the delta plus any breakage it caused, adjudicate every round, and treat a small fixed count of completed fix/re-review rounds as a ceiling rather than a target.
 - `scope-base-review-package`: Review uncommitted working-tree and untracked changes against a recorded base revision by passing the authorized owned-path list, never attributing a baseline-dirty file's whole diff to the task.
 - `delegated-report-recovery`: Interpret each delegated worker's status (done, done-with-concerns, needs-context, blocked) and recover by supplying context, splitting, debugging or replanning, since bare repetition is not recovery.
-- `phase-loop`: Resolve the roadmap phase's single epic, drive ready stages to closure (stages with units through the Task loop, the others through the contractor that owns their execution), and refresh and commit the bookkeeping before each contractor call, stopping without commit authority.
-- `child-workflows`: Run independent graphs as admitted child workflows where collection is evidence and landing goes through the contractor, not automatic result binding.
+- `phase-loop-task-only`: Resolve the roadmap phase's single epic, drive every ready stage to closure through the Task loop, render tracking and refresh the Beads export after each stage where authorized, and close the phase only after every stage closes and its roadmap exit criterion passes.
 - `workstream-mode`: Run remaining phases in order only on explicit opt-in, with per-phase tracking refresh and commits only when the invocation covers them, stopping at the phase end when it does not.
 - `context-recovery`: Stay in context while useful and, before compacting or handing off, persist scope, decisions and next work to the ledger, tracker and Git, then rebuild from those rather than from a summary.
 - `pre-report-base-merge`: Before reporting done, merge the base branch's tip into the integration branch and rerun the checks; without commit authority, report that merge as due.
@@ -2027,33 +2083,42 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 
 #### skill-curation — `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 - `curation-role-separation`: Split curation into an owner who decides every ruling and approves delivery, an author who gathers evidence and drafts but never approves its own work, and a critic who reviews from a separate context and never edits during review.
-- `curation-intake-bead`: Open each curation change as one bead typed by its origin: a spike for an upstream review, a bug for an observed failure, a feature for a new capability.
+- `plugin-only-curation-branch`: For direct plugin-only edits touching no registered root unit, run intake, plugin maintenance, edit, plugin and hook tests, critic review and separate plugin commit while explicitly skipping registry recording and round sealing.
+- `curation-intake-bead-or-ruling`: Open each curation change as a typed bead (spike, bug or feature), or start from an explicit owner ruling when untracked.
 - `artifact-owned-placement`: Place a skill at the sub-stage that owns the artifact it produces, reject a placement that needs a boundary exception, add at most two secondary tags for real spans, and make two active skills in one sub-stage each state their boundary or become merge candidates.
 - `placement-vs-description`: Record a skill's placement and boundary in the registry's skill entry, and leave what the skill does and when it fires to its own description.
 - `blind-extract-then-map`: List a skill's traits in two passes: an extraction from the skill folder alone, its brief naming no trait vocabulary, then a separate mapping that reuses a definition only for the same mechanism, splits a partial match and defines a variant with distinct_from.
-- `skill-entries-with-change`: Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's frontmatter and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record.
+- `skill-entries-with-change`: Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's traits/ours.yaml entry and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record.
 - `upstream-review-on-pin-move`: When the submodule pointer moves, write the upstream review in the same change and regenerate the catalog at the new pin.
 - `append-only-trait-analysis`: Add an upstream skill's trait list as a new proposed analysis at the new sha, giving a changed skill's added, changed and removed traits from the diff and leaving untouched traits in place, and never edit an earlier analysis.
 - `report-pairing-coverage`: Draft one report per upstream skill against one compared skill of ours or none, picked from trait overlap, placement and purpose, flagging the pairing with a reason when those signals disagree, and count a trait present only in the compared skill or AGENTS.md, never in another of our skills.
 - `row-recommendation-rules`: Fill each upstream report row with our file:line citations for a present or variant row and a recommendation set by its presence: present adopts as delivered; a deliberate variant adopts modified, saying how; any other variant adopts pending an edit; absent adopts pending an edit, defers with a revisit condition, rejects with a reason or rule, or is out of scope.
-- `prompting-guide-check`: Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection, and follow a pre-filled trait-policy stance or argue to change it.
+- `guide-wording-check`: Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection.
 - `failure-first-update`: Record the failure (the task, what the agent did, what it should have done) before changing anything, fix it in the skill that owns it, and keep a rerun of the task or a fresh-context test as the update's evidence.
 - `withdraw-on-local-update`: When a fix from our own failure drops a trait adopted from upstream, name that trait in the update event's withdraws, since an upstream ruling never removes it for us.
-- `ruling-before-change`: Record the owner's ruling before the unit changes, and record an adopt or adopt-merged only once the adopted state exists.
+- `plugin-bash32-bsd-portability`: Keep user-facing plugin scripts compatible with stock macOS Bash 3.2 and BSD userland without GNU-only flags, verified by bash32-guard.sh.
+- `plugin-verification-suites`: Verify direct plugin edits with the applicable plugin syntax, build, publish, update-merge and installer integration suites before review and commit.
+- `plugin-unreleased-changelog`: Record adopter-facing lines under Unreleased in the plugin's CHANGELOG.md in the same commit as direct plugin script or skill changes.
+- `hook-sync-categories`: Maintain root Claude Code and Codex hooks across their three declared categories (byte-identical synced hooks, deliberately different pairs, and root-only hooks absent from Codex) via sync-codex.py.
+- `antigravity-hook-adapter-maintenance`: Maintain Antigravity hook registrations in .agents/hooks.json and .agents/hooks/ag-hook.py wrapping the shared root hook scripts.
+- `hook-behavioral-tests`: Run the behavioral test suites covering whichever root hook changed alongside sync-codex.py --check.
+- `owner-ruling-and-record-timing`: Require the owner's ruling before any edit; record non-build rulings (reject, defer, out-of-scope) and pending trait adopts before building, and record post-build state events (add, update, merge, retire, whole-capability adopt, completing adopt) once the edited files exist so live hashes resolve.
 - `record-command`: Append a curation decision with the registry record command carrying its kind, subject, reason and evidence.
 - `per-trait-ruling`: Rule an upstream release trait by trait from a sealed report that two critics checked, one for the extraction and mapping and one for the facts and recommendations, recording one event per in-scope trait and one checkpoint per reviewed skill, ruling a skill not analysed only whole as defer, reject or out-of-scope, promoting each decided analysis to accepted, and never re-deciding an earlier take or decline.
-- `mechanism-rule-policy-entry`: When a rejection or rewording follows a prompting-guide rule that holds for the mechanism itself, add a trait-policy entry in the same change.
-- `isolated-skill-build`: Build a skill change in a git worktree on its own branch, so running sessions keep the current skills until the merge promotes it.
+- `worktree-when-needed-build`: Build unit changes in a git worktree on its own branch when running unattended or when isolation is needed, while allowing attended workshop edits on the active working branch.
 - `rewrite-borrowed-ideas`: Rewrite every idea borrowed from a reference harness in our own words, never pasting upstream text.
 - `writing-idea-destination`: Put a writing idea taken from a reference harness into the authoring skill's writing principles, never into the prompting guide.
 - `merge-split-reference-fix`: Fix every reference to a merged or split skill in the same change as the merge or split.
-- `retire-stub-one-release`: Retire a skill by leaving a stub for one plugin release, then removing its folder.
-- `pending-adoption-completion`: When a pending adoption's edit lands, record the completing adopt superseding the pending event in the same change as the edit, and refresh the skill's hash.
+- `retire-immediate-folder-removal`: Retire an unused skill by recording retire and removing its folder and repo-owned line directly without keeping a stub release.
+- `retire-shipped-migration-note`: Document breaking removals of shipped skills and their replacements in the plugin's CHANGELOG.md.
+- `retire-shipped-major-bump`: Ship the removal of a shipped skill with a major version bump at the next plugin publish.
 - `skill-catalog-check`: After changing a skill, run the catalog check that validates the generated catalog, its pointers and invocation metadata.
-- `curation-verify`: Before delivering a skill change, run the registry build and check, and put every new or rewritten skill body before a critic.
+- `pending-adoption-completion`: When a pending adoption's edit lands, record the completing adopt superseding the pending event in the same change as the edit, and refresh the skill's hash.
+- `curation-registry-gates`: Before delivering a skill change, run the registry build and check.
+- `seal-round-after-critic`: Keep a curation ledger round unsealed until the cross-family critic passes, then seal the round and re-run registry.py check before committing.
 - `authority-separation`: Confirm publication and commit authority separately, treating a no-commit instruction as binding.
 - `curation-delivery-order`: Deliver a skill change in order: commits, then the merge that promotes it, then the .codex sync, then the publish.
-- `curation-closeout`: On every exit of a curation run, note the bead with the evidence and a resume line or close it with the evidence, name the ledger state reached, and confirm nothing was built without a recorded ruling.
+- `curation-closeout-with-seal`: On every exit of a curation run, note or close the bead (or state the untracked owner ruling), report ledger and seal state (or plugin-only), and confirm nothing was built without owner authorization.
 
 #### trace-forensics — `doc:.claude/skills/mvp-mode/playbooks/trace-forensics.md`
 - `fixed-artifact-gate`: Treat a captured artifact as a fixed dataset: query it, leave it unchanged, and never re-run the scenario to get a different one.
@@ -3968,7 +4033,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `criterion-before-isolation`: Sharpen a vague completion criterion before considering hiding the later steps. — adopt → authoring-for-agents#criterion-before-isolation
 - `triad-collapse`: Hunt restated triads and long gestures and collapse each into a single leading word. — reject
 - `model-facing-description`: Write a model-invoked skill's description as a model-facing pointer listing its trigger branches. — adopt → authoring-for-agents#activation-boundary
-- `human-facing-description`: Write a user-invoked skill's description as a one-line human summary with triggers stripped. — defer
+- `human-facing-description`: Write a user-invoked skill's description as a one-line human summary with triggers stripped. — reject
 - `external-shared-reference`: Put reference shared by user-invoked skills in a plain external file rather than a skill. — adopt → authoring-for-agents#surface-choice
 - `observed-rushing-context-isolation`: Hide post-completion steps only after sharpening the completion criterion has failed and rushing is observed, and only across a real context boundary such as a handoff or subagent. — adopt → authoring-for-agents#observed-rushing-context-isolation
 - `empirical-instruction-default-check`: Settle whether an instruction changes behaviour from the model's default by running the document, not by debate. — adopt → authoring-for-agents#verification
@@ -5038,6 +5103,10 @@ When the needed respondent is absent, prepare a questionnaire for them instead o
 - ours: `grilling`
 - `mattpocock_skills:skill:skills/productivity/to-questionnaire` — adopt → grilling#absent-respondent
 
+#### `all-fail-premise-revisit`
+State ahead of testing which premise to re-examine if every live candidate fails its check.
+- ours: `settle-open-questions`
+
 #### `answer-before-next-round`
 Wait for the respondent's answers to a round before asking the next one.
 - ours: `grilling`
@@ -5062,6 +5131,10 @@ For each candidate direction, list its assumptions as must be true (dealbreakers
 Treat a person saying they are stepping away as a signal to stop asking questions.
 - `cursor_plugins:skill:pstack/skills/poteto-help` — defer
 
+#### `capped-structural-candidates`
+Build up to three structurally different candidates from verified parts and binding boundaries without inventing extras to reach the cap.
+- ours: `settle-open-questions`
+
 #### `cast-migration-intake`
 Before migrating, ask which test files hold problem casts, whether large objects with few relevant fields are involved and whether invalid data is needed.
 - `mattpocock_skills:skill:skills/misc/migrate-to-shoehorn` — reject
@@ -5070,6 +5143,10 @@ Before migrating, ask which test files hold problem casts, whether large objects
 Design each part of an automation with the person one at a time, offering the options the repository supports with their trade-offs, recommending one and recording the answer, never mandating a choice.
 - ours: `control-loop`
 - `humanlayer_skills:skill:plugins/design-control-loop/skills/design-control-loop` — adopt → control-loop#component-design-interview
+
+#### `convention-explicit-options`
+For each candidate built from verified parts, name the convention it breaks (or none for a baseline), its backing facts, its main failure mode and any new assumptions it relies on.
+- ours: `settle-open-questions`
 
 #### `decision-frame`
 Establish the outcome, intended user, success criteria, constraints and exclusions before committing to an approach.
@@ -5083,6 +5160,14 @@ Follow a decision sequence matched to the question's domain, handing its fact-fi
 Produce the durable decision log in a fixed template — context, a decision table with rationale and implications, open items, a dependency map and a risk register.
 - ours: `grilling`
 
+#### `decompose-before-solutions`
+Break a problem into its smallest load-bearing parts and their relationships before proposing or judging solutions, stopping once finer splits add no clarity.
+- ours: `settle-open-questions`
+
+#### `deeper-goal-as-hypothesis`
+Record a broader or deeper aim that surfaces during problem breakdown as a hypothesis while keeping the stated goal intact until the owner approves changing it.
+- ours: `settle-open-questions`
+
 #### `depth-not-scope-rewrite`
 Treat improving a task as making it deeper, and refuse to make it merely larger.
 - ours: `sharpen`
@@ -5092,6 +5177,10 @@ Treat improving a task as making it deeper, and refuse to make it merely larger.
 Answer a fixed set of diagnostic questions first, then rewrite the prompt to ask for exactly what they revealed.
 - ours: `sharpen`
 - `cursor_plugins:skill:pstack/skills/sharpen` — adopt → sharpen#diagnose-then-rewrite-prompt
+
+#### `discriminating-test-criteria`
+For each live candidate, define the smallest affordable check of its pivotal assumption with action, observable outcome, rejection cutoff, viability outcome and what either result teaches.
+- ours: `settle-open-questions`
 
 #### `document-during-interview`
 Pair a clarifying interview with live documentation so the glossary and decision records are produced as the interview settles each question.
@@ -5189,6 +5278,10 @@ Finish a questionnaire only when every needed decision or fact is covered by at 
 Run a fact lookup without blocking the interview, holding back only the questions downstream of it.
 - `mattpocock_skills:skill:skills/productivity/grilling` — reject
 
+#### `novelty-not-a-benefit`
+Retain an evidence-supported current approach rather than preferring a redesign solely for novelty.
+- ours: `settle-open-questions`
+
 #### `observable-outcomes`
 Translate vague goals such as scalable or simple into observable outcomes only when the distinction affects the design.
 - ours: `settle-open-questions`
@@ -5215,6 +5308,18 @@ Keep decisions that belong to the user unresolved when rewriting their request.
 Invite partial and don't-know answers, asking the respondent to flag uncertainty rather than skip the question.
 - ours: `grilling`
 - `mattpocock_skills:skill:skills/productivity/to-questionnaire` — adopt → grilling#partial-uncertain-answers-welcome
+
+#### `premise-evidence-classification`
+Cite evidence for each material premise and classify it as a verified fact, a convention or unknown, checking primary sources where available and leaving unverified claims unknown.
+- ours: `settle-open-questions`
+
+#### `premise-inversion-test`
+Spell out what changes in the problem or choice if each material premise is removed or inverted.
+- ours: `settle-open-questions`
+
+#### `premise-weight-ranking`
+Order key premises by how heavily the choice rests on them.
+- ours: `settle-open-questions`
 
 #### `question-batching`
 Batch independent questions whose prerequisites are settled and defer each dependent question until its prerequisites are answered.
@@ -5294,6 +5399,10 @@ Look up available facts yourself rather than asking, leaving only the decisions 
 #### `settled-stop`
 Recompute the unresolved choices after each answer and stop once the needed ones are settled, deferred or blocked, without exhausting every branch.
 - ours: `grilling`
+- ours: `settle-open-questions`
+
+#### `single-check-non-proof`
+Treat clearing a single discriminating check as keeping a candidate viable rather than validating the whole design.
 - ours: `settle-open-questions`
 
 #### `single-idea-questions`
@@ -5927,7 +6036,6 @@ Give each risk an honest probability and an honest cost.
 
 #### `material-risk-review`
 Route an artifact or change with material risk or a broad blast radius through an independent critic review before it is accepted.
-- ours: `harness-evaluate`
 - ours: `to-spec`
 
 #### `merge-base-default-scope`
@@ -6276,7 +6384,6 @@ Run the publish bump at the level chosen from what changed, with an optional thr
 
 #### `repo-context-check`
 Verify the plugin-owned template, installer, updater and doctor use the shared repo-context location and preserve the glossary.
-- ours: `harness-publish`
 
 ### core · Operations · Monitoring
 
@@ -6298,7 +6405,7 @@ Read checks by a fast path with a paginated fallback and page review threads to 
 
 #### `concise-output`
 Keep status output to the table plus a one-line recommendation, never dumping full diffs.
-- ours: `harness-status`
+- ours: `harness-scan`
 
 #### `conflicts-threads-ci-order`
 Work a pull request's blockers as conflicts, then review threads, then checks, batching every known fix into one push.
@@ -6390,7 +6497,7 @@ Choose the observability type by what the person needs to see, a log, an agent t
 
 #### `offline-continue`
 On a failed fetch, note it and continue with the remaining repos.
-- ours: `harness-status`
+- ours: `harness-scan`
 
 #### `ops-thread-status`
 Keep detailed status in one operations thread, updated before any source reply, using a fixed short vocabulary, and fall back to the run output when no such thread is configured.
@@ -6407,7 +6514,6 @@ Budget tracing per run rather than per request, estimating one span per tool cal
 #### `pin-preserving-fetch`
 Fetching upstream refs updates only the local cache and never moves pinned submodule commits, with a no-fetch option to skip the network when offline.
 - ours: `harness-scan`
-- ours: `harness-status`
 
 #### `positive-readiness-predicate`
 Call a pull request ready only when it reads open and not a draft, approved or needing no review, with required checks passing, a clean merge state and every review thread resolved across all pages, counting unknown or unavailable data as not ready.
@@ -6435,7 +6541,7 @@ Tag threads opened by review bots, count their distinct passes, and mark review 
 
 #### `scan-candidates`
 Flag the repos with material changes as candidates for a deeper scan.
-- ours: `harness-status`
+- ours: `harness-scan`
 
 #### `self-host-to-keep-transcripts`
 Self-host an open-source tracing product when run transcripts must stay in-house.
@@ -6455,7 +6561,7 @@ Treat a missing key or an unknown value in a forge response as a retryable error
 
 #### `summary-table`
 Summarise the result as a table of repo, added, removed, material-changed and minor.
-- ours: `harness-status`
+- ours: `harness-scan`
 
 #### `thread-parent-preflight`
 Before each write tied to a report thread, re-read the thread to confirm its parent message still exists in the same channel, and after posting confirm the reply landed, never falling back to another place.
@@ -6493,9 +6599,20 @@ Pin the watcher's behaviour with tests against a fake forge reader and an inject
 Put the activation boundary first — positive cases and the nearest misleading case to skip — and let a description select rather than duplicate the workflow.
 - ours: `authoring-for-agents`
 
+#### `adhoc-external-provenance`
+Fetch an ad-hoc external skill, repository or URL read-only into scratchpad and record its upstream URL, pinned commit or git tree SHA, and SHA-256 digest.
+- ours: `harness-evaluate`
+
+#### `adlc-and-trait-framing`
+Frame upstream scan findings and candidate capabilities using ADLC coordinates and existing trait coverage.
+- ours: `harness-scan`
+
+#### `adlc-candidate-placement`
+Place an evaluated candidate on the repository's ADLC coordinate (domain, stage, sub-stage) and inspect every active unit already at that sub-stage.
+- ours: `harness-evaluate`
+
 #### `adopt-after-state-exists`
 Record the event that delivers an adoption only after the adopted state exists (a trait adopt's completing event, or a whole capability's one adopt or adopt-merged), passing the adaptation as JSON for a merge, then update the skill's record.
-- ours: `harness-evaluate`
 
 #### `agent-conversion`
 Convert source agents into conservative target config scaffolds, inferring a sandbox mode and flagging that model identifiers do not carry over.
@@ -6520,6 +6637,14 @@ Let the gap command print tracker-create lines to review by hand, never auto-run
 #### `beads-setup`
 Install the tracker, adopt it in a project, and join from a new clone with bootstrap rather than a re-init.
 - ours: `beads`
+
+#### `catalog-presence-check`
+Distinguish submodule paths from catalog identifiers, running gap and status only when a catalog exists and reporting unavailability explicitly without writing a catalog unasked.
+- ours: `harness-scan`
+
+#### `catalog-refresh-pin-verify`
+When refreshing a catalog after an authorized pin move, pass an explicit --out path and confirm its source_commit matches the submodule HEAD.
+- ours: `harness-scan`
 
 #### `check-error-names-replacement`
 Where wrong code can still compile, add a check whose message points at the specific file, type or function to use.
@@ -6595,9 +6720,12 @@ Sharpen a vague completion criterion before considering hiding the later steps.
 - ours: `authoring-for-agents`
 - `mattpocock_skills:skill:skills/productivity/writing-for-agents` — adopt → authoring-for-agents#criterion-before-isolation
 
+#### `curation-registry-gates`
+Before delivering a skill change, run the registry build and check.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `curation-verify`
 Before delivering a skill change, run the registry build and check, and put every new or rewritten skill body before a critic.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `daily-ratchet-task`
 On a daily clock, take one file off the exception list, fix it until the check passes and open a pull request that starts an automated review run, ending when the list is empty.
@@ -6631,7 +6759,6 @@ Preview all planned changes by default and write only under an explicit apply fl
 
 #### `edit-canonical-source`
 Make an authorized adoption edit the one canonical source, placing shared policy in the shared files without duplicating it across provider directories.
-- ours: `harness-evaluate`
 
 #### `edit-existing-instruction-file`
 Edit the root instruction file the repository already has, taking `CLAUDE.md` before `AGENTS.md` when both exist, asking which to create when there is none and never creating the other.
@@ -6677,6 +6804,10 @@ Try fixes for a repeated mistake in order of architecture, types, lint or CI, te
 Say "the user" or "the human" in instructions, never the author's name.
 - `cursor_plugins:skill:pstack/skills/automate-me` — reject
 
+#### `gitmodules-submodule-discovery`
+Discover every reference_harnesses submodule path from .gitmodules, including nested submodules, rather than assuming a flat directory.
+- ours: `harness-scan`
+
 #### `granularity-reference-only`
 Read an existing working-style skill for its level of detail only, never copying its content.
 - `cursor_plugins:skill:pstack/skills/automate-me` — defer
@@ -6692,7 +6823,7 @@ Require a person's approval for each exception to a check.
 
 #### `human-facing-description`
 Write a user-invoked skill's description as a one-line human summary with triggers stripped.
-- `mattpocock_skills:skill:skills/productivity/writing-for-agents` — defer
+- `mattpocock_skills:skill:skills/productivity/writing-for-agents` — reject
 
 #### `illustrative-worked-example`
 Ship one fully worked example of the artifact a skill builds, marked as showing its shape and not as a template for its specifics.
@@ -6729,13 +6860,16 @@ Choose model-invoked or user-invoked activation, setting the disable-model-invoc
 - ours: `authoring-for-agents`
 - `mattpocock_skills:skill:skills/productivity/writing-for-agents` — adopt → authoring-for-agents#invocation-mode
 
+#### `invocation-mode-proposal`
+When recommending adoption or adaptation of a capability, state whether it should be model-invocable or slash-only.
+- ours: `harness-evaluate`
+
 #### `invocation-sidecar-sync`
 Pair the manual-invocation flag with the provider's implicit-invocation policy and regenerate the catalog and sidecars together after metadata edits.
 - ours: `authoring-for-agents`
 
 #### `isolated-skill-build`
 Build a skill change in a git worktree on its own branch, so running sessions keep the current skills until the merge promotes it.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `iterate-draft-and-cut`
 Show the draft over several feedback rounds and cut it hard.
@@ -6823,6 +6957,10 @@ Write agent-facing text operationally, with no restating of other skills, metaph
 State outputs, material invariants, authority boundaries and stop conditions explicitly.
 - ours: `authoring-for-agents`
 
+#### `owner-ruling-and-record-timing`
+Require the owner's ruling before any edit; record non-build rulings (reject, defer, out-of-scope) and pending trait adopts before building, and record post-build state events (add, update, merge, retire, whole-capability adopt, completing adopt) once the edited files exist so live hashes resolve.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `pending-adoption-completion`
 When a pending adoption's edit lands, record the completing adopt superseding the pending event in the same change as the edit, and refresh the skill's hash.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
@@ -6869,9 +7007,12 @@ When a pattern is already widespread, fail only on changes that add more of it.
 - ours: `authoring-for-agents`
 - `cursor_plugins:skill:pstack/skills/correct` — adopt → authoring-for-agents#ratchet-on-common-patterns
 
+#### `read-only-vs-durable-compare-mode`
+Run comparisons in read-only chat mode (writing no file) for narrow questions and evaluation calls, reserving durable review files for authorized curation operations.
+- ours: `harness-skill-compare`
+
 #### `record-command`
 Append a curation decision with the registry record command carrying its kind, subject, reason and evidence.
-- ours: `harness-evaluate`
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `recurring-lesson-to-check`
@@ -6885,6 +7026,10 @@ When a correction or instruction recurs, encode it as a lint, flag, runtime chec
 Refer to other skills and principle files by path instead of pasting excerpts.
 - `cursor_plugins:skill:pstack/skills/automate-me` — reject
 
+#### `registry-traits-and-overlap-first`
+Consult INDEX.md ADLC coordinates, trait files and registry.py overlap before reading full skill bodies during a skill comparison.
+- ours: `harness-skill-compare`
+
 #### `relevance-check`
 Check every line still bears on the document's task, pruning stale or irrelevant ones.
 - ours: `authoring-for-agents`
@@ -6894,9 +7039,16 @@ Check every line still bears on the document's task, pruning stale or irrelevant
 Capture an automated change's judgement as a discoverable repository-local skill with ordered steps, completion criteria and its templates in references.
 - `humanlayer_skills:skill:plugins/design-control-loop/skills/design-control-loop` — adopt → control-loop#loop-actuator-instructions
 
+#### `retire-immediate-folder-removal`
+Retire an unused skill by recording retire and removing its folder and repo-owned line directly without keeping a stub release.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `retire-stub-one-release`
 Retire a skill by leaving a stub for one plugin release, then removing its folder.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
+#### `review-adlc-and-traits-section`
+Include an ADLC and traits summary section (coordinate, boundaries, shared traits and distinct_from variants) in durable skill review files.
+- ours: `harness-skill-compare`
 
 #### `review-catches-become-checks`
 Turn what human review catches into new automated checks and sharper automated review.
@@ -6920,12 +7072,15 @@ Maintain in the agent instruction file a table pairing each rule with what enfor
 
 #### `ruling-before-change`
 Record the owner's ruling before the unit changes, and record an adopt or adopt-merged only once the adopted state exists.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `same-command-local-and-ci`
 Run the identical command on a developer machine and in CI.
 - ours: `build-a-lever`
 - `cursor_plugins:skill:pstack/skills/correct` — adopt → build-a-lever#same-command-local-and-ci
+
+#### `seal-round-after-critic`
+Keep a curation ledger round unsealed until the cross-family critic passes, then seal the round and re-run registry.py check before committing.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `sections-only-for-non-default-rules`
 Include a section only where the person has a specific rule that differs from the default, omitting any section with nothing in it.
@@ -6966,7 +7121,7 @@ Keep each meaning in one authoritative place so changing it is a one-place edit.
 - `mattpocock_skills:skill:skills/productivity/writing-for-agents` — adopt → authoring-for-agents#single-source-of-truth
 
 #### `skill-entries-with-change`
-Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's frontmatter and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record.
+Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's traits/ours.yaml entry and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `skill-packaging`
@@ -7016,9 +7171,12 @@ Delete a reference that carries no novel content instead of leaving a stub that 
 Choose the right owner for an instruction — policy file, project document with a pointer, skill, manual alias, conditional reference, or an existing hook or check — and search for an existing owner first.
 - ours: `authoring-for-agents`
 
+#### `target-and-boundary-proposal`
+When recommending adoption or adaptation of a capability, propose its target (existing unit vs new standalone unit), ADLC coordinate and boundary.
+- ours: `harness-evaluate`
+
 #### `template-adoption-gate`
 For template adoption, verify the initialized template tools, run the sync and template-build scripts, and inspect the neutrality and leak results.
-- ours: `harness-evaluate`
 
 #### `test-before-reliance`
 Run the migrator's own tests and trial it in a disposable target before relying on changed behavior.
@@ -7039,6 +7197,14 @@ Before going on, wire up the chosen host's remote and treat the host's command l
 #### `tracker-verb-mapping`
 Map the generic tracker actions, such as publish, fetch, comment, label and close, to one tracker's concrete commands.
 - `mattpocock_skills:skill:skills/engineering/setup-matt-pocock-skills` — reject
+
+#### `trait-curation-status-check`
+Run registry.py status during a single-harness scan to show each upstream skill's trait-curation stage alongside drift and gap results.
+- ours: `harness-scan`
+
+#### `trait-gap-classification`
+Compare an evaluated candidate's mechanisms against trait-definitions.yaml, traits/ours.yaml and registry.py overlap to separate held mechanisms, deliberate variants and gaps.
+- ours: `harness-evaluate`
 
 #### `triad-collapse`
 Hunt restated triads and long gestures and collapse each into a single leading word.
@@ -7094,6 +7260,10 @@ When a fix from our own failure drops a trait adopted from upstream, name that t
 Look for a fixed set of working-style signals and group them into fixed sections: reply style, autonomy, understanding first, helpers, prose and code discipline, review, process and skills.
 - `cursor_plugins:skill:pstack/skills/automate-me` — defer
 
+#### `worktree-when-needed-build`
+Build unit changes in a git worktree on its own branch when running unattended or when isolation is needed, while allowing attended workshop edits on the active working branch.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `writing-idea-destination`
 Put a writing idea taken from a reference harness into the authoring skill's writing principles, never into the prompting guide.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
@@ -7120,6 +7290,10 @@ Run each candidate inside an enforced boundary that refuses to start without its
 Grade which units a candidate used from its own tool calls matched to their results, counting only successful skill invocations and reads tied to the exact file in the run's workspace, sending unprovable shell evidence to a person and reporting delegates' reads apart, never from its own claims.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/eval.md`
 
+#### `chat-only-compare-handoff`
+Invoke skill comparison in read-only chat mode (writing no review file) when an evaluation needs a component breakdown.
+- ours: `harness-evaluate`
+
 #### `component-inventory`
 Cite each behavioural component — step, gate, template, rule, heuristic or red-flag table — with file and line, treating a heading as not a component.
 - ours: `harness-skill-compare`
@@ -7135,7 +7309,6 @@ Choose among reject or defer, merge into an existing capability, a separate plug
 #### `drift-scan`
 Run the drift scan to surface upstream changes since our pin.
 - ours: `harness-scan`
-- ours: `harness-status`
 
 #### `eval-closeout`
 On every exit of a trial, keep the logs, prompts, rubric and patterns, record the runs and their cost, and leave the variant's real home unchanged.
@@ -7153,6 +7326,10 @@ State a trial's prompts, runs, model, turn limit and permission mode, and start 
 #### `gap-report`
 Run the gap report for capabilities never ruled on, changed upstream since their ruling, or held but never ruled on.
 - ours: `harness-scan`
+
+#### `guide-wording-check`
+Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `inspected-vs-executed`
 Distinguish inspected code from executed behaviour and never infer invocation frequency from description text.
@@ -7172,7 +7349,6 @@ Report the material drift and useful candidates against existing equivalents.
 
 #### `mechanism-rule-policy-entry`
 When a rejection or rewording follows a prompting-guide rule that holds for the mechanism itself, add a trait-policy entry in the same change.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `minimal-borrowing`
 Borrow only the smallest justified pattern from a reference repository.
@@ -7200,7 +7376,6 @@ Tabulate one row per component and one column per skill, marking present, varian
 
 #### `prompting-guide-check`
 Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection, and follow a pre-filled trait-policy stance or argue to change it.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `read-every-output`
 Read every candidate's output end to end and compare with the judge, reporting a disagreement as a biased judge or an ambiguous rubric.
@@ -7214,9 +7389,12 @@ Before judging a candidate, read its canonical source, the relevant prior ledger
 Treat reference repositories as read-only except for explicitly authorized work on them or pointer updates.
 - `doc:AGENTS.md`
 
+#### `recommendation-only-stop`
+Stop an evaluation at cited evidence and a disposition recommendation with no project edits or ledger writes, handing off rulings and builds to the curation playbook.
+- ours: `harness-evaluate`
+
 #### `recommendation-vs-record`
 Treat evaluation as yielding only a recommendation and record a curation event solely under authorization, one per capability in the open round.
-- ours: `harness-evaluate`
 
 #### `registry-consult`
 Consult the registry index, skill records and reference pages for classification and prior decisions.
@@ -9467,6 +9645,10 @@ Choose the base a later maintainer could extend most easily while keeping invari
 Refuse a pass won by weakening a check, undo only attributable edits within authority, and retry on a hardened brief inside the existing retry limit.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md`
 
+#### `brief-carries-found-facts`
+Put the facts the coordinator already found into the worker's brief so the worker does not re-find them.
+- ours: `mvp-mode`
+
 #### `brief-from-file`
 Pass a worker's prompt to a command-line launcher by reading it from a file, so the shell does not interpret its contents.
 - `mattpocock_skills:skill:skills/in-progress/claude-handoff` — adopt, pending cr-r2pa.2.13.1 → delegation#brief-from-file
@@ -9553,6 +9735,9 @@ Have work reviewed by a model from a different family than its author's, and get
 
 #### `curation-closeout`
 On every exit of a curation run, note the bead with the evidence and a resume line or close it with the evidence, name the ledger state reached, and confirm nothing was built without a recorded ruling.
+
+#### `curation-closeout-with-seal`
+On every exit of a curation run, note or close the bead (or state the untracked owner ruling), report ledger and seal state (or plugin-only), and confirm nothing was built without owner authorization.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `curation-delivery-order`
@@ -9561,6 +9746,9 @@ Deliver a skill change in order: commits, then the merge that promotes it, then 
 
 #### `curation-intake-bead`
 Open each curation change as one bead typed by its origin: a spike for an upstream review, a bug for an observed failure, a feature for a new capability.
+
+#### `curation-intake-bead-or-ruling`
+Open each curation change as a typed bead (spike, bug or feature), or start from an explicit owner ruling when untracked.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `curation-role-separation`
@@ -9663,6 +9851,10 @@ Treat every task and user message as a prompt to look first for improvements to 
 Have a worker reporting issues list every defect it can prove, not only the first.
 - `cursor_plugins:skill:pstack/skills/swarm` — reject
 
+#### `evidence-backed-step-skip`
+Skip a playbook step on primary evidence already observed in this session that supplies the step's complete outcome, citing it, but never a gate, verification or rerun step, required review, closeout or reply contract.
+- ours: `mvp-mode`
+
 #### `evidence-calibration`
 Require each role to give evidence and calibrated uncertainty rather than forced certainty or ignored risk.
 - ours: `perspective-council`
@@ -9694,6 +9886,10 @@ Optionally run an exploration subagent that saves markdown notes outside the rep
 #### `explorer-report-template`
 Have each explorer report a component inventory, an ordered step trace, the files it read, the boundaries and the non-obvious behaviour.
 - `cursor_plugins:skill:pstack/skills/how` — reject
+
+#### `explorer-when-flooding`
+At top level, read what you need to scope and brief yourself, and send exploration to a read-only explorer only when broad discovery would flood your context.
+- ours: `mvp-mode`
 
 #### `extra-runners-per-direction`
 Add candidates when the work must explore several design directions.
@@ -9934,6 +10130,10 @@ Refuse a generated model list when the vendor fetch behind it is missing or olde
 Give every background worker a display name that says what its task is.
 - `mattpocock_skills:skill:skills/in-progress/claude-handoff` — adopt, pending cr-r2pa.2.13.1 → delegation#named-background-worker
 
+#### `named-council-rosters`
+Read optional committed and local-override named council rosters without credentials, validating their shape and vendor lists before dispatch.
+- ours: `delegation`
+
 #### `narrowest-contract`
 Default to the narrowest useful specialist contract, with clear bounded work needing no skill and the router treated as optional rather than a startup checklist.
 
@@ -10056,6 +10256,16 @@ Show the judge each candidate under its path label.
 - ours: `model-council`
 - `cursor_plugins:skill:pstack/skills/arena` — adopt → model-council#path-labelled-candidates
 
+#### `per-unit-review-gate`
+Before a retained non-trivial unit is accepted, closed, called finished or landed, give it one fresh review from another model family (or one the owner accepts) briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; a playbook whose owner ruling names one feature-level review in place of its units' reviews (autopilot-full) runs that review instead.
+
+#### `per-unit-review-gate-mechanical-and-tracker-exempt`
+Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker bookkeeping, tracker renders and Beads exports, handed off by plan or by implement in workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes.
+- ours: `mvp-mode`
+
+#### `per-unit-review-gate-mechanical-exempt`
+Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker/workflow bookkeeping handed off by plan or implement in contractor or workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes.
+
 #### `phase-todos`
 Open a task list with one item per phase before beginning.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md`
@@ -10090,6 +10300,10 @@ Run the playbook the user names; otherwise run the one whose router line fits th
 Copy a playbook's steps into the todo list before any task-specific todos.
 - ours: `mvp-mode`
 - `cursor_plugins:skill:pstack/skills/poteto-mode` — adopt → mvp-mode#playbook-steps-as-todos
+
+#### `plugin-only-curation-branch`
+For direct plugin-only edits touching no registered root unit, run intake, plugin maintenance, edit, plugin and hook tests, critic review and separate plugin commit while explicitly skipping registry recording and round sealing.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `pointer-only-subagent-briefs`
 Keep subagent communication sparse by passing pointers to the spec, tickets, notes and commits rather than copying their content.
@@ -10259,6 +10473,11 @@ Use one model for every seat when output is limited by generation rather than ju
 #### `same-prompt-contract`
 Give every candidate the same prompt, which serves as the binding definition of the job.
 - `cursor_plugins:skill:pstack/skills/arena` — reject
+
+#### `saved-council-resolution`
+Resolve a requested council from inline overrides, a named saved council, its default or sole saved entry, or interactive selection with an offer to save on yes, never starting a council without an explicit request.
+- ours: `model-council`
+- ours: `perspective-council`
 
 #### `script-over-fanout`
 When one deterministic pass can process every unit, run a script rather than fanning the units out to delegates.
@@ -10458,6 +10677,11 @@ Keep approvals already given in force for the rest of the work instead of asking
 #### `ask-when-redaction-blinds`
 Ask the user for help when redacted output is too thin to diagnose from.
 - `mattpocock_skills:skill:skills/engineering/diagnosing-bugs` — reject
+
+#### `attended-or-away-boundary`
+Treat a session as attended unless the request's own words say the owner is away; when away, settle and record non-critical choices and queue critical matters for the owner without guessing or acting.
+- ours: `mvp-mode`
+- `doc:AGENTS.md`
 
 #### `authority-separation`
 Confirm publication and commit authority separately, treating a no-commit instruction as binding.
@@ -10686,6 +10910,10 @@ Treat every teaching request as a stateful multi-session course kept in the work
 Open a course workspace only for an explicitly requested ongoing course, in an authorized supplied location, creating its files lazily.
 - ours: `teach`
 
+#### `brief-non-derivable-explanations`
+Give short explanations of a few sentences only to introduce genuinely new material the learner cannot derive, then return to questioning.
+- ours: `socratic-tutor`
+
 #### `build-up-order`
 Proceed from definition to mechanism, then deeper reasons, then edge cases.
 - ours: `teach`
@@ -10722,9 +10950,25 @@ Omit what the person evidently already knows and spend the depth on the area the
 - ours: `teach`
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#depth-where-asked
 
+#### `devils-advocate-probe`
+Occasionally challenge a correct answer with one devil's advocate counter-question so the learner must defend sound reasoning under pressure.
+- ours: `socratic-tutor`
+
+#### `diagnostic-placement`
+Run 3-5 probing questions spanning easy to hard before teaching anything to place the learner's starting level per subskill.
+- ours: `socratic-tutor`
+
 #### `difficulty-by-kind`
 Minimise difficulty when conveying knowledge but make retrieval effortful when building skills.
 - `mattpocock_skills:skill:skills/productivity/teach` — defer
+
+#### `difficulty-steering-commands`
+Support learner commands to adjust question difficulty up or down at any point in the session.
+- ours: `socratic-tutor`
+
+#### `direct-non-flattering-feedback`
+Give direct, specific corrective feedback without empty flattery.
+- ours: `socratic-tutor`
 
 #### `exercise-variant-folders`
 Give each exercise at least one problem, solution or explainer folder.
@@ -10733,6 +10977,10 @@ Give each exercise at least one problem, solution or explainer folder.
 #### `explainer-stub-default`
 Stub an exercise as an explainer unless the plan says otherwise.
 - `mattpocock_skills:skill:skills/misc/scaffold-exercises` — out-of-scope
+
+#### `failed-review-demotion`
+Lower a subskill's level and revisit it whenever the learner fails a spaced review check.
+- ours: `socratic-tutor`
 
 #### `field-term-resolution`
 Record in the glossary how loosely used field terms are resolved in this workspace.
@@ -10748,6 +10996,18 @@ Add a figure when a picture would land faster than prose, and omit one for a sin
 - ours: `teach`
 - `cursor_plugins:skill:pstack/skills/ketchup` — adopt, pending cr-r2pa.2.13.2 → ketchup#figure-when-faster
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#figure-when-faster
+
+#### `final-mastery-summary`
+On passing the final assessment, present the final skill map and summarize the learner's weakest areas.
+- ours: `socratic-tutor`
+
+#### `final-mixed-assessment`
+Run a gated final mixed assessment with at least one question per subskill and one integrative problem before completion, returning to the loop on a miss.
+- ours: `socratic-tutor`
+
+#### `five-level-mastery-scale`
+Track each subskill on a 0-5 mastery scale from unaware to teachable edge-case mastery.
+- ours: `socratic-tutor`
 
 #### `follow-up-prompt`
 Remind the learner in each lesson to ask follow-up questions.
@@ -10775,6 +11035,10 @@ Admit only high-trust sources to the resources file, leaving out marketing posin
 #### `html-lessons`
 Deliver every lesson as one self-contained HTML file.
 - `mattpocock_skills:skill:skills/productivity/teach` — reject
+
+#### `immediate-angle-retest`
+Immediately re-test an idea from a different angle after explaining it directly following failed attempts.
+- ours: `socratic-tutor`
 
 #### `in-place-definition-revision`
 Revise glossary definitions in place as understanding deepens.
@@ -10811,6 +11075,10 @@ Open an explanation on its central point and on what matters most to this reader
 Work out why the person is asking and what they already know from the conversation, not by questioning them.
 - ours: `teach`
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#learner-context-from-conversation
+
+#### `learner-focus-override`
+Propose a starting subskill focus after placement and let the learner override where to begin.
+- ours: `socratic-tutor`
 
 #### `learning-record-criteria`
 Write a learning record only for demonstrated understanding, disclosed prior knowledge, a corrected misconception or a mission shift, never for coverage, glossary duplicates or activity logs.
@@ -10849,6 +11117,10 @@ Recommend one top primary source with each lesson.
 Infer the learner's level from the conversation and adjust from their responses.
 - ours: `teach`
 
+#### `level-five-edge-and-teachback`
+Require both handling an edge case or adversarial question and explaining the concept clearly enough to teach it before awarding level 5.
+- ours: `socratic-tutor`
+
 #### `minimal-learning-record-template`
 Write a learning record as a title and one to three sentences of what was learned and why it matters later.
 - ours: `teach`
@@ -10873,6 +11145,10 @@ When the learning mission is unclear or empty, ask the learner why they want to 
 When the mission shifts or goes stale, confirm with the learner, revise the mission and add a learning record.
 - ours: `teach`
 - `mattpocock_skills:skill:skills/productivity/teach` — adopt → teach#mission-shift-handling
+
+#### `multi-check-level-promotion`
+Raise a subskill level only after demonstrated performance across two or more independent checks including at least one unprompted recall not immediately after being told.
+- ours: `socratic-tutor`
 
 #### `narrow-rationale-search`
 Keep a slow rationale search narrow by default through the question it is given, so it records what it skipped, widening only when the reasoning is the point.
@@ -10911,6 +11187,10 @@ Keep exactly one mission per learning workspace.
 - ours: `teach`
 - `mattpocock_skills:skill:skills/productivity/teach` — adopt → teach#one-mission-per-workspace
 
+#### `one-question-and-stop`
+Ask one question per turn and end the message immediately with no hints, example answers or lecture appended.
+- ours: `socratic-tutor`
+
 #### `one-screen-mission`
 Keep the mission document within one screen.
 - ours: `teach`
@@ -10928,6 +11208,10 @@ Read a body of work only far enough to get oriented, and take the digging from a
 #### `parallel-investigations-combined`
 Run the how and why investigations at the same time and merge what they return.
 - `cursor_plugins:skill:pstack/skills/teach` — reject
+
+#### `pasteable-session-state`
+Support save-state and resume commands that emit and restore a compact pasteable block holding topic, target level, focus, skill map, phase, outstanding promotion checks, misconceptions and ground covered without writing files.
+- ours: `socratic-tutor`
 
 #### `pick-few-takeaways`
 Choose a small number of things the person should come away understanding before explaining anything.
@@ -10952,14 +11236,26 @@ Read sections, exercises and variants from the plan, then create every folder an
 Make lessons visually polished with clean typography so they serve later review.
 - `mattpocock_skills:skill:skills/productivity/teach` — reject
 
+#### `practical-tool-exercises`
+When workspace tools are available and relevant, set practical runnable exercises such as predicting code output or writing a small query.
+- ours: `socratic-tutor`
+
 #### `preference-notes`
 Record the learner's stated teaching preferences in a notes file to steer future lessons.
 - `mattpocock_skills:skill:skills/productivity/teach` — reject
+
+#### `probe-vague-answers`
+Treat vague or partially correct answers as not yet right, probing until understanding is demonstrated without crediting unstated insight.
+- ours: `socratic-tutor`
 
 #### `problem-and-mechanism-per-part`
 For each part, explain the problem it addresses and how it actually operates.
 - ours: `teach`
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#problem-and-mechanism-per-part
+
+#### `progress-map-rendering`
+Render a text skill map with progress bars and computed overall percentage after every level change and whenever asked for progress.
+- ours: `socratic-tutor`
 
 #### `proximal-next-lesson`
 When the learner names no target, choose the next lesson from the learning records and mission so it challenges them just enough.
@@ -10977,6 +11273,10 @@ Keep quiz options plausible and free of giveaways, never matched to exact answer
 #### `quiz-equal-length`
 Make every quiz answer the same number of words, and characters where possible, so formatting gives nothing away.
 - `mattpocock_skills:skill:skills/productivity/teach` — reject
+
+#### `reasoning-question-selection`
+Prefer questions requiring prediction, explanation, flaw spotting, new-case application or connecting ideas.
+- ours: `socratic-tutor`
 
 #### `reference-sheets`
 Build durable quick-reference documents that outlive the lessons that spawned them.
@@ -11004,6 +11304,7 @@ A curated, annotated set of high-trust knowledge and community sources, with gap
 
 #### `retrieval-practice`
 Have the learner retrieve answers from memory through exercises or questions.
+- ours: `socratic-tutor`
 - ours: `teach`
 - `mattpocock_skills:skill:skills/productivity/teach` — adopt → teach#retrieval-practice
 
@@ -11030,6 +11331,10 @@ Merge the findings of separate investigations into one continuous explanation, n
 - ours: `teach`
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#single-blended-account
 
+#### `single-question-answer-escape`
+Support a learner command that suspends Socratic holdback for the current question only.
+- ours: `socratic-tutor`
+
 #### `skill-practice-forms`
 Teach skills through quizzes, in-browser tasks or guided real-world step lists.
 - `mattpocock_skills:skill:skills/productivity/teach` — reject
@@ -11041,6 +11346,14 @@ Interleave related topics only when practising skills, not when conveying knowle
 #### `smallest-complete-answer-first`
 Give a complete answer of one or two sentences first, then stop, adding layers only when asked and never delivering an unbroken block.
 - `cursor_plugins:skill:pstack/skills/teach` — adopt → teach#requested-depth-first-answer
+
+#### `socratic-answer-holdback`
+On a wrong answer, withhold the answer and ask a narrower question exposing the contradiction, explaining directly only after 2-3 genuine failed attempts.
+- ours: `socratic-tutor`
+
+#### `socratic-intent-guard`
+Confirm tutoring intent before starting when a request looks like a quick lookup, answering one-off questions directly without entering the tutoring loop.
+- ours: `socratic-tutor`
 
 #### `sourced-explanations`
 Draw explanations from trusted, cited sources and check unfamiliar or changing facts rather than relying on unverified recall.
@@ -11056,6 +11369,14 @@ Space practice over time to build long-term retention.
 Favour long-term retention over in-the-moment fluency, which can give an illusory sense of mastery.
 - ours: `teach`
 - `mattpocock_skills:skill:skills/productivity/teach` — adopt → teach#storage-strength
+
+#### `subskill-decomposition`
+Break a topic into 4-10 concrete subskills (fewer for a narrow topic, or a two-level tree picking the first branch for a broad topic) before starting instruction.
+- ours: `socratic-tutor`
+
+#### `target-level-completion-gate`
+Keep tutoring open until every subskill reaches the requested target level (default 4/5, or 5/5 for full mastery).
+- ours: `socratic-tutor`
 
 #### `teaching-workspace`
 Keep a multi-session course's state (mission, resources, learning records, glossary and lessons) as files in one course workspace.
@@ -11075,6 +11396,14 @@ Teach skills through an interactive feedback loop that is as tight and immediate
 Vary the balance between knowledge teaching and skills practice with the topic.
 - `mattpocock_skills:skill:skills/productivity/teach` — defer
 
+#### `tutor-no-unasked-repo-edits`
+Do not modify repository files during tutoring unless the learner explicitly asks.
+- ours: `socratic-tutor`
+
+#### `unannounced-spaced-review`
+Periodically interleave unannounced review questions on earlier subskills during a tutoring session.
+- ours: `socratic-tutor`
+
 #### `variant-main-file`
 Give a variant that has code a main source file of more than one line.
 - `mattpocock_skills:skill:skills/misc/scaffold-exercises` — out-of-scope
@@ -11087,6 +11416,10 @@ Give every variant folder a readme that is not empty, starting from a title and 
 Vary which position holds the correct answer across questions so order gives nothing away.
 - ours: `teach`
 - `mattpocock_skills:skill:skills/productivity/teach` — adopt → teach#vary-answer-position
+
+#### `verify-actual-exercise-output`
+Check the learner's actual exercise output rather than relying on their description of it.
+- ours: `socratic-tutor`
 
 #### `walkthrough-of-user-action`
 When it helps the idea land, trace what happens step by step as someone performs the action.
@@ -13960,6 +14293,10 @@ Stop when a person claims the fix, gives a concrete plan or asks another agent t
 Leave an ambiguous deletion deleted, and delete a kept comment that is refuted or stays ambiguous.
 - `cursor_plugins:skill:pstack/skills/no-comments` — adopt → principle-no-comments#unsure-comment-kept-and-flagged
 
+#### `antigravity-hook-adapter-maintenance`
+Maintain Antigravity hook registrations in .agents/hooks.json and .agents/hooks/ag-hook.py wrapping the shared root hook scripts.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `append-only-supersede`
 Never edit or delete a ledger record; correct or reverse one by appending a record that supersedes it.
 - ours: `decision-trail`
@@ -14238,6 +14575,10 @@ Name guards with an is or has prefix.
 Require a type guard to really prove what it asserts, treating a false guard as worse than a cast.
 - ours: `principle-type-system-discipline`
 - `cursor_plugins:skill:pstack/skills/typescript-best-practices` — adopt → principle-type-system-discipline#guards-must-verify
+
+#### `hook-sync-categories`
+Maintain root Claude Code and Codex hooks across their three declared categories (byte-identical synced hooks, deliberately different pairs, and root-only hooks absent from Codex) via sync-codex.py.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `hot-path-positional-exception`
 Skip object arguments on per-frame rendering, tokenizers, parsers and other tight loops where allocation matters.
@@ -14632,9 +14973,6 @@ Show the person's progress as the current stage over the total.
 
 #### `stated-unattended-gate`
 Treat a run as unattended only when the request's own words say so; otherwise it is attended, whatever its length.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md`
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/bug-fix.md`
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/hillclimb.md`
 
 #### `stop-predicate-with-floor`
 Fix a stop predicate pairing a target with a floor on attempts, in the user's numbers or agreed.
@@ -15333,7 +15671,6 @@ Validate the paths and links changed by a documentation edit.
 
 #### `docs-only-suite-exemption`
 Let a documentation-only change skip one named component's heavyweight test suite while every other applicable check still runs.
-- `doc:.repo-context/verification.md`
 
 #### `doctor-at-fixed-points`
 Run the doctor check before the first drive, on each fresh session and after any failed drive, resetting or relaunching where it cannot see the fault.
@@ -15519,6 +15856,10 @@ Fix working behaviour the harness cannot drive as a harness gap, under the same 
 Check a test for the usual hollow forms: an assertion looser than the contract, a restated constant the code never reads, or an assertion on data the test built itself.
 - ours: `principle-test-behavior-not-implementation`
 - `cursor_plugins:skill:pstack/skills/principle-test-behavior-not-implementation` — adopt → principle-test-behavior-not-implementation#hollow-test-forms
+
+#### `hook-behavioral-tests`
+Run the behavioral test suites covering whichever root hook changed alongside sync-codex.py --check.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `identity-screenshot`
 Capture a screenshot of the app's current state showing enough of its chrome to prove the right app is under test, returned with its path, capture time, app marker and what should be visible.
@@ -15761,9 +16102,17 @@ Give each run its own throwaway data folder keyed by a run id, so concurrent run
 Give performance verification exactly four boxes in order: metric, probe, baseline and rule.
 - `cursor_plugins:skill:pstack/skills/poteto-mode` — reject
 
+#### `plugin-bash32-bsd-portability`
+Keep user-facing plugin scripts compatible with stock macOS Bash 3.2 and BSD userland without GNU-only flags, verified by bash32-guard.sh.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `plugin-harness-or-unverified`
 For a plugin change, run that plugin's own test harness once its prerequisites are in place, and report the change as unverified when the harness cannot run.
 - `doc:.repo-context/verification.md`
+
+#### `plugin-verification-suites`
+Verify direct plugin edits with the applicable plugin syntax, build, publish, update-merge and installer integration suites before review and commit.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `pre-agreed-test-seams`
 Test only at seams agreed before the build starts, never choosing new ones during it.
@@ -17232,9 +17581,12 @@ Reuse an earlier verdict only when its record names the tree it ran on and the i
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md`
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/shipping.md`
 
+#### `verified-and-reviewed-only`
+Refuse to land work not verified on its final form or with an open router review gate on a non-exempt retained change outside a playbook-owned review-deferring or review-substituting handoff named by the router, rechecking behaviour if a closeout changed executable content, and report the gap.
+- ours: `land`
+
 #### `verified-work-only`
 Refuse to land work not verified on its final form, rechecking behaviour if a closeout changed executable content, and report the gap.
-- ours: `land`
 
 #### `workspace-kind-detection`
 Tell a plain checkout, a named-branch worktree and a detached-HEAD worktree apart by comparing the git directory with the common git directory, capturing the worktree path before leaving it.
@@ -17247,6 +17599,48 @@ Have each implementer confirm its worktree is based on the integration branch an
 #### `worktree-base-verify`
 Confirm a worktree's base before work starts in it and, on a mismatch, preserve the work, stop and report, resetting onto the base only when reset authority is explicit.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
+
+### engineering · Delivery · Release
+
+#### `deterministic-release-acceptance`
+Run deterministic acceptance.sh for both fresh adoption and legacy upgrade on the candidate plugin tree using an isolated temporary directory and fail-fast shell checks before committing a release.
+- ours: `harness-publish`
+
+#### `plugin-unreleased-changelog`
+Record adopter-facing lines under Unreleased in the plugin's CHANGELOG.md in the same commit as direct plugin script or skill changes.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
+#### `publish-hook-sync-preflight`
+Run sync-codex.py --check during publish preflight to verify root hook parity before staging.
+- ours: `harness-publish`
+
+#### `publish-manifest-expect-check`
+Confirm publish-manifest.txt's expected shipped skill count matches the current shipped set and update it in the plugin repository with commit authority only when the shipped count changed.
+- ours: `harness-publish`
+
+#### `publish-registry-preflight`
+Run registry.py check during publish preflight to verify the curation registry is clean before staging.
+- ours: `harness-publish`
+
+#### `release-changelog-curated`
+Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits.
+- ours: `harness-publish`
+
+#### `retire-shipped-major-bump`
+Ship the removal of a shipped skill with a major version bump at the next plugin publish.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
+#### `retire-shipped-migration-note`
+Document breaking removals of shipped skills and their replacements in the plugin's CHANGELOG.md.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
+#### `semver-bump-promise`
+Choose each release's semver bump from observable effects on adopters across all shipped inputs since the last release, treating breaking changes as major even before 1.0.
+- ours: `harness-publish`
+
+#### `version-changelog-tag-alignment`
+Let the publish script alone set version numbers across manifests and publish-info, match the changelog heading to that version, and create plugin-scoped annotated tags when the user chooses to without moving published tags.
+- ours: `harness-publish`
 
 ### engineering · Improvement · Codification
 
@@ -17684,7 +18078,6 @@ Stop any loop of runs after a few tries and hand it to a person, labelled as wai
 
 #### `child-workflows`
 Run independent graphs as admitted child workflows where collection is evidence and landing goes through the contractor, not automatic result binding.
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
 
 #### `close-gate`
 Close a phase only when it has at least one stage, every stage is closed, and its roadmap exit criterion has run with evidence recorded.
@@ -17728,6 +18121,10 @@ Give each automated target three outcomes: fix it, add it to the tool's ignore c
 Give each loop target two outcomes, fixed or skipped with a reason for the person, never cleared by silencing the measuring tool.
 - ours: `control-loop`
 
+#### `fresh-implementer-per-delegated-ticket`
+Start a new implementer for each ticket sent to a worker, and a new fix implementer only for that ticket's outstanding review findings sent to a worker, never handing a second ticket to one that finished a ticket.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
+
 #### `headless-agent-choice`
 Pick the coding agent an automation runs, with its stored credential and its non-interactive command.
 - `humanlayer_skills:skill:plugins/design-control-loop/skills/design-control-loop` — adopt → control-loop#allowlisted-headless-actuator
@@ -17768,7 +18165,6 @@ Start nothing when a run that was fixing a failed run fails itself.
 #### `no-reused-implementer`
 Give each ticket, and the closing round of review fixes, a newly started implementer rather than one that already finished other work.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md`
-- playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
 - `mattpocock_skills:skill:skills/engineering/implement-spec` — adopt → doc:.claude/skills/mvp-mode/playbooks/implement.md#no-reused-implementer
 
 #### `noted-target-exclusion`
@@ -17819,6 +18215,9 @@ Find a phase's single epic by its roadmap anchor and bracketed phase-id title, t
 
 #### `phase-loop`
 Resolve the roadmap phase's single epic, drive ready stages to closure (stages with units through the Task loop, the others through the contractor that owns their execution), and refresh and commit the bookkeeping before each contractor call, stopping without commit authority.
+
+#### `phase-loop-task-only`
+Resolve the roadmap phase's single epic, drive every ready stage to closure through the Task loop, render tracking and refresh the Beads export after each stage where authorized, and close the phase only after every stage closes and its roadmap exit criterion passes.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
 
 #### `question-duplicate-runs`
@@ -17858,6 +18257,9 @@ Have a loop's controller choose the next increment from the measurement, ordered
 
 #### `risk-sized-review`
 Size work small, standard or deep and match inline work, delegation and independent review to that size.
+
+#### `risk-sized-review-depth`
+Size work small, standard or deep and scale review depth beyond the router's one review to that size.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/implement.md`
 
 #### `run-chaining-channels`
@@ -18170,6 +18572,7 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `artifact-contracts` | codebase-research, create-verification-skill | Each writes its own artifact type in a fixed section set and order, saying a section is empty or does not apply rather than dropping it: codebase-research its reports, create-verification-skill the verify skill it generates (critic-81b F1). |
 | `atomicity-fidelity` | create-formal-verification-skill, maintain-formal-verification-skill | create-formal-verification-skill owns the rule in references/model-fidelity.md ("Indivisible steps"); maintain-formal-verification-skill applies it to every model update, splitting an action the code now runs as two steps (decision 4). |
 | `attempt-log` | doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md, doc:.claude/skills/mvp-mode/playbooks/bug-fix.md, doc:.claude/skills/mvp-mode/playbooks/implement.md | Each fixes a failure on its own path, the bug-fix playbook for a bug-fix request, the implement playbook inside a unit it coordinates, where a separate bug-fix request would leave its scope, and the Autopilot-full playbook inside its feature's Task loop, run unattended; all three log each fix attempt so a stop hands back usable evidence, Autopilot-full on the feature's bead for the owner (bead cr-p3em.4). |
+| `attended-or-away-boundary` | doc:AGENTS.md, mvp-mode | mvp-mode holds the canonical attended-or-away rule so plugin adopters without AGENTS.md still get it; AGENTS.md states the one-line Authority summary pointing to mvp-mode (bead cr-r2pa.2.16). |
 | `authority-separation` | doc:.claude/skills/mvp-mode/playbooks/skill-curation.md, harness-publish | harness-publish confirms publish and commit authority separately at its own entry; the playbook's delivery step states the same split for the whole curation path. Each is read alone. |
 | `baseline` | performance-optimization, systematic-debugging | Each measures before a fix: performance-optimization for a resource target, systematic-debugging when the failure diagnosed is a performance regression, which it hands to the fixer. |
 | `baseline-check-before-change` | maintain-formal-verification-skill, principle-sequence-verifiable-units | principle-sequence-verifiable-units runs a multi-step change's checks on the starting base first; maintain-formal-verification-skill runs the formal skill's command once before any edit and keeps its output and exit code as the pass's baseline, classing a failure only after the update. |
@@ -18190,7 +18593,6 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `dependency-edges` | doc:.claude/skills/mvp-mode/playbooks/implement.md, tracker, wayfinder | Each lets the tracker graph's readiness drive the work: tracker writes the genuine edges of stages, plan stages and decision tickets by returned ID, wayfinder picks a map's genuine prerequisites and works its ready frontier, and implement's spec scope runs a spec's tickets from the ready frontier, adding a blocking edge it finds missing; edge semantics stay in beads. |
 | `destination-protection` | create-verification-skill, migrate-claude-to-codex | Each writes a skill folder and never overwrites one already there: migrate-claude-to-codex a converted skill's destination, create-verification-skill an occupied verify-skill folder, where it stops blocked and asks the person (plan 82 misfit 6, critic-82d N1). |
 | `domain-vocabulary` | brief-me, create-formal-verification-skill, improve-codebase-architecture, prototype, teach | Each writes for its reader in the project's own terms: brief-me in its re-pitches, teach in its lessons, prototype in its states, actions and labels, so an answer transfers to the real code, and improve-codebase-architecture in its candidates and their friction. create-formal-verification-skill names the model, the property and everything the person reads as the project does (its adopted P2 row). |
-| `drift-scan` | harness-scan, harness-status | Both run the one drift command, scan for a single harness and status as a sweep of all of them; a pointer between them would add a hop to a one-line command. |
 | `dropout-proceeds-noted` | interrogate, model-council | A failed member and a failed adversary are handled alike, going on and reporting it, but what is left when too few remain differs: no pick for one, not run for the other. |
 | `dry-run-skips-observed` | create-verification-skill, maintain-verification-skill | The generator records what a generated skill's offline mode really skips, and the maintenance pass re-observes it on each drive (Q1). |
 | `edit-pass-before-posting` | doc:.claude/skills/mvp-mode/playbooks/babysit.md, doc:.claude/skills/mvp-mode/playbooks/shipping.md | Both post text people read, Babysit its review-thread replies and Shipping its verdict records, and each passes its own draft through unslop at its own posting step; the owner's 2026-11-22 adoption (bead cr-r2pa.3.10) covers both. |
@@ -18216,7 +18618,6 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `installed-recipe-or-blocked` | maintain-formal-verification-skill, maintain-verification-skill | Each maintenance unit installs a missing tool only by the recipe the target records, per user or per project and pinned, never system-wide, and otherwise marks the work blocked: maintain-verification-skill for its driving tools, maintain-formal-verification-skill for the checker and its runtime (decision 6). |
 | `limit-bounded-hold` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | Each long loop stops starting at its own limit with an idea left; the rule is one short sentence, and a skill for it would be ceremony. |
 | `live-service-isolation` | create-verification-skill, maintain-verification-skill | The generator writes the isolation controls into a generated skill, and the maintenance pass drives one only through them, stopping blocked when a control is missing (ruling A). |
-| `material-risk-review` | harness-evaluate, to-spec | Each gates acceptance of its own output, a spec or a template adoption, on an independent critic; the critic itself belongs to review. |
 | `member-isolation` | model-council, perspective-council | Each council dispatches its own members in isolation. |
 | `minimal-visual-selection` | pr, show-me | show-me is manual, so a model writing a PR body cannot invoke it or read its file; pr carries the compact visual technique itself, as its upstream does, and names show-me for the person (plan 69 D3). |
 | `named-scope-first` | create-formal-verification-skill, interrogate, no-comments | Each works on a scope a person may name, interrogate on the change it attacks and no-comments on the files it sweeps, and each defaults differently without one; a pointer between two unrelated jobs would add a hop to one sentence. create-formal-verification-skill begins with the area, promise or bug the person names (its adopted P2 row). |
@@ -18224,13 +18625,11 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `no-cross-project-transcript-search` | decision-trail, reflect | decision-trail states it for an audit of a long run, reflect for reviewing past sessions; each reads transcripts on its own, and one line does not earn a pointer. |
 | `no-onward-delegation` | delegation, doc:AGENTS.md, mvp-mode | AGENTS.md holds it as policy every agent loads, so a delegate stops fanning out even when its brief was written by hand; the delegation skill writes it into each role block of the briefs it produces, so a delegate on a vendor or project without our AGENTS.md still receives it; the mvp-mode router states it beside its delegate-independent-by-default rule for plugin users who skip the optional AGENTS.md, so a router that tells them to delegate also tells their delegates not to fan out. |
 | `no-preamble` | brief-me, pr | brief-me states it for a status briefing, pr for a pull request body; each is read alone, and one line does not earn a pointer. |
-| `no-reused-implementer` | doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md, doc:.claude/skills/mvp-mode/playbooks/implement.md | Autopilot-full's build step gives each bead a newly started implementer when it delegates, as implement's Task loop does (bead cr-p3em.4). |
 | `no-silent-substitution` | model-council, perspective-council | Either council can lose a member, and each must report the gap rather than fill it. |
 | `no-stale-code-snippets` | to-plan, to-spec | Each owns a different durable artifact, a spec or a plan, and its own template must keep code out. |
 | `no-target-points-to-create` | maintain-formal-verification-skill, maintain-verification-skill | With no target, each maintenance unit stops and points to its generator: maintain-verification-skill to create-verification-skill, maintain-formal-verification-skill to /create-formal-verification-skill. |
 | `optional-record-sections` | domain-modeling, teach | Each keeps its own record folder (ADRs, learning records) in one minimal format. |
 | `own-output-location` | interrogate, model-council | Council members and adversaries each run independently on shared work, so each needs its own place to write; one is a branch of a council and the other a review, and neither calls the other. |
-| `pin-preserving-fetch` | harness-scan, harness-status | Both run the fetching drift command themselves, so each must state that a fetch never moves pins and that --no-fetch skips the network. |
 | `pre-existing-edit-separation` | create-formal-verification-skill, maintain-formal-verification-skill, review | review separates a task's changes from pre-existing ones by the task baseline; create-formal-verification-skill records the product checkout's baseline before its planted edit, never clears the person's changes, and proves the restoration against that baseline. maintain-formal-verification-skill records the checkout's status, diff and the target's hash list before any edit, so the person's own edits stay apart from the pass's. |
 | `preserve-reproducers` | doc:.claude/skills/mvp-mode/playbooks/bug-fix.md, systematic-debugging | Each cleans up after its own work: the diagnosis when called alone, the bug-fix playbook at its closeout on every exit. Both keep reproducers, so neither cleanup deletes the evidence the other relies on. |
 | `property-fails-on-broken-variant` | create-formal-verification-skill, maintain-formal-verification-skill | create-formal-verification-skill owns references/model-fidelity.md "Broken variants" and proves each property failing on a kept variant; maintain-formal-verification-skill reruns every kept variant after an update, adds one for a guard no variant removes, and accepts variant verdicts only from a run whose main run holds (decision 4). |
@@ -18240,13 +18639,14 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `read-trail-first` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | Each looping playbook reads its own trail before choosing the next change; each trail has its own columns and rows. |
 | `real-code-names` | create-formal-verification-skill, create-verification-skill, show-me | Each writes text that must name the real code it describes: show-me a visual of a change, create-verification-skill the commands, routes, ports and paths a generated skill gives (plan 77 §5). create-formal-verification-skill applies generated-skill.md's "Writing rules", which require the real names from the code, to the formal skill it writes (decision 3). |
 | `recommended-answer` | grilling, settle-open-questions | As question-batching: a short rule each skill applies inside its own flow. |
-| `record-command` | doc:.claude/skills/mvp-mode/playbooks/skill-curation.md, harness-evaluate | harness-evaluate records its own ruling; the playbook's ruling step names the same command for every curation operation. A pointer would add a hop to one command line. |
 | `registering-generated-frontmatter` | create-formal-verification-skill, create-verification-skill | Both generators give the skill they write registering frontmatter by generated-skill.md's "Frontmatter"; create-formal-verification-skill uses the formal name <area>-verification and its own description (decision 3). |
 | `regression-proof-and-rerun` | doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md, doc:.claude/skills/mvp-mode/playbooks/implement.md | Autopilot-full's build step is implement's Task loop, which proves a fix with a regression check and reruns the failing scenario (bead cr-p3em.4). |
 | `reply-is-the-deliverable` | recall, teach | Each skill's reply is its product, an explanation or a brief, so neither may hand back a report of having done it instead. Batch P1 rows 2026-11-06-batch-p1:053 (teach) and :207 (recall), owner-ruled 2026-11-06. |
+| `retrieval-practice` | socratic-tutor, teach | Both require the learner to retrieve answers from memory through questions or exercises; teach pairs optional retrieval checks with plain explanations and courses, while socratic-tutor enforces unprompted recall inside a strict Socratic mastery loop. |
 | `revert-ineffective-experiments` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/bug-fix.md, performance-optimization | Each runs its own loop of attempts, fix attempts in the bug-fix playbook and optimization experiments in performance-optimization, and removes its own failed edits before the next attempt. |
 | `row-then-checkpoint` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | Each loop writes its own row and checkpoint in this order, around its own keep-or-discard step, so a closing return can trust them. |
 | `run-limits-first` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | Each long loop fixes its own limits before its first change, from the same stated defaults, and gives them to `wake`. |
+| `saved-council-resolution` | model-council, perspective-council | Both councils resolve optional named rosters from .delegation/councils[.local].toml with inline overrides and offer to save on yes, each under its own section ([model.*] vs [perspective.*]) and trigger (bead cr-r2pa.3.44). |
 | `scaffold-first` | doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md, principle-sequence-verifiable-units | The principle states the rule for every unit that orders work by it, as the owner ruled on 2026-11-18 (deferred review, bead cr-r2pa.3.3); figure-it-out's Design step keeps its own one-line form, adopted 2026-11-06, because that playbook sequences the units it designs, including their verification. |
 | `self-serve-facts` | grilling, settle-open-questions | As question-batching: a short rule each skill applies inside its own flow. |
 | `sequential-record-numbering` | domain-modeling, teach | Each keeps its own record folder (ADRs, learning records) in one minimal format. |
@@ -18254,7 +18654,6 @@ Traits listed by two or more of our active skills (`doc:AGENTS.md` and playbooks
 | `single-source-of-truth` | authoring-for-agents, create-formal-verification-skill, principle-subtract-before-you-add | Each applies one-owner-per-meaning to its own material: authoring-for-agents to agent instructions (search for an existing owner before adding one), the principle to code and data before an addition; neither unit loads the other on its path. create-formal-verification-skill's references/model-fidelity.md is the one home of the model-fidelity rules, which maintain-formal-verification-skill reads without restating (decision 4). |
 | `smallest-evidenced-change` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/figure-it-out.md | Each loop makes the smallest change the evidence justifies and checks its predicate on it: autonomous-run per iteration toward one condition, figure-it-out per designed unit. A skill of one sentence would be ceremony (unit-kinds deviation log, St4, 2026-11-12). |
 | `stack-wide-claim` | doc:.claude/skills/mvp-mode/playbooks/babysit.md, doc:.claude/skills/mvp-mode/playbooks/shipping.md | Owner approved 2026-11-20: both change the same stack and must hold one claim on its shared bead, so a watcher and a lander never act on it at once. |
-| `stated-unattended-gate` | doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/bug-fix.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md | The same one sentence tells each of these playbooks whether a run is away; each then takes its own branch or exit. |
 | `structural-diff` | pr, show-me | show-me is manual, so a model writing a PR body cannot invoke it or read its file; pr carries the compact visual technique itself, as its upstream does, and names show-me for the person (plan 69 D3). |
 | `sync-commit-advanced-after-match` | create-formal-verification-skill, maintain-formal-verification-skill | create-formal-verification-skill's references/coverage-record.md states the rule for the skills it generates; maintain-formal-verification-skill moves sync_commit only once the covered diff is read, the model updated and the rerun gives its expected verdicts, and, by the owner's Q1 ruling (move, 2026-11-15), also on a confirmed bug with the faithful update, which still matches the code. |
 | `target-found-by-content` | maintain-formal-verification-skill, maintain-verification-skill | Both maintenance units use the skill the person named or find the target by what it is, never by folder name: maintain-verification-skill by the app verify skill's shape, maintain-formal-verification-skill by a coverage.json of the formal format (formal-verify-skill.md, "How other units recognise it"). |

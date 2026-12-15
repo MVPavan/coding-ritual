@@ -13,6 +13,8 @@ Commands (see README.md §6):
   record ...                           append one validated event to the open round
   report draft|seal ...                draft a review report / seal a passed one
   status <harness> [--skill X] [--traits]  where each upstream skill stands
+  overlap <unit>                       info: shared and distinct_from-linked traits
+  hash [unit ...]                      print current tree_hash for units (or stale entries)
   build                                regenerate INDEX.md, references/*.md, records
   check                                validate the ledger, records and generated files
   viewer [--out PATH]                  write the untracked HTML registry viewer
@@ -26,7 +28,7 @@ import re
 import shlex
 import sys
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from curation.registry import record as record_events
@@ -52,11 +54,12 @@ from curation.registry.checks.ledger import (
     _check_structure,
     _check_supersession,
     _check_withdraws,
+    add_alternative_errors,
     check_immutable,
     reuse_errors,
+    unsealed_events,
 )
 from curation.registry.checks.playbooks import playbook_errors, playbook_ledger_errors
-from curation.registry.checks.policy import policy_problems
 from curation.registry.checks.records import (
     _check_block_pairing,
     _check_boundaries,
@@ -70,6 +73,7 @@ from curation.registry.checks.traits import (
     _check_trait_level,
     _check_traits_yaml,
     _retired_trait_warnings,
+    doc_holder_kind,
 )
 from curation.registry.config import RegistryConfig, _rel
 from curation.registry.ledger import (
@@ -77,6 +81,7 @@ from curation.registry.ledger import (
     _dump,
     _event_dict,
     _is_grandfathered,
+    _manifest_rounds,
     _round_of,
     build_lifecycle,
     effective_by_subject,
@@ -92,10 +97,10 @@ from curation.registry.ledger import (
 )
 from curation.registry.loaders import (
     load_ledger,
+    load_owners,
     load_reports,
     load_skills,
     load_trait_definitions,
-    load_trait_policy,
     load_trait_sharing,
     load_traits,
     record_path,
@@ -105,15 +110,27 @@ from curation.registry.models import (
     ChangeInfo,
     Event,
     Frontmatter,
+    OursTraitEntry,
     RoundHeader,
     UpstreamTraitEntry,
 )
-from curation.registry.policy import guide_changes, guide_rules
 from curation.registry.status import skill_statuses
-from curation.registry.steps import load_playbooks, playbook_at, step_changes
+from curation.registry.steps import (
+    load_playbooks,
+    playbook_at,
+    purpose_at,
+    step_changes,
+)
 from curation.registry.text import _one_line
-from curation.registry.traits import _ours_traits, _upstream_traits, shared_traits
-from curation.registry.vocab import EVENT_KINDS
+from curation.registry.traits import (
+    _doc_tree_hash,
+    _our_tree_hashes,
+    _ours_traits,
+    _upstream_traits,
+    holders,
+    shared_traits,
+)
+from curation.registry.vocab import EVENT_KINDS, PLAYBOOK_PREFIX
 from curation.scan.catalog import render_catalog_summary
 from curation.scan.models import Catalog
 
@@ -328,7 +345,13 @@ def cmd_round(cfg: RegistryConfig, args: argparse.Namespace) -> int:
         )
         print(f"opened {path}")
         return 0
-    # seal
+    # seal: a round not yet sealed is held to the dated-add citation rule
+    # first, as `check` holds it while open; a sealed round keeps its skip.
+    if f"{args.round_id}.jsonl" not in _manifest_rounds(cfg):
+        events = [e for e in load_ledger(cfg)[1] if _round_of(e) == args.round_id]
+        refused = add_alternative_errors(cfg, events)
+        if refused:
+            raise SystemExit("refused to seal:\n" + "\n".join(refused))
     seal(cfg, args.round_id)
     print(f"sealed {args.round_id}")
     return 0
@@ -393,6 +416,33 @@ def cmd_build(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     return 0
 
 
+def _gone_skills(live: list[Event]) -> set[str]:
+    """Skills whose latest live lifecycle event (`add`, `retire`, `rename`,
+    `merge`) retires them or moves them away, and playbooks (`playbook-<name>`)
+    whose effective event retires or renames them. Unlike `build_lifecycle`'s
+    timeless `retired` set, a later `add` brings a skill back."""
+    lifecycle = [
+        e
+        for e in live
+        if e.subject.startswith("ours:")
+        and "#" not in e.subject
+        and e.kind in {"add", "retire", "rename", "merge"}
+    ]
+    gone = {
+        subject[len("ours:") :]
+        for subject, event in effective_by_subject(lifecycle).items()
+        if event.kind != "add"
+    }
+    # A playbook retired or renamed away: its `playbook-<name>` entry may stay.
+    books = [e for e in live if e.subject.startswith("doc:") and "#" not in e.subject]
+    gone |= {
+        PLAYBOOK_PREFIX + PurePosixPath(subject).stem
+        for subject, event in effective_by_subject(books).items()
+        if event.kind in {"retire", "rename"}
+    }
+    return gone
+
+
 def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     errors: list[str] = []
     headers, events, load_errors = load_ledger(cfg)
@@ -420,6 +470,7 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
 
     skills, skill_errors = load_skills(cfg)
     errors += skill_errors
+    errors += load_owners(cfg)[1]
     records: dict[str, Frontmatter] = {
         name: entry.frontmatter(name) for name, entry in skills.items()
     }
@@ -431,8 +482,10 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
                 f"{_rel(cfg, path)}: no skills.yaml entry generates this record"
             )
 
-    errors += _check_skill_coverage(cfg, records)
     aliases = {alias for fm in records.values() for alias in fm.aliases}
+    # Plain names a call, adoption or `ours:` key may use: never a playbook's
+    # placement key, whose identity is `doc:<path>` (README §3).
+    skill_names = {n for n in records if not n.startswith(PLAYBOOK_PREFIX)}
     ours = build_ours(cfg)
     definitions, def_errors = load_trait_definitions(cfg)
     traits, trait_errors = load_traits(cfg)
@@ -448,9 +501,10 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     # the raw list (review r3).
     live = live_events(events)
     forward, retired = build_lifecycle(live)
+    errors += _check_skill_coverage(cfg, records, _gone_skills(live))
     warnings: list[str] = []
     errors += _check_effective_targets(
-        cfg, live, set(records), aliases, ours, forward, retired
+        cfg, live, skill_names, aliases, ours, forward, retired
     )
     errors += _check_carried_from(
         events
@@ -460,9 +514,10 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     )  # raw: superseded adopt still withdrawable
     errors += _check_adopt_merged_adaptation(headers, live)
     errors += reuse_errors(events)
+    errors += add_alternative_errors(cfg, unsealed_events(cfg, events))
     errors += _check_block_pairing(cfg)
     errors += _check_trait_definitions(definitions)
-    errors += _check_traits_yaml(cfg, traits, definitions, set(records), ours, events)
+    errors += _check_traits_yaml(cfg, traits, definitions, skill_names, ours, events)
     warnings += _retired_trait_warnings(traits, definitions)
     sharing, sharing_load_errors = load_trait_sharing(cfg)
     errors += sharing_load_errors
@@ -471,18 +526,6 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     )
     errors += sharing_errors
     warnings += sharing_warnings
-    policies, policy_load_errors = load_trait_policy(cfg)
-    errors += policy_load_errors
-    policy_errors, policy_warnings = policy_problems(
-        policies,
-        definitions,
-        seen,
-        _ours_traits(traits),
-        skills,
-        guide_rules(cfg.guide_path),
-    )
-    errors += policy_errors
-    warnings += policy_warnings
     errors += _check_trait_level(
         cfg, headers, events, ours, forward, retired, definitions, traits, playbooks
     )
@@ -500,12 +543,14 @@ def cmd_check(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     lazy = sum(
         1
         for skill, fm in records.items()
-        if fm.status == "active" and skill not in ours_traits
+        if fm.status == "active"
+        and skill not in ours_traits
+        and not skill.startswith(PLAYBOOK_PREFIX)  # traits under its `doc:` key
     )
 
     if not errors:
         try:
-            outputs = build_outputs(cfg)
+            outputs = build_outputs(cfg, ours)
         except SystemExit as exc:
             errors.append(str(exc))
             outputs = {}
@@ -542,7 +587,7 @@ def _status_table(rows: list[list[str]], indent: str = "  ") -> list[str]:
 def cmd_status(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     """Stage 4: each upstream skill's stage (its least advanced trait's), with
     `--traits` each trait's stage, ruling and provision; the harness's other
-    capabilities; trait-policy entries whose GUIDE rules changed."""
+    capabilities."""
     path = cfg.catalogs_dir / f"{args.harness}.json"
     if not path.is_file():
         raise SystemExit(f"no catalog for {args.harness!r}: {_rel(cfg, path)}")
@@ -608,10 +653,65 @@ def cmd_status(cfg: RegistryConfig, args: argparse.Namespace) -> int:
         if others:
             lines += ["", "### other capabilities"]
             lines += _status_table([["capability", "state"], *sorted(others)])
-    changes = guide_changes(ctx.live_policy, guide_rules(cfg.guide_path))
-    lines += ["", f"### guide changed (trait-policy.yaml): {len(changes)}"]
-    for tid, notes in changes.items():
-        lines.append(f"  {tid}: {'; '.join(notes)}")
+    print("\n".join(lines))
+    return 0
+
+
+def cmd_overlap(cfg: RegistryConfig, args: argparse.Namespace) -> int:
+    """Info only (T6), never a `check` warning: a unit's traits other active
+    units also hold, its cross-unit `distinct_from` neighbours, and those of
+    either held by a `.repo-context` doc."""
+    definitions, _ = load_trait_definitions(cfg)
+    traits, _ = load_traits(cfg)
+    skills, _ = load_skills(cfg)
+    playbooks, _ = load_playbooks(cfg)
+    sharing, _ = load_trait_sharing(cfg)
+    held = {
+        h: ids
+        for h, ids in holders(traits, playbooks).items()
+        if h.startswith("doc:") or (h in skills and skills[h].status == "active")
+    }
+    by_name = {b.name: b.holder for b in playbooks.values()} | {
+        f"{PLAYBOOK_PREFIX}{b.name}": b.holder for b in playbooks.values()
+    }
+    unit = (
+        args.unit if args.unit in held else by_name.get(args.unit, f"doc:{args.unit}")
+    )
+    if unit not in held:
+        raise SystemExit(f"no unit {args.unit!r} holds traits")
+
+    def others(tid: str) -> list[str]:
+        return sorted(h for h, ids in held.items() if h != unit and tid in ids)
+
+    linked: dict[str, set[str]] = {}
+    for tid, d in definitions.items():
+        for other in d.distinct_from:
+            linked.setdefault(tid, set()).add(other)
+            linked.setdefault(other, set()).add(tid)
+    shares = [(t, others(t)) for t in sorted(held[unit]) if others(t)]
+    near = [
+        (t, n, others(n))
+        for t in sorted(held[unit])
+        for n in sorted(linked.get(t, set()))
+        if others(n)
+    ]
+    lines = [f"## overlap: {unit} ({len(held[unit])} traits)", ""]
+    lines.append(f"### exact shares: {len(shares)}")
+    lines += [
+        f"  {t}: {', '.join(hs)}"
+        + ("" if t in sharing else "  [no trait-sharing.yaml entry]")
+        for t, hs in shares
+    ]
+    lines += ["", f"### distinct_from neighbours: {len(near)}"]
+    lines += [f"  {t} ~ {n}: {', '.join(hs)}" for t, n, hs in near]
+    rows = [(t, hs) for t, hs in shares] + [(f"{t} ~ {n}", hs) for t, n, hs in near]
+    repo = [
+        (t, ctx)
+        for t, hs in rows
+        if (ctx := [h for h in hs if h.startswith("doc:.repo-context/")])
+    ]
+    lines += ["", f"### .repo-context co-holders: {len(repo)}"]
+    lines += [f"  {t}: {', '.join(hs)}" for t, hs in repo]
     print("\n".join(lines))
     return 0
 
@@ -647,7 +747,11 @@ def cmd_steps(cfg: RegistryConfig, args: argparse.Namespace) -> int:
         print(f"error: no playbook {args.playbook!r} at either side", file=sys.stderr)
         return 1
     span = f"{args.base} → {args.head or 'working tree'}"
-    changes = step_changes(old, new)
+    purposes = (
+        purpose_at(cfg, args.playbook, args.base),
+        purpose_at(cfg, args.playbook, args.head),
+    )
+    changes = step_changes(old, new, purposes)
     if not changes:
         print(f"{args.playbook} ({span}): no step changes")
         return 0
@@ -656,6 +760,92 @@ def cmd_steps(cfg: RegistryConfig, args: argparse.Namespace) -> int:
     for change in changes:
         detail = f": {change.detail}" if change.detail else ""
         print(f"  {change.kind.ljust(width)}  {change.step}{detail}")
+    return 0
+
+
+def cmd_hash(cfg: RegistryConfig, args: argparse.Namespace) -> int:
+    """Print current tree_hash values for named units, or for every stale entry
+    in traits/ours.yaml when no unit is given."""
+    ours_hashes = _our_tree_hashes(build_ours(cfg))
+    if args.units:
+        errors: list[str] = []
+        rows: list[tuple[str, str]] = []
+        for raw in args.units:
+            if raw == "AGENTS.md" or raw.startswith(("doc:", ".repo-context/")):
+                rel = raw.removeprefix("doc:")
+                kind = doc_holder_kind(cfg, rel)
+                if kind == "playbook":
+                    errors.append(
+                        f"{raw}: playbooks have no traits/ours.yaml tree_hash "
+                        "(`record` computes target_tree_hash automatically)"
+                    )
+                    continue
+                if kind is None:
+                    errors.append(
+                        f"{raw}: doc: key must be AGENTS.md or .repo-context/<file>"
+                    )
+                    continue
+                path = cfg.repo_root / rel
+                if not path.is_file():
+                    errors.append(f"doc:{rel}: no such file")
+                    continue
+                rows.append((f"doc:{rel}", _doc_tree_hash(rel, path.read_bytes())))
+            else:
+                skill = raw.removeprefix("ours:")
+                digest = ours_hashes.get(skill)
+                if digest is None:
+                    errors.append(f"{raw}: unknown skill or principle")
+                    continue
+                rows.append((f"ours:{skill}", digest))
+        if errors:
+            for msg in errors:
+                print(f"error: {msg}", file=sys.stderr)
+            return 1
+        for key, digest in rows:
+            print(f"{key}: {digest}")
+        return 0
+
+    traits, load_errors = load_traits(cfg)
+    if load_errors:
+        for msg in load_errors:
+            print(f"error: {msg}", file=sys.stderr)
+        return 1
+    stale: list[tuple[str, str]] = []
+    missing_errors: list[str] = []
+    for key, entry in traits.items():
+        if not isinstance(entry, OursTraitEntry):
+            continue
+        if key.startswith("doc:"):
+            rel = key.removeprefix("doc:")
+            if doc_holder_kind(cfg, rel) not in ("agents", "project-document"):
+                missing_errors.append(
+                    f"traits/ours.yaml: {key}: invalid doc: key (expected AGENTS.md or .repo-context/<file>)"
+                )
+                continue
+            path = cfg.repo_root / rel
+            if not path.is_file():
+                missing_errors.append(f"traits/ours.yaml: {key}: no such file")
+                continue
+            current = _doc_tree_hash(rel, path.read_bytes())
+        else:
+            skill = key.removeprefix("ours:")
+            current = ours_hashes.get(skill, "")
+            if not current:
+                missing_errors.append(
+                    f"traits/ours.yaml: {key}: unresolved skill or principle"
+                )
+                continue
+        if current != entry.tree_hash:
+            stale.append((key, current))
+    if missing_errors:
+        for msg in missing_errors:
+            print(f"error: {msg}", file=sys.stderr)
+        return 1
+    if not stale:
+        print("all tree_hash entries in traits/ours.yaml are current")
+        return 0
+    for key, digest in stale:
+        print(f"{key}: {digest}")
     return 0
 
 
@@ -747,6 +937,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_status.add_argument("--skill", help="one upstream skill (logical id or name)")
     p_status.add_argument("--traits", action="store_true", help="per trait")
     p_status.set_defaults(func=cmd_status)
+
+    p_overlap = sub.add_parser(
+        "overlap", help="info: a unit's shared and distinct_from-linked traits"
+    )
+    p_overlap.add_argument("unit", help="a skill, a playbook's name or a doc: key")
+    p_overlap.set_defaults(func=cmd_overlap)
+
+    p_hash = sub.add_parser(
+        "hash",
+        help="print current tree_hash for named units, or stale entries in traits/ours.yaml",
+    )
+    p_hash.add_argument(
+        "units",
+        nargs="*",
+        help="optional skill, principle, ours:<name> or doc:<path> keys",
+    )
+    p_hash.set_defaults(func=cmd_hash)
 
     p_steps = sub.add_parser("steps", help="a playbook's step changes")
     steps_sub = p_steps.add_subparsers(dest="steps_command", required=True)

@@ -1,8 +1,7 @@
 # Verification
 
 Choose checks by what changed, from the table below. A file belongs to the
-component it exercises, not to its directory. Documentation-only edits do not
-require the interpreter suite.
+component it exercises, not to its directory.
 
 This repository has no CI; these checks are its local gate.
 
@@ -28,18 +27,21 @@ human check / Why.
 | Shell | `bash -n <file>`; `shellcheck <file>` when available |
 | JSON | `python3 -m json.tool <file> >/dev/null` |
 | Python hooks/scripts | `python3 -m py_compile <file>`; scoped lint/type checks from `.repo-context/coding-style.md` |
-| Curation code (`curation/`), skill scripts, or their tests (`tests/curation/`, and the `tests/checks/` files that exercise a skill script) | `uv run pytest -q tests/curation tests/checks` |
+| Curation code (`curation/`), skill scripts, or their tests (`tests/curation/`, and the `tests/checks/` files that exercise a skill script or a hook, including `.agents/hooks*`) | `uv run pytest -q tests/curation tests/checks` |
 | Beads → GitHub mirror: `.claude/hooks/bead-mirror.py` or `tests/mirror/` | `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/mirror` (needs the real `bd`; the fake `gh` is put on `PATH`, so no test reaches GitHub) |
 | Registry data, or a file it hashes (a skill, playbook or principle, `AGENTS.md`, a `.repo-context/` file with a `doc:` entry) | `uv run python harness_lifecycle/registry/registry.py check`; when it reports a generated view stale, run `build` first |
 | Beads | `bd ready` or `bd list` succeeds; keep `.beads/issues.jsonl` current per the `beads` skill (`references/usage.md` §15) |
 | Skills | `uv run python .claude/scripts/skill-catalog.py --check` validates catalog, pointers and invocation metadata; `--write` regenerates them |
-| Interpreter: `workflow_interpreter/`, anything that runs or verifies it (`scripts/verify-feature.sh`, `scripts/review-checks.sh`, `scripts/checks/`), and the tests of either | The five-stage host gate in `docs/usage/interpreter-gate.md`, which carries the repository's Ruff and mypy options. The per-language rows above still apply. |
+| The Codex view: `.codex/`, a hook that `.codex/hooks/` shares, or the skill links | `uv run python .claude/scripts/sync-codex.py --check`; `--write` repairs drift |
 
 **Dangerous-commands hook.** After changing
 `.claude/hooks/block-dangerous-commands.sh`, prove it still blocks, not just
 parses: pipe a known-dangerous payload through it, e.g.
 `echo '{"tool_input":{"command":"git push --force"}}' | bash .claude/hooks/block-dangerous-commands.sh`,
 and confirm exit code 2 with a BLOCKED message on stderr.
+The Antigravity adapter must block it too: pipe
+`printf '%s' '{"toolCall":{"name":"run_command","args":{"CommandLine":"git push --force"}}}' | python3 .agents/hooks/ag-hook.py block-dangerous-commands`
+and confirm exit code 0 with `"decision": "deny"` on stdout.
 
 ## Plugin checks
 

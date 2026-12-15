@@ -2,8 +2,7 @@
 
 This repo is a workspace for building and maintaining reusable agent harnesses
 (Claude Code + Codex), studying strong reference harness repos, and keeping the
-resulting learnings in one place. It also contains the first-party Python
-workflow interpreter and its tests.
+resulting learnings in one place.
 
 ## Main Areas
 
@@ -18,7 +17,9 @@ workflow interpreter and its tests.
   (read-only references).
 - `harness_lifecycle/` — curation tooling for the reference harnesses: capability
   scanner, gap report, and the adoption ledger.
-- `.claude/` + `.codex/` — shared skills, agent definitions, and runtime integrations.
+- `.agents/skills/` — the shared skills (Codex reads them there; `.claude/skills` is a
+  link to this folder for Claude).
+- `.claude/` + `.codex/` — agent definitions and runtime integrations.
 - `.repo-context/` — shared repository guidance and `GLOSSARY.md` domain vocabulary;
   `AGENTS.md` defines when agents read it.
 - `.beads/` — Beads issue tracker store; the policy is in the `beads` skill (`.claude/skills/beads/`).
@@ -43,10 +44,12 @@ Follow `harness_learnings/reference-harness-workflow.md`.
 
 ### Curate a reference repo into the harness
 
-Run `/harness-status` (what changed upstream since our pins) then
-`/harness-scan <repo>` (what it ships that we don't), and triage candidates with
-the `harness-evaluate` skill. Deterministic tooling lives in `harness_lifecycle/`
-(`scan.py`, `registry/registry.py`).
+Use `harness-scan` (sweep all `reference_harnesses/` submodules for drift, or
+inspect one harness's drift, unruled gaps and trait status), evaluate individual
+capabilities or external URLs with `harness-evaluate` (read-only
+recommendation), and record rulings or adoptions through the `skill-curation`
+playbook. Deterministic tooling lives in `harness_lifecycle/` (`scan.py`,
+`registry/registry.py`).
 
 ## Reference Repo Policy
 

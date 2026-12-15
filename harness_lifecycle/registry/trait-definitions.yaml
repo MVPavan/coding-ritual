@@ -1030,6 +1030,21 @@ no-onward-delegation:
 cross-family-review:
   definition: "Have work reviewed by a model from a different family than its author's, and get the owner's explicit approval before a same-family review."
   placement: {domain: core, stage: X, substage: Coordination}
+per-unit-review-gate:
+  definition: "Before a retained non-trivial unit is accepted, closed, called finished or landed, give it one fresh review from another model family (or one the owner accepts) briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; a playbook whose owner ruling names one feature-level review in place of its units' reviews (autopilot-full) runs that review instead."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [cross-family-review]
+  note: "cross-family-review sets only who may review; this fixes which units need one, what its brief carries, when a shared review counts for several units, and that a missing review or a blocking finding still open after disposition blocks acceptance."
+per-unit-review-gate-mechanical-exempt:
+  definition: "Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker/workflow bookkeeping handed off by plan or implement in contractor or workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [per-unit-review-gate, cross-family-review]
+  note: "per-unit-review-gate exempts trivial work under the local-vs-delegated rule; this decouples review from triviality and exempts only purely mechanical edits that alter no behaviour, structure, tests, config or instructions. cross-family-review sets only who may review."
+per-unit-review-gate-mechanical-and-tracker-exempt:
+  definition: "Before a retained unit is accepted, closed, called finished or landed, give it one fresh review from a model family other than every author's, coordinator included if it edited (or one the owner accepts), briefed with that unit's task, acceptance and diff, counting one review for several units only when its brief carries each unit's task and acceptance and it returns a disposition per unit, and close every blocking finding by a fix or an evidenced answer, non-blocking findings being deferrable as the review contract allows; a review that cannot run or a blocking finding still open after disposition leaves the unit open; only purely mechanical edits that alter no behaviour, structure, tests, config or instructions (and owner-ruled generated tracker bookkeeping, tracker renders and Beads exports, handed off by plan or by implement in workstream mode) are exempt from separate review, never local authorship, calling work trivial or delegation; owner-ruled playbook handoffs that defer or substitute review without waiving it (autopilot-full's step-7 feature review covering step-3 task and step-6 repair commits, and babysit's review-pending PR thread-fix handoff with shipping still checking the current tree) may land before a local review closes."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [per-unit-review-gate-mechanical-exempt, per-unit-review-gate, cross-family-review]
+  note: "per-unit-review-gate-mechanical-exempt also exempts workflow bookkeeping (a contractor mode and its run-ledger exports); this exempts only generated tracker bookkeeping from plan or implement workstream mode. per-unit-review-gate exempts trivial work under the local-vs-delegated rule. cross-family-review sets only who may review."
 session-resume-followup:
   definition: "Send a follow-up to a worker by resuming its own session rather than starting a fresh one."
   placement: {domain: core, stage: X, substage: Coordination}
@@ -1059,6 +1074,21 @@ recorded-step-skip:
   placement: {domain: core, stage: X, substage: Coordination}
   distinct_from: [justified-phase-skip]
   note: "justified-phase-skip guards the phases of one diagnosis; this keeps any skipped playbook step visible with its reason."
+evidence-backed-step-skip:
+  definition: "Skip a playbook step on primary evidence already observed in this session that supplies the step's complete outcome, citing it, but never a gate, verification or rerun step, required review, closeout or reply contract."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [recorded-step-skip, justified-phase-skip]
+  note: "recorded-step-skip keeps a skipped step visible with its reason; this admits one further reason, evidence in hand, and names the steps it never covers. justified-phase-skip guards the phases of one diagnosis."
+explorer-when-flooding:
+  definition: "At top level, read what you need to scope and brief yourself, and send exploration to a read-only explorer only when broad discovery would flood your context."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [bulk-to-subagents, delegation-threshold]
+  note: "bulk-to-subagents sends all bulk reading away; delegation-threshold is the general bar for any delegation; this conditions only the exploration handoff, on context flooding."
+brief-carries-found-facts:
+  definition: "Put the facts the coordinator already found into the worker's brief so the worker does not re-find them."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [worker-brief-contents, self-contained-subagent-brief]
+  note: "worker-brief-contents lists a brief's outcome, paths, constraints, checks and pointers; self-contained-subagent-brief makes the brief stand alone; this forbids sending a worker to rediscover what the coordinator already holds."
 whole-callee:
   definition: "Invoke each unit a playbook step calls whole, never skipping or overriding its core."
   placement: {domain: core, stage: X, substage: Coordination}
@@ -2970,9 +3000,19 @@ delegated-report-recovery:
 phase-loop:
   definition: "Resolve the roadmap phase's single epic, drive ready stages to closure (stages with units through the Task loop, the others through the contractor that owns their execution), and refresh and commit the bookkeeping before each contractor call, stopping without commit authority."
   placement: {domain: engineering, stage: X, substage: Coordination}
+phase-loop-task-only:
+  definition: "Resolve the roadmap phase's single epic, drive every ready stage to closure through the Task loop, render tracking and refresh the Beads export after each stage where authorized, and close the phase only after every stage closes and its roadmap exit criterion passes."
+  placement: {domain: engineering, stage: X, substage: Coordination}
+  distinct_from: [phase-loop]
+  note: "phase-loop also delegates non-unit stages to an external workflow contractor and commits bookkeeping before each contractor call; this runs every ready stage through the Task loop."
 risk-sized-review:
   definition: "Size work small, standard or deep and match inline work, delegation and independent review to that size."
   placement: {domain: engineering, stage: X, substage: Coordination}
+risk-sized-review-depth:
+  definition: "Size work small, standard or deep and scale review depth beyond the router's one review to that size."
+  placement: {domain: engineering, stage: X, substage: Coordination}
+  distinct_from: [risk-sized-review]
+  note: "risk-sized-review lets size decide inline work, delegation and whether review happens at all; here a separate rule fixes those and size sets only the extra depth."
 scope-selector:
   definition: "Pick task, phase or workstream scope from the request and route unresolved material scope back to to-plan or settle-open-questions."
   placement: {domain: engineering, stage: X, substage: Coordination}
@@ -4287,6 +4327,11 @@ commit-plan-without-authority:
 verified-work-only:
   definition: "Refuse to land work not verified on its final form, rechecking behaviour if a closeout changed executable content, and report the gap."
   placement: {domain: engineering, stage: Delivery, substage: Integration}
+verified-and-reviewed-only:
+  definition: "Refuse to land work not verified on its final form or with an open router review gate on a non-exempt retained change outside a playbook-owned review-deferring or review-substituting handoff named by the router, rechecking behaviour if a closeout changed executable content, and report the gap."
+  placement: {domain: engineering, stage: Delivery, substage: Integration}
+  distinct_from: [verified-work-only]
+  note: "verified-work-only checks behavioral verification on the final form; this also requires the router's review gate to be closed on any retained change not exempt under it."
 # -- engineering · Design · Architecture --
 boundary-validation:
   definition: "Concentrate validation, narrowing and error handling where data crosses a system boundary such as CLI arguments, configuration, the network or an external API."
@@ -7750,6 +7795,11 @@ no-reused-implementer:
   placement: {domain: engineering, stage: X, substage: Coordination}
   distinct_from: [ticket-per-fresh-context, session-resume-followup]
   note: "ticket-per-fresh-context clears one session between tickets and takes blockers first; session-resume-followup resumes a worker for a follow-up on its own unit, which this leaves alone."
+fresh-implementer-per-delegated-ticket:
+  definition: "Start a new implementer for each ticket sent to a worker, and a new fix implementer only for that ticket's outstanding review findings sent to a worker, never handing a second ticket to one that finished a ticket."
+  placement: {domain: engineering, stage: X, substage: Coordination}
+  distinct_from: [no-reused-implementer]
+  note: "no-reused-implementer gives every ticket and the closing round of fixes a fresh implementer; this applies only to tickets and findings that go to a worker, leaving local work alone."
 shared-wiki-first:
   definition: "Look for a wiki that the user or other agents keep already, and write into it before starting a separate one."
   placement: {domain: core, stage: X, substage: Continuity}
@@ -7818,6 +7868,11 @@ blind-extract-then-map:
 prompting-guide-check:
   definition: "Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection, and follow a pre-filled trait-policy stance or argue to change it."
   placement: {domain: core, stage: Improvement, substage: Evaluation}
+guide-wording-check:
+  definition: "Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection."
+  placement: {domain: core, stage: Improvement, substage: Evaluation}
+  distinct_from: [prompting-guide-check]
+  note: "prompting-guide-check also followed a pre-filled trait-policy stance; trait-policy.yaml was retired on 2026-12-10 (decision cr-r2pa.3.32), so this check has no stance to follow."
 per-trait-ruling:
   definition: "Rule an upstream release trait by trait from a sealed report that two critics checked, one for the extraction and mapping and one for the facts and recommendations, recording one event per in-scope trait and one checkpoint per reviewed skill, ruling a skill not analysed only whole as defer, reject or out-of-scope, promoting each decided analysis to accepted, and never re-deciding an earlier take or decline."
   placement: {domain: core, stage: Improvement, substage: Evaluation}
@@ -7850,6 +7905,12 @@ curation-verify:
   secondary: [Validation]
   distinct_from: [skill-catalog-check, material-risk-review]
   note: "skill-catalog-check validates the generated catalog; material-risk-review sends a change to a critic by its risk. This runs the registry gates and sends every new or rewritten skill body to a critic."
+curation-registry-gates:
+  definition: "Before delivering a skill change, run the registry build and check."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+  secondary: [Validation]
+  distinct_from: [curation-verify, skill-catalog-check]
+  note: "curation-verify also sends every new or rewritten skill body to a critic; here which edits get a review is decided elsewhere. skill-catalog-check validates the generated catalog."
 curation-closeout:
   definition: "On every exit of a curation run, note the bead with the evidence and a resume line or close it with the evidence, name the ledger state reached, and confirm nothing was built without a recorded ruling."
   placement: {domain: core, stage: X, substage: Coordination}
@@ -7861,7 +7922,7 @@ placement-vs-description:
   distinct_from: [artifact-owned-placement]
   note: "artifact-owned-placement decides the coordinate; this says where the coordinate and the behaviour are each written."
 skill-entries-with-change:
-  definition: "Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's frontmatter and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record."
+  definition: "Change a skill together with its registry entries (its placement entry when placement or boundary change, its trait list and its folder hash; a playbook's traits/ours.yaml entry and the hash its update event stores), then regenerate the records with the registry build, never editing a generated record."
   placement: {domain: core, stage: Improvement, substage: Codification}
   distinct_from: [ledger-view-no-hand-edit, registry-check-on-change]
   note: "ledger-view-no-hand-edit forbids editing a ledger's human view and registry-check-on-change runs the check; this keeps a skill's own registry entries in the same change as the skill and rebuilds its records from them."
@@ -11231,3 +11292,280 @@ overlapping-run-skips:
   placement: {domain: engineering, stage: X, substage: Coordination}
   distinct_from: [cancel-overlapping-runs]
   note: "cancel-overlapping-runs stops the run in progress; this lets it finish and makes the newcomer exit."
+attended-or-away-boundary:
+  definition: "Treat a session as attended unless the request's own words say the owner is away; when away, settle and record non-critical choices and queue critical matters for the owner without guessing or acting."
+  placement: {domain: core, stage: X, substage: Governance}
+  distinct_from: [away-phrase-keeps-going, away-notice-stops-questions, stated-unattended-gate]
+  note: "away-phrase-keeps-going and away-notice-stops-questions handle stepping away without defining critical vs non-critical queuing; stated-unattended-gate checks for unattended start; this is the unified attended/away rule."
+semver-bump-promise:
+  definition: "Choose each release's semver bump from observable effects on adopters across all shipped inputs since the last release, treating breaking changes as major even before 1.0."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+release-changelog-curated:
+  definition: "Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+version-changelog-tag-alignment:
+  definition: "Let the publish script alone set version numbers across manifests and publish-info, match the changelog heading to that version, and create plugin-scoped annotated tags when the user chooses to without moving published tags."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+named-council-rosters:
+  definition: "Read optional committed and local-override named council rosters without credentials, validating their shape and vendor lists before dispatch."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [owner-roster]
+  note: "owner-roster maps single delegation roles; this holds optional multi-seat council rosters for model and perspective councils."
+saved-council-resolution:
+  definition: "Resolve a requested council from inline overrides, a named saved council, its default or sole saved entry, or interactive selection with an offer to save on yes, never starting a council without an explicit request."
+  placement: {domain: core, stage: X, substage: Coordination}
+socratic-intent-guard:
+  definition: "Confirm tutoring intent before starting when a request looks like a quick lookup, answering one-off questions directly without entering the tutoring loop."
+  placement: {domain: core, stage: U, substage: Tutoring}
+subskill-decomposition:
+  definition: "Break a topic into 4-10 concrete subskills (fewer for a narrow topic, or a two-level tree picking the first branch for a broad topic) before starting instruction."
+  placement: {domain: core, stage: U, substage: Tutoring}
+diagnostic-placement:
+  definition: "Run 3-5 probing questions spanning easy to hard before teaching anything to place the learner's starting level per subskill."
+  placement: {domain: core, stage: U, substage: Tutoring}
+learner-focus-override:
+  definition: "Propose a starting subskill focus after placement and let the learner override where to begin."
+  placement: {domain: core, stage: U, substage: Tutoring}
+five-level-mastery-scale:
+  definition: "Track each subskill on a 0-5 mastery scale from unaware to teachable edge-case mastery."
+  placement: {domain: core, stage: U, substage: Tutoring}
+progress-map-rendering:
+  definition: "Render a text skill map with progress bars and computed overall percentage after every level change and whenever asked for progress."
+  placement: {domain: core, stage: U, substage: Tutoring}
+one-question-and-stop:
+  definition: "Ask one question per turn and end the message immediately with no hints, example answers or lecture appended."
+  placement: {domain: core, stage: U, substage: Tutoring}
+  distinct_from: [one-question-at-a-time]
+  note: "one-question-at-a-time walks intake questions in a fixed order; this enforces one adaptive tutoring question per turn with an immediate stop and no trailing hints."
+reasoning-question-selection:
+  definition: "Prefer questions requiring prediction, explanation, flaw spotting, new-case application or connecting ideas."
+  placement: {domain: core, stage: U, substage: Tutoring}
+brief-non-derivable-explanations:
+  definition: "Give short explanations of a few sentences only to introduce genuinely new material the learner cannot derive, then return to questioning."
+  placement: {domain: core, stage: U, substage: Tutoring}
+socratic-answer-holdback:
+  definition: "On a wrong answer, withhold the answer and ask a narrower question exposing the contradiction, explaining directly only after 2-3 genuine failed attempts."
+  placement: {domain: core, stage: U, substage: Tutoring}
+immediate-angle-retest:
+  definition: "Immediately re-test an idea from a different angle after explaining it directly following failed attempts."
+  placement: {domain: core, stage: U, substage: Tutoring}
+devils-advocate-probe:
+  definition: "Occasionally challenge a correct answer with one devil's advocate counter-question so the learner must defend sound reasoning under pressure."
+  placement: {domain: core, stage: U, substage: Tutoring}
+practical-tool-exercises:
+  definition: "When workspace tools are available and relevant, set practical runnable exercises such as predicting code output or writing a small query."
+  placement: {domain: core, stage: U, substage: Tutoring}
+verify-actual-exercise-output:
+  definition: "Check the learner's actual exercise output rather than relying on their description of it."
+  placement: {domain: core, stage: U, substage: Tutoring}
+tutor-no-unasked-repo-edits:
+  definition: "Do not modify repository files during tutoring unless the learner explicitly asks."
+  placement: {domain: core, stage: U, substage: Tutoring}
+multi-check-level-promotion:
+  definition: "Raise a subskill level only after demonstrated performance across two or more independent checks including at least one unprompted recall not immediately after being told."
+  placement: {domain: core, stage: U, substage: Tutoring}
+probe-vague-answers:
+  definition: "Treat vague or partially correct answers as not yet right, probing until understanding is demonstrated without crediting unstated insight."
+  placement: {domain: core, stage: U, substage: Tutoring}
+direct-non-flattering-feedback:
+  definition: "Give direct, specific corrective feedback without empty flattery."
+  placement: {domain: core, stage: U, substage: Tutoring}
+level-five-edge-and-teachback:
+  definition: "Require both handling an edge case or adversarial question and explaining the concept clearly enough to teach it before awarding level 5."
+  placement: {domain: core, stage: U, substage: Tutoring}
+unannounced-spaced-review:
+  definition: "Periodically interleave unannounced review questions on earlier subskills during a tutoring session."
+  placement: {domain: core, stage: U, substage: Tutoring}
+  distinct_from: [spacing]
+  note: "spacing schedules practice across sessions over time; this interleaves unannounced in-session review checks."
+failed-review-demotion:
+  definition: "Lower a subskill's level and revisit it whenever the learner fails a spaced review check."
+  placement: {domain: core, stage: U, substage: Tutoring}
+target-level-completion-gate:
+  definition: "Keep tutoring open until every subskill reaches the requested target level (default 4/5, or 5/5 for full mastery)."
+  placement: {domain: core, stage: U, substage: Tutoring}
+final-mixed-assessment:
+  definition: "Run a gated final mixed assessment with at least one question per subskill and one integrative problem before completion, returning to the loop on a miss."
+  placement: {domain: core, stage: U, substage: Tutoring}
+final-mastery-summary:
+  definition: "On passing the final assessment, present the final skill map and summarize the learner's weakest areas."
+  placement: {domain: core, stage: U, substage: Tutoring}
+difficulty-steering-commands:
+  definition: "Support learner commands to adjust question difficulty up or down at any point in the session."
+  placement: {domain: core, stage: U, substage: Tutoring}
+single-question-answer-escape:
+  definition: "Support a learner command that suspends Socratic holdback for the current question only."
+  placement: {domain: core, stage: U, substage: Tutoring}
+pasteable-session-state:
+  definition: "Support save-state and resume commands that emit and restore a compact pasteable block holding topic, target level, focus, skill map, phase, outstanding promotion checks, misconceptions and ground covered without writing files."
+  placement: {domain: core, stage: U, substage: Tutoring}
+gitmodules-submodule-discovery:
+  definition: "Discover every reference_harnesses submodule path from .gitmodules, including nested submodules, rather than assuming a flat directory."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+catalog-presence-check:
+  definition: "Distinguish submodule paths from catalog identifiers, running gap and status only when a catalog exists and reporting unavailability explicitly without writing a catalog unasked."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+catalog-refresh-pin-verify:
+  definition: "When refreshing a catalog after an authorized pin move, pass an explicit --out path and confirm its source_commit matches the submodule HEAD."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+trait-curation-status-check:
+  definition: "Run registry.py status during a single-harness scan to show each upstream skill's trait-curation stage alongside drift and gap results."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+adlc-and-trait-framing:
+  definition: "Frame upstream scan findings and candidate capabilities using ADLC coordinates and existing trait coverage."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+adhoc-external-provenance:
+  definition: "Fetch an ad-hoc external skill, repository or URL read-only into scratchpad and record its upstream URL, pinned commit or git tree SHA, and SHA-256 digest."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+adlc-candidate-placement:
+  definition: "Place an evaluated candidate on the repository's ADLC coordinate (domain, stage, sub-stage) and inspect every active unit already at that sub-stage."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+trait-gap-classification:
+  definition: "Compare an evaluated candidate's mechanisms against trait-definitions.yaml, traits/ours.yaml and registry.py overlap to separate held mechanisms, deliberate variants and gaps."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+target-and-boundary-proposal:
+  definition: "When recommending adoption or adaptation of a capability, propose its target (existing unit vs new standalone unit), ADLC coordinate and boundary."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+invocation-mode-proposal:
+  definition: "When recommending adoption or adaptation of a capability, state whether it should be model-invocable or slash-only."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+recommendation-only-stop:
+  definition: "Stop an evaluation at cited evidence and a disposition recommendation with no project edits or ledger writes, handing off rulings and builds to the curation playbook."
+  placement: {domain: core, stage: Improvement, substage: Evaluation}
+  distinct_from: [recommendation-vs-record]
+  note: "recommendation-vs-record also records one event per capability under authorization; this delegates all recording to the curation playbook."
+chat-only-compare-handoff:
+  definition: "Invoke skill comparison in read-only chat mode (writing no review file) when an evaluation needs a component breakdown."
+  placement: {domain: core, stage: Improvement, substage: Evaluation}
+registry-traits-and-overlap-first:
+  definition: "Consult INDEX.md ADLC coordinates, trait files and registry.py overlap before reading full skill bodies during a skill comparison."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+review-adlc-and-traits-section:
+  definition: "Include an ADLC and traits summary section (coordinate, boundaries, shared traits and distinct_from variants) in durable skill review files."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+read-only-vs-durable-compare-mode:
+  definition: "Run comparisons in read-only chat mode (writing no file) for narrow questions and evaluation calls, reserving durable review files for authorized curation operations."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+publish-manifest-expect-check:
+  definition: "Confirm publish-manifest.txt's expected shipped skill count matches the current shipped set and update it in the plugin repository with commit authority only when the shipped count changed."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+publish-hook-sync-preflight:
+  definition: "Run sync-codex.py --check during publish preflight to verify root hook parity before staging."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+publish-registry-preflight:
+  definition: "Run registry.py check during publish preflight to verify the curation registry is clean before staging."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+deterministic-release-acceptance:
+  definition: "Run deterministic acceptance.sh for both fresh adoption and legacy upgrade on the candidate plugin tree using an isolated temporary directory and fail-fast shell checks before committing a release."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+curation-intake-bead-or-ruling:
+  definition: "Open each curation change as a typed bead (spike, bug or feature), or start from an explicit owner ruling when untracked."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [curation-intake-bead]
+  note: "curation-intake-bead requires a bead for every curation change; this also accepts an explicit untracked owner ruling."
+curation-closeout-with-seal:
+  definition: "On every exit of a curation run, note or close the bead (or state the untracked owner ruling), report ledger and seal state (or plugin-only), and confirm nothing was built without owner authorization."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [curation-closeout]
+  note: "curation-closeout assumes a bead and does not name round-seal or plugin-only state; this covers untracked rulings, round sealing and plugin-only exits."
+plugin-only-curation-branch:
+  definition: "For direct plugin-only edits touching no registered root unit, run intake, plugin maintenance, edit, plugin and hook tests, critic review and separate plugin commit while explicitly skipping registry recording and round sealing."
+  placement: {domain: core, stage: X, substage: Coordination}
+worktree-when-needed-build:
+  definition: "Build unit changes in a git worktree on its own branch when running unattended or when isolation is needed, while allowing attended workshop edits on the active working branch."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+  distinct_from: [isolated-skill-build]
+  note: "isolated-skill-build requires a separate worktree for every edit; this scopes mandatory worktrees to unattended or isolation-needed runs."
+retire-immediate-folder-removal:
+  definition: "Retire an unused skill by recording retire and removing its folder and repo-owned line directly without keeping a stub release."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+  distinct_from: [retire-stub-one-release]
+  note: "retire-stub-one-release keeps a stub folder for one plugin release; Model B tombstones and orphan retire handle adopted repos without a stub."
+retire-shipped-migration-note:
+  definition: "Document breaking removals of shipped skills and their replacements in the plugin's CHANGELOG.md."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+retire-shipped-major-bump:
+  definition: "Ship the removal of a shipped skill with a major version bump at the next plugin publish."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+seal-round-after-critic:
+  definition: "Keep a curation ledger round unsealed until the cross-family critic passes, then seal the round and re-run registry.py check before committing."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+plugin-bash32-bsd-portability:
+  definition: "Keep user-facing plugin scripts compatible with stock macOS Bash 3.2 and BSD userland without GNU-only flags, verified by bash32-guard.sh."
+  placement: {domain: engineering, stage: Verification, substage: Testing}
+plugin-verification-suites:
+  definition: "Verify direct plugin edits with the applicable plugin syntax, build, publish, update-merge and installer integration suites before review and commit."
+  placement: {domain: engineering, stage: Verification, substage: Testing}
+plugin-unreleased-changelog:
+  definition: "Record adopter-facing lines under Unreleased in the plugin's CHANGELOG.md in the same commit as direct plugin script or skill changes."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+hook-sync-categories:
+  definition: "Maintain root Claude Code and Codex hooks across their three declared categories (byte-identical synced hooks, deliberately different pairs, and root-only hooks absent from Codex) via sync-codex.py."
+  placement: {domain: engineering, stage: Building, substage: Implementation}
+antigravity-hook-adapter-maintenance:
+  definition: "Maintain Antigravity hook registrations in .agents/hooks.json and .agents/hooks/ag-hook.py wrapping the shared root hook scripts."
+  placement: {domain: engineering, stage: Building, substage: Implementation}
+hook-behavioral-tests:
+  definition: "Run the behavioral test suites covering whichever root hook changed alongside sync-codex.py --check."
+  placement: {domain: engineering, stage: Verification, substage: Testing}
+owner-ruling-and-record-timing:
+  definition: "Require the owner's ruling before any edit; record non-build rulings (reject, defer, out-of-scope) and pending trait adopts before building, and record post-build state events (add, update, merge, retire, whole-capability adopt, completing adopt) once the edited files exist so live hashes resolve."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+  secondary: [Governance]
+  distinct_from: [ruling-before-change, adopt-after-state-exists]
+  note: "ruling-before-change requires every ruling except adopt/adopt-merged to be recorded before the unit changes; this records non-build rulings and pending trait adopts before building and records hash-bearing state events once the edited files exist, before registry build and check."
+decompose-before-solutions:
+  definition: "Break a problem into its smallest load-bearing parts and their relationships before proposing or judging solutions, stopping once finer splits add no clarity."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [decision-frame, exploration-lenses]
+  note: "decision-frame sets outcome, constraints and exclusions; exploration-lenses chooses ideation lenses; this splits problem structure before generating or judging any solution."
+deeper-goal-as-hypothesis:
+  definition: "Record a broader or deeper aim that surfaces during problem breakdown as a hypothesis while keeping the stated goal intact until the owner approves changing it."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [decision-frame]
+  note: "decision-frame establishes the stated outcome and exclusions; this preserves the stated goal when a deeper objective is suspected during breakdown."
+premise-weight-ranking:
+  definition: "Order key premises by how heavily the choice rests on them."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [assumption-audit]
+  note: "assumption-audit sorts assumptions by consequence tier (must, should or might be true); this orders premises by how much the choice depends on them."
+premise-evidence-classification:
+  definition: "Cite evidence for each material premise and classify it as a verified fact, a convention or unknown, checking primary sources where available and leaving unverified claims unknown."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [assumption-audit, premise-weight-ranking]
+  note: "assumption-audit tiers consequences and premise-weight-ranking orders decision weight; this classifies each premise's evidentiary status while keeping unverified claims unknown."
+premise-inversion-test:
+  definition: "Spell out what changes in the problem or choice if each material premise is removed or inverted."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [assumption-audit, premise-weight-ranking, premise-evidence-classification]
+  note: "assumption-audit tiers consequences, premise-weight-ranking orders decision weight and premise-evidence-classification grades evidentiary status; this tests sensitivity by removing or flipping each premise."
+capped-structural-candidates:
+  definition: "Build up to three structurally different candidates from verified parts and binding boundaries without inventing extras to reach the cap."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [structured-divergence, convention-explicit-options]
+  note: "structured-divergence sets no fixed cap and convention-explicit-options specifies what to record per candidate; this caps rebuilt candidates at three structurally distinct options with no quota."
+convention-explicit-options:
+  definition: "For each candidate built from verified parts, name the convention it breaks (or none for a baseline), its backing facts, its main failure mode and any new assumptions it relies on."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [options-with-tradeoffs, structured-divergence]
+  note: "options-with-tradeoffs presents tradeoffs and structured-divergence compares value, feasibility, cost and reversibility; this ties each rebuilt candidate to the convention it challenges, its backing facts, main failure mode and added assumptions."
+novelty-not-a-benefit:
+  definition: "Retain an evidence-supported current approach rather than preferring a redesign solely for novelty."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [reuse-before-new]
+  note: "reuse-before-new names the closest existing solution before proposing a new one; this guards against preferring a different design merely for novelty when evidence favors the current approach."
+discriminating-test-criteria:
+  definition: "For each live candidate, define the smallest affordable check of its pivotal assumption with action, observable outcome, rejection cutoff, viability outcome and what either result teaches."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [structured-divergence]
+  note: "structured-divergence tests the assumption most likely to reverse the choice first; this requires explicit rejection cutoffs, viability outcomes and learning criteria for each live candidate."
+single-check-non-proof:
+  definition: "Treat clearing a single discriminating check as keeping a candidate viable rather than validating the whole design."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [discriminating-test-criteria]
+  note: "discriminating-test-criteria defines each candidate's check; this bounds what passing one check proves."
+all-fail-premise-revisit:
+  definition: "State ahead of testing which premise to re-examine if every live candidate fails its check."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [discriminating-test-criteria]
+  note: "discriminating-test-criteria specifies each candidate's check criteria; this names the fallback premise to re-examine if every candidate fails."

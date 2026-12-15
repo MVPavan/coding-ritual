@@ -10,7 +10,7 @@ status: active
 ---
 # brief-me
 
-Use when the user invokes /brief-me.
+Shape every reply for a reader with ADHD (next action first, numbered steps, one closing action) until told to stop; editing a finished document's prose is unslop.
 
 **Boundary:** Shapes every reply for an ADHD reader once invoked (next action first, small concrete steps); it produces no document or diagram (html-artifact, show-me).
 
@@ -44,6 +44,7 @@ Use when the user invokes /brief-me.
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:023): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-20` **reject** (2026-11-20-deferred-crosscutting-utilities:039): Owner ruling 2026-11-20 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Routed: AGENTS.md routes domain termin…
 - `2026-11-20` **update** (2026-11-20-glossary-rename:002): Owner ruling 2026-11-20 (conversation), glossary rename, bead cr-r2pa.3.3, following upstream mattpocock_skills #1120 (commit d80fa0f): the project glossary is…
 - `2026-11-12` **adopt** (2026-11-12-batch-p1-existing:064): Completes pending 2026-11-06-batch-p1:003: repitch-explains-project-terms is written at .claude/skills/brief-me/SKILL.md:110, in its ruled words (plan 59).

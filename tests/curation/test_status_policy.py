@@ -1,5 +1,5 @@
-"""Status, shared traits and trait policy (stages-design Stage 4, §Shared
-traits, §Trait policy; Acceptance 1, 11, 12, 20, 22, 23)."""
+"""Status and shared traits (stages-design Stage 4, §Shared traits;
+Acceptance 1, 11, 12, 22)."""
 
 from __future__ import annotations
 
@@ -10,26 +10,18 @@ from typing import Any
 import pytest
 import yaml
 
-from curation.registry import cli, ledger, reports, status
-from curation.registry.policy import guide_rules, rule_digest
+from curation.registry import cli, reports, status
 from curation.scan import catalog as scan
 from curation.scan.models import Catalog
 from tests.curation.test_decisions import (
-    LATER,
     NEW,
     ROUND,
     SHA,
     _decided,
-    _ev,
     _fails,
     _first_round,
-    _last,
     _lists,
-    _new,
     _ok,
-    _point,
-    _record,
-    _seal,
 )
 from tests.curation.test_registry import (
     _PLACEMENT,
@@ -43,7 +35,6 @@ from tests.curation.test_registry import (
 )
 from tests.curation.test_reports import UPSTREAM, _cfg, _draft, _edit, _judge
 
-D1 = rule_digest("State the outcome.")
 OTHER = "skill:skills/other"
 WHOLE = "skill:skills/whole"
 EMPTY = "skill:skills/empty"
@@ -302,227 +293,37 @@ def test_shared_traits(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> No
     assert "'agents-rule' (doc:AGENTS.md, tdd) has no" in capsys.readouterr().err
 
 
-# --- Acceptance 20: policy at record time and in check ------------------------------
-
-
-def _pol(stance: str, ledger_id: str, **extra: Any) -> dict[str, Any]:
-    return {
-        "stance": stance,
-        "rules": {"U-01": D1},
-        "why": "A guide rule.",
-        "decided": "2026-10-20",
-        "reviewed": "2026-10-20",
-        "ledger": ledger_id,
-        "from": [],
-        **extra,
-    }
-
-
-def _policy(cfg: Any, **entries: dict[str, Any]) -> None:
-    cfg.trait_policy_path.write_text(yaml.safe_dump(entries), encoding="utf-8")
-
-
-def _guide(cfg: Any, text: str) -> None:
-    path = cfg.repo_root / "harness_lifecycle" / "prompting-guides" / "GUIDE.md"
-    path.write_text("# Guide\n\n" + text, encoding="utf-8")
-
-
-def _open(tmp: Path, checkpoint: bool = True) -> tuple[Any, str]:
-    """A sealed report and an open round holding only the checkpoint."""
-    cfg = _cfg(tmp)
-    ledger.seal(cfg, "2026-10-14-r")
-    key = _seal(cfg, _draft(cfg))
-    events = _first_round(key)[:1] if checkpoint else []
-    _write_round(cfg, ROUND, *events, trait_level=True, date="2026-10-20")
-    return cfg, key
-
-
-def test_policy_enforced_at_record_time(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    cfg, key = _open(tmp_path / "avoid")
-    first = _first_round(key)
-    _policy(cfg, seams=_pol("avoid", "2026-10-14-r:1"))
-    assert _record(cfg, _new(first[1])) == 0
-    assert "policy_basis" in _last(cfg) and _last(cfg)["policy_basis"] is None
-    with pytest.raises(SystemExit, match="needs `override`"):
-        _record(cfg, _new(first[2]))
-    assert _record(cfg, _new(first[2]) | {"override": "Our seam rule differs."}) == 0
-    assert _last(cfg)["policy_basis"] == {"stance": "avoid", "rules": {"U-01": D1}}
-    for event in first[3:]:
-        assert _record(cfg, _new(event)) == 0
-    _point(cfg, SHA, None)
-    assert cli.cmd_build(cfg, _ns()) == 0
-    assert cli.cmd_check(cfg, _ns()) == 0
-    err = capsys.readouterr().err
-    assert "skill 'tdd' lists 'seams', whose policy is `avoid`" in err
-    path = cfg.ledger_dir / f"{ROUND}.jsonl"
-    lines = path.read_text().splitlines()
-    seams = json.loads(lines[3])
-    assert seams["subject"].endswith("#seams")
-    del seams["override"]
-    path.write_text("\n".join([*lines[:3], json.dumps(seams), *lines[4:]]) + "\n")
-    _fails(cfg, capsys, f"{seams['id']}: adopting a trait whose policy is `avoid`")
-
-    # `report draft` pre-fills the stance for the same trait in another harness;
-    # `--refresh` updates it.
-    (cfg.traits_dir / "otherrepo.yaml").write_text(
-        'otherrepo:skill:skills/x:\n  accepted: null\n  proposed: "abc1234"\n'
-        f'  analyses:\n    "abc1234":\n      tree_hash: "T"\n'
-        f"      placement: {_PLACEMENT}\n      traits: [seams]\n"
-    )
-    _catalog(cfg, "otherrepo", [_cap("skill", "x", "skill:skills/x", "h")])
-    other = reports.draft(cfg, "otherrepo", "skill:skills/x", "tdd")
-    row = yaml.safe_load(other.read_text())["skills"]["skill:skills/x"]["traits"]
-    assert row["seams"]["policy"] == {"stance": "avoid", "rules": ["U-01"]}
-    _policy(cfg, seams=_pol("reword", "2026-10-14-r:1"))
-    reports.draft(cfg, "otherrepo", "skill:skills/x", "tdd", refresh=True)
-    row = yaml.safe_load(other.read_text())["skills"]["skill:skills/x"]["traits"]
-    assert row["seams"]["policy"] == {"stance": "reword", "rules": ["U-01"]}
-
-    # A `reword` trait's adopt must cite a row whose guide rules include the
-    # entry's rules.
-    cfg, key = _open(tmp_path / "reword")
-    _guide(cfg, "- **U-01** State the outcome.\n- **U-02** Name the scope.\n")
-    rules = {"U-01": D1, "U-02": rule_digest("Name the scope.")}
-    _policy(cfg, seams=_pol("reword", "2026-10-14-r:1", rules=rules))
-    with pytest.raises(SystemExit, match=r"omits \['U-02'\]"):
-        _record(cfg, _new(_first_round(key)[2]))
-    _policy(cfg, seams=_pol("reword", "2026-10-14-r:1"))
-    assert _record(cfg, _new(_first_round(key)[2])) == 0
-
-
-def test_history_keeps_its_basis(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    cfg, _ = _decided(tmp_path)
-    ledger.seal(cfg, ROUND)
-    # Adopted traits become `avoid` later: earlier decisions keep their basis.
-    _policy(
-        cfg,
-        **{
-            "red-green": _pol("avoid", f"{ROUND}:2"),
-            "novel": _pol("avoid", f"{ROUND}:7"),
-            "seams": _pol("reword", f"{ROUND}:3"),
-        },
-    )
-    _ok(cfg, capsys)
-    _point(cfg, SHA, NEW, shas=(SHA, NEW))
-    later_key = _seal(cfg, _draft(cfg), _judge)
-    checkpoint = _ev(
-        f"{LATER}:1", "adopt-merged", sha=NEW, skill="tdd", supersedes=[f"{ROUND}:1"]
-    )
-    _write_round(cfg, LATER, checkpoint, trait_level=True, date="2026-10-21")
-    seams = _ev(
-        f"{LATER}:2",
-        "adopt",
-        "seams",
-        sha=NEW,
-        skill="tdd",
-        report=later_key,
-        supersedes=[f"{ROUND}:3"],
-    )
-    assert _record(cfg, _new(seams)) == 0
-    assert _last(cfg, LATER)["policy_basis"] == {
-        "stance": "reword",
-        "rules": {"U-01": D1},
-    }
-    _point(cfg, NEW, None, shas=(SHA, NEW))
-    # Completing the pending `novel` (now `avoid`) copies its null basis.
-    _lists(cfg, "traits: [red-green, seams]", "traits: [red-green, seams, novel]")
-    done = {
-        "kind": "adopt",
-        "subject": f"{SUBJECT}#novel",
-        "why": "landed",
-        "evidence": ["x:1"],
-        "skill": "tdd",
-        "supersedes": [f"{ROUND}:7"],
-    }
-    assert _record(cfg, done) == 0
-    assert _last(cfg, LATER)["policy_basis"] is None
-    _ok(cfg, capsys)  # red-green carried; seams and novel at their bases
-
-    # The cited rule is replaced and the entry re-reviewed: history stands.
-    _guide(cfg, "- **U-01** Retired 2026-10-30; see U-02.\n- **U-02** Say it.\n")
-    rules = {"U-02": rule_digest("Say it.")}
-    _policy(
-        cfg,
-        **{
-            "red-green": _pol("avoid", f"{ROUND}:2"),
-            "novel": _pol("avoid", f"{ROUND}:7"),
-            "seams": _pol("reword", f"{ROUND}:3", rules=rules, reviewed="2026-10-30"),
-        },
-    )
-    _ok(cfg, capsys)
-
-    path = cfg.ledger_dir / f"{LATER}.jsonl"
-    lines = path.read_text().splitlines()
-    wrong = json.loads(lines[-1]) | {"policy_basis": {"stance": "avoid", "rules": {}}}
-    path.write_text("\n".join([*lines[:-1], json.dumps(wrong)]) + "\n")
-    _fails(cfg, capsys, "must copy `policy_basis` from pending")
-
-
-# --- Acceptance 22: retirement reconciliation ---------------------------------------
-
-
-def test_policy_retirement(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    cfg, key = _open(tmp_path / "retire", checkpoint=False)
-    _policy(cfg, seams=_pol("avoid", "2026-10-14-r:1"))
-    _ok(cfg, capsys)
-    defs = yaml.safe_load(cfg.trait_definitions_path.read_text())
-    defs["seams"]["retired"] = {"date": "2026-10-25", "replaced_by": ["novel"]}
-    cfg.trait_definitions_path.write_text(yaml.safe_dump(defs))
-    _fails(cfg, capsys, "seams: retired; `reconciled` must cover exactly")
-    reconciled = {"reconciled": {"novel": "carried"}}
-    _policy(cfg, seams=_pol("avoid", "2026-10-14-r:1", **reconciled))
-    _fails(cfg, capsys, "carried to 'novel', whose entry must list 'seams'")
-    _policy(
-        cfg,
-        seams=_pol("avoid", "2026-10-14-r:1", **reconciled),
-        novel=_pol("avoid", "2026-10-14-r:1", **{"from": ["seams"]}),
-    )
-    _ok(cfg, capsys)
-    novel = _new(_first_round(key)[6])
-    with pytest.raises(SystemExit, match="needs `override`"):
-        _record(cfg, novel)
-    assert _record(cfg, novel | {"override": "Needed here."}) == 0
-
-    # Upstream A→B (a new mechanism) leaves B without A's stance.
-    cfg = _cfg(tmp_path / "ab")
-    _policy(cfg, mocks=_pol("avoid", "2026-10-14-r:1"))
-    b_traits = [t if t != "mocks" else "mocks-strict" for t in UPSTREAM]
-    (cfg.traits_dir / "refrepo.yaml").write_text(
-        f"refrepo:{LOGICAL}:\n  accepted: null\n  proposed: {json.dumps(NEW)}\n"
-        f'  analyses:\n    "{NEW}":\n      tree_hash: "T-{NEW}"\n'
-        f"      placement: {_PLACEMENT}\n      traits: [{', '.join(b_traits)}]\n"
-        '      added: {mocks-strict: "x"}\n      removed: {mocks: "x"}\n'
-    )
-    rows = yaml.safe_load(_draft(cfg).read_text())["skills"][LOGICAL]["traits"]
-    assert rows["mocks-strict"]["policy"] is None
-    _ok(cfg, capsys)  # A's entry stays on A
-
-
-# --- Acceptance 23: guide changes ---------------------------------------------------
-
-
-def test_guide_changed(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_overlap_view(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Exact shares, a cross-unit `distinct_from` neighbour (mocks-strict names
+    mocks) and a `.repo-context` co-holder; info only, never a check warning."""
     cfg = _cfg(tmp_path)
-    _policy(cfg, seams=_pol("reword", "2026-10-14-r:1"))
-    assert "guide changed (trait-policy.yaml): 0" in _status_out(cfg, capsys)
-    _guide(cfg, "- **U-01** State  the outcome and scope. [a.md:1-2] [b.md:3]\n")
-    now = rule_digest("State the outcome and scope.")
-    assert guide_rules(cfg.guide_path)["U-01"] == (
-        "State the outcome and scope.",
-        now,
-        False,
-    )
-    out = _status_out(cfg, capsys)
-    assert f"seams: U-01 {D1} → {now}" in out
+    _lists(cfg, "traits: [red-green, seams]", "traits: [red-green, seams, mocks]")
+    _lists(cfg, "traits: [style-rule]", "traits: [style-rule, seams]")
+    assert cli.cmd_build(cfg, _ns()) == 0
+    capsys.readouterr()
+    args = cli.build_parser().parse_args(["overlap", "tdd"])
+    assert args.func(cfg, args) == 0
+    out = capsys.readouterr().out
+    assert "  red-green: debug  [no trait-sharing.yaml entry]\n" in out
+    assert "  seams: debug, doc:.repo-context/style.md  [no trait-sharing" in out
+    assert "  mocks ~ mocks-strict: debug\n" in out
+    assert "### .repo-context co-holders: 1\n  seams: doc:.repo-context/style.md" in out
+    with pytest.raises(SystemExit, match="no unit 'nope'"):
+        cli.cmd_overlap(cfg, _ns(unit="nope"))
     assert cli.cmd_check(cfg, _ns()) == 0
-    assert "trait-policy.yaml: seams: guide changed" in capsys.readouterr().err
-    _policy(cfg, seams=_pol("reword", "2026-10-14-r:1", rules={"U-01": now}))
-    assert "guide changed (trait-policy.yaml): 0" in _status_out(cfg, capsys)
-    _guide(cfg, "- **U-01** Retired 2026-10-30; see U-02.\n")
-    assert "seams: U-01 retired" in _status_out(cfg, capsys)
-    _policy(cfg, seams=_pol("reword", "2026-10-14-r:1", rules={"U-09": now}))
-    assert "seams: U-09 missing" in _status_out(cfg, capsys)
+    assert "mocks-strict" not in capsys.readouterr().err
+    # tdd holding both linked traits still shows the cross-unit neighbour and
+    # its .repo-context co-holder; a link held only within tdd stays out.
+    _lists(
+        cfg,
+        "traits: [red-green, seams, mocks]",
+        "traits: [red-green, seams, mocks, mocks-strict]",
+    )
+    _lists(
+        cfg, "traits: [style-rule, seams]", "traits: [style-rule, seams, mocks-strict]"
+    )
+    assert args.func(cfg, args) == 0
+    out = capsys.readouterr().out
+    assert "  mocks ~ mocks-strict: debug, doc:.repo-context/style.md\n" in out
+    assert "  mocks ~ mocks-strict: doc:.repo-context/style.md\n" in out
+    assert "mocks-strict ~ mocks" not in out

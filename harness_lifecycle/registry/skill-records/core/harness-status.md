@@ -6,21 +6,16 @@ substage: Codification
 secondary: []
 family:
 aliases: []
-status: active
+status: retired
 ---
 # harness-status
 
-Quick upstream-drift status across all reference_harnesses submodules — what changed since our pinned commits. Fetches upstream refs without moving pinned commits.
+No description.
 
-**Boundary:** Summarises drift across every reference harness in one table without moving pins; candidates within one harness are harness-scan.
+**Boundary:** Merged into harness-scan on 2026-12-13, which now sweeps all reference_harnesses submodules from .gitmodules; its folder was removed and it delivers none of its former traits.
 
 <!-- registry:generated traits -->
-- `drift-scan`: Run the drift scan to surface upstream changes since our pin. (Run for every submodule under the reference harnesses directory.)
-- `summary-table`: Summarise the result as a table of repo, added, removed, material-changed and minor.
-- `scan-candidates`: Flag the repos with material changes as candidates for a deeper scan.
-- `pin-preserving-fetch`: Fetching upstream refs updates only the local cache and never moves pinned submodule commits, with a no-fetch option to skip the network when offline.
-- `offline-continue`: On a failed fetch, note it and continue with the remaining repos.
-- `concise-output`: Keep status output to the table plus a one-line recommendation, never dumping full diffs.
+No traits recorded.
 <!-- /registry:generated traits -->
 
 <!-- registry:generated lineage -->
@@ -28,11 +23,11 @@ No adopted lineage recorded.
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
-No ledger history recorded.
+- `2026-12-13` **merge** (2026-12-13-workshop-skills-overhaul:001): Owner ruling (2026-12-13): merge harness-status into harness-scan per skill review 2026-12-13-skill-harness-scan.md, removing harness-status folder and updatin…
 <!-- /registry:generated history -->
 
 <!-- registry:generated reviews -->
-None yet.
+- [2026-12-13-skill-harness-scan.md](../../reviews/2026-12-13-skill-harness-scan.md)
 <!-- /registry:generated reviews -->
 
 <!-- registry:generated sources -->

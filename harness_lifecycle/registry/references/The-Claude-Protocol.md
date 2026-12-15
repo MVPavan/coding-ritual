@@ -6,29 +6,29 @@ Catalog: `af754ef63535a416af4894223edda1b2c730d3c2`, 26 capabilities.
 
 | Their capability | Status | Stage | Into ours | Last ruled at | Changed upstream since? |
 |---|---|---|---|---|---|
-| `agent:templates/agents/architect` | reject | decided |  | 2026-10-14-migration | no |
-| `agent:templates/agents/code-reviewer` | reject | decided |  | 2026-10-14-migration | no |
-| `agent:templates/agents/detective` | reject | decided |  | 2026-10-14-migration | no |
-| `agent:templates/agents/discovery` | reject | decided |  | 2026-10-14-migration | no |
-| `agent:templates/agents/merge-supervisor` | reject | decided |  | 2026-10-14-migration | no |
-| `agent:templates/agents/scout` | reject | decided |  | 2026-10-14-migration | no |
-| `agent:templates/agents/scribe` | reject | decided |  | 2026-10-14-migration | no |
-| `hook:hooks/block-branch-for-epic-child` | reject | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/block-orchestrator-tools` | reject | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/clarify-vague-request` | reject | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/enforce-bead-for-supervisor` | defer | decided |  | 2026-10-14-migration | no |
+| `agent:templates/agents/architect` | reject | decided |  | 2026-10-14-migration | unknown |
+| `agent:templates/agents/code-reviewer` | reject | decided |  | 2026-10-14-migration | unknown |
+| `agent:templates/agents/detective` | reject | decided |  | 2026-10-14-migration | unknown |
+| `agent:templates/agents/discovery` | reject | decided |  | 2026-10-14-migration | unknown |
+| `agent:templates/agents/merge-supervisor` | reject | decided |  | 2026-10-14-migration | unknown |
+| `agent:templates/agents/scout` | reject | decided |  | 2026-10-14-migration | unknown |
+| `agent:templates/agents/scribe` | reject | decided |  | 2026-10-14-migration | unknown |
+| `hook:hooks/block-branch-for-epic-child` | reject | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/block-orchestrator-tools` | reject | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/clarify-vague-request` | reject | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/enforce-bead-for-supervisor` | defer | decided |  | 2026-10-14-migration | unknown |
 | `hook:templates/hooks/enforce-branch-before-edit` | adopt-merged | decided | hook:hooks/autopilot-branch-guard | 2026-11-23-autopilot-full | no |
-| `hook:templates/hooks/enforce-concise-response` | reject | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/enforce-sequential-dispatch` | defer | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/inject-discipline-reminder` | reject | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/log-dispatch-prompt` | defer | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/memory-capture` | defer | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/nudge-claude-md-update` | reject | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/remind-inprogress` | reject | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/session-start` | defer | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/validate-completion` | reject | decided |  | 2026-10-14-migration | no |
-| `hook:templates/hooks/validate-epic-close` | defer | decided |  | 2026-10-14-migration | no |
-| `skill:skills/create-beads-orchestration` | reject | decided (whole skill) |  | 2026-10-14-migration | no |
-| `skill:skills/subagents-discipline` | adopt-merged | not analysed | verification-before-completion | 2026-10-14-migration | no |
-| `skill:templates/skills/react-best-practices` | defer | decided (whole skill) |  | 2026-11-22-rejects-review | no |
-| `skill:templates/skills/subagents-discipline` | defer | decided (whole skill) |  | 2026-10-14-migration | no |
+| `hook:templates/hooks/enforce-concise-response` | reject | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/enforce-sequential-dispatch` | defer | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/inject-discipline-reminder` | reject | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/log-dispatch-prompt` | defer | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/memory-capture` | defer | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/nudge-claude-md-update` | reject | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/remind-inprogress` | reject | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/session-start` | defer | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/validate-completion` | reject | decided |  | 2026-10-14-migration | unknown |
+| `hook:templates/hooks/validate-epic-close` | defer | decided |  | 2026-10-14-migration | unknown |
+| `skill:skills/create-beads-orchestration` | reject | decided (whole skill) |  | 2026-10-14-migration | unknown |
+| `skill:skills/subagents-discipline` | adopt-merged | not analysed | verification-before-completion | 2026-10-14-migration | unknown |
+| `skill:templates/skills/react-best-practices` | defer | decided (whole skill) |  | 2026-11-22-rejects-review | unknown |
+| `skill:templates/skills/subagents-discipline` | defer | decided (whole skill) |  | 2026-10-14-migration | unknown |

@@ -8,14 +8,6 @@ dependency-edges:
   skills: [doc:.claude/skills/mvp-mode/playbooks/implement.md, tracker, wayfinder]
   why: "Each lets the tracker graph's readiness drive the work: tracker writes the genuine edges of stages, plan stages and decision tickets by returned ID, wayfinder picks a map's genuine prerequisites and works its ready frontier, and implement's spec scope runs a spec's tickets from the ready frontier, adding a blocking edge it finds missing; edge semantics stay in beads."
   reviewed: "2026-11-11"
-drift-scan:
-  skills: [harness-scan, harness-status]
-  why: "Both run the one drift command, scan for a single harness and status as a sweep of all of them; a pointer between them would add a hop to a one-line command."
-  reviewed: "2026-10-30"
-pin-preserving-fetch:
-  skills: [harness-scan, harness-status]
-  why: "Both run the fetching drift command themselves, so each must state that a fetch never moves pins and that --no-fetch skips the network."
-  reviewed: "2026-10-30"
 glossary-entry-template:
   skills: [domain-modeling, teach]
   why: "Each keeps a glossary of its own (project language, the learner's workspace) in one entry format, with its own admission rules."
@@ -43,10 +35,6 @@ neutral-framing:
 no-silent-substitution:
   skills: [model-council, perspective-council]
   why: "Either council can lose a member, and each must report the gap rather than fill it."
-  reviewed: "2026-10-30"
-material-risk-review:
-  skills: [harness-evaluate, to-spec]
-  why: "Each gates acceptance of its own output, a spec or a template adoption, on an independent critic; the critic itself belongs to review."
   reviewed: "2026-10-30"
 no-stale-code-snippets:
   skills: [to-plan, to-spec]
@@ -160,10 +148,6 @@ run-limits-first:
   skills: [doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md]
   why: "Each long loop fixes its own limits before its first change, from the same stated defaults, and gives them to `wake`."
   reviewed: "2026-11-04"
-stated-unattended-gate:
-  skills: [doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/bug-fix.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md]
-  why: "The same one sentence tells each of these playbooks whether a run is away; each then takes its own branch or exit."
-  reviewed: "2026-11-04"
 worktree-environment-proof:
   skills: [doc:.claude/skills/mvp-mode/playbooks/autonomous-run.md, doc:.claude/skills/mvp-mode/playbooks/hillclimb.md]
   why: "Each stated unattended loop proves its own command responds in its own worktree before starting; the check runs at each one's setup."
@@ -211,10 +195,6 @@ named-scope-first:
 authority-separation:
   skills: [harness-publish, doc:.claude/skills/mvp-mode/playbooks/skill-curation.md]
   why: "harness-publish confirms publish and commit authority separately at its own entry; the playbook's delivery step states the same split for the whole curation path. Each is read alone."
-  reviewed: "2026-11-12"
-record-command:
-  skills: [harness-evaluate, doc:.claude/skills/mvp-mode/playbooks/skill-curation.md]
-  why: "harness-evaluate records its own ruling; the playbook's ruling step names the same command for every curation operation. A pointer would add a hop to one command line."
   reviewed: "2026-11-12"
 no-preamble:
   skills: [brief-me, pr]
@@ -436,10 +416,6 @@ regression-proof-and-rerun:
   skills: [doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md, doc:.claude/skills/mvp-mode/playbooks/implement.md]
   why: "Autopilot-full's build step is implement's Task loop, which proves a fix with a regression check and reruns the failing scenario (bead cr-p3em.4)."
   reviewed: "2026-11-23"
-no-reused-implementer:
-  skills: [doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md, doc:.claude/skills/mvp-mode/playbooks/implement.md]
-  why: "Autopilot-full's build step gives each bead a newly started implementer when it delegates, as implement's Task loop does (bead cr-p3em.4)."
-  reviewed: "2026-11-23"
 completion-criteria-clarity:
   skills: [authoring-for-agents, control-loop]
   why: "authoring-for-agents asks every written step to end on a checkable criterion; control-loop applies it to its own build steps, each ending on a Done when line, adopted with the loop design from its upstream unit (bead cr-p3em.6)."
@@ -448,3 +424,15 @@ gate-loosening-held:
   skills: [control-loop, doc:.claude/skills/mvp-mode/playbooks/autopilot-full.md]
   why: "Both run unattended under the owner's grant and hold every loosening of a gate for the owner; control-loop's case is clearing a target by silencing the sensor's tool, which its actuator skips instead (bead cr-p3em.6)."
   reviewed: "2026-11-24"
+attended-or-away-boundary:
+  skills: [doc:AGENTS.md, mvp-mode]
+  why: "mvp-mode holds the canonical attended-or-away rule so plugin adopters without AGENTS.md still get it; AGENTS.md states the one-line Authority summary pointing to mvp-mode (bead cr-r2pa.2.16)."
+  reviewed: "2026-12-12"
+saved-council-resolution:
+  skills: [model-council, perspective-council]
+  why: "Both councils resolve optional named rosters from .delegation/councils[.local].toml with inline overrides and offer to save on yes, each under its own section ([model.*] vs [perspective.*]) and trigger (bead cr-r2pa.3.44)."
+  reviewed: "2026-12-12"
+retrieval-practice:
+  skills: [socratic-tutor, teach]
+  why: "Both require the learner to retrieve answers from memory through questions or exercises; teach pairs optional retrieval checks with plain explanations and courses, while socratic-tutor enforces unprompted recall inside a strict Socratic mastery loop."
+  reviewed: "2026-12-13"

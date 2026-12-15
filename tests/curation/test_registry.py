@@ -31,6 +31,7 @@ from curation.registry import (
 from curation.registry import traits as trait_facts
 from curation.registry.checks import ledger as checks_ledger
 from curation.registry.checks import records as record_checks
+from curation.registry.checks.ledger import add_alternative_errors, unsealed_events
 from curation.registry.record import _target_hash
 from curation.registry.views import records as record_views
 from curation.scan import catalog as scan
@@ -262,12 +263,11 @@ def test_principle_is_a_routed_file_not_a_skill_folder(
     cfg = _baseline(tmp_path)
     name = "principle-example"
     _write_record(cfg, name, "engineering", "Design", "Architecture")
-    playbook = cfg.playbooks_dir / "route.md"  # type: ignore[attr-defined]
-    playbook.parent.mkdir(parents=True)
-    playbook.write_text(
-        "---\ntrigger: Route it.\nsteps:\n  - id: route#1\n    when: always\n"
+    _steps()._write_playbook(
+        cfg,
+        "route",
+        "---\nsteps:\n  - id: route#1\n    when: always\n"
         f'    calls: [{{to: "skill:{name}"}}]\n---\n# Route\n',
-        encoding="utf-8",
     )
 
     def check_output() -> str:
@@ -374,12 +374,31 @@ def test_round_record_seal_and_structured_json(tmp_path: Path) -> None:
             "skill": "planning",
         }
     )
+    # An `add` dated from ADD_ALTERNATIVE_FROM cites a resolvable path:line.
+    with pytest.raises(SystemExit, match="nearest existing alternative"):
+        cli.cmd_record(cfg, _rec_ns(json=payload))
+    (cfg.repo_root / "x").write_text("the nearest alternative\n", encoding="utf-8")  # type: ignore[attr-defined]
     assert cli.cmd_record(cfg, _rec_ns(json=payload)) == 0
     _, events, errors = loaders.load_ledger(cfg)
     assert not errors and len(events) == 1
     assert events[0].id == "2026-10-14-x:001" and events[0].date  # auto id + date
-    ledger.seal(cfg, "2026-10-14-x")
+    # Sealing holds the open round's dated adds to the rule first (R2-4).
+    (cfg.repo_root / "x").rename(cfg.repo_root / "y")  # type: ignore[attr-defined]
+    seal_ns = _ns(round_command="seal", round_id="2026-10-14-x")
+    with pytest.raises(SystemExit, match="refused to seal"):
+        cli.cmd_round(cfg, seal_ns)
+    # A path spelling of the same round never slips past that check (R3-1).
+    with pytest.raises(SystemExit, match="bare round name"):
+        cli.cmd_round(cfg, _ns(round_command="seal", round_id="./2026-10-14-x"))
+    assert ledger.open_round(cfg) is not None
+    (cfg.repo_root / "y").rename(cfg.repo_root / "x")  # type: ignore[attr-defined]
+    assert cli.cmd_round(cfg, seal_ns) == 0
     assert ledger.open_round(cfg) is None
+    # Once sealed, a later edit of the cited file never re-fails the add (M5).
+    (cfg.repo_root / "x").unlink()  # type: ignore[attr-defined]
+    events = loaders.load_ledger(cfg)[1]
+    assert add_alternative_errors(cfg, events)
+    assert add_alternative_errors(cfg, unsealed_events(cfg, events)) == []
 
 
 def test_round_open_prefixes_date_without_doubling(tmp_path: Path) -> None:
@@ -585,7 +604,14 @@ def test_reusing_a_renamed_name_is_refused(
     _write_round(cfg, "2026-10-14-r", *retiring, undo)
     assert (
         cli.cmd_record(
-            cfg, _rec_ns(kind="add", subject="ours:planning", why="w", skill="planning")
+            cfg,
+            _rec_ns(
+                kind="add",
+                subject="ours:planning",
+                why="w",
+                skill="planning",
+                date="2026-10-14",
+            ),
         )
         == 0
     )
@@ -1219,6 +1245,61 @@ def test_check_rejects_uncovered_skill_dir(
     _fails_with(cfg, capsys, "skills.yaml: planning: no .claude/skills/planning folder")
 
 
+@pytest.mark.parametrize("kind", ["retire", "merge"])
+def test_check_lets_a_gone_skill_entry_lose_its_folder(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], kind: str
+) -> None:
+    # cr-r2pa.3.24: the ledger's lifecycle, not the `status` field, decides.
+    cfg = _baseline(tmp_path)
+    _write_skill(cfg, "old")
+    _write_record(cfg, "old", "core", "X", "Coordination")
+    ledger.seal(cfg, "2026-10-14-r")
+    gone = _ours_event("2026-10-15-g:2", kind, "old")
+    if kind == "merge":
+        gone["skill"] = "planning"
+    _write_round(
+        cfg,
+        "2026-10-15-g",
+        _ours_event("2026-10-15-g:1", "add", "old"),
+        gone,
+        date="2026-10-15",
+    )
+    assert cli.cmd_build(cfg, _ns()) == 0
+    shutil.rmtree(cfg.skills_dir / "old")  # type: ignore[attr-defined]
+    # The record stays generated; only its description, read from the folder, goes.
+    assert cli.cmd_build(cfg, _ns()) == 0
+    assert cli.cmd_check(cfg, _ns()) == 0, capsys.readouterr()
+    record = cfg.skill_records_dir / "core" / "old.md"  # type: ignore[attr-defined]
+    assert "\n# old\n\nNo description.\n" in record.read_text(encoding="utf-8")
+    # A live skill with no folder still fails.
+    shutil.rmtree(cfg.skills_dir / "planning")  # type: ignore[attr-defined]
+    _fails_with(cfg, capsys, "skills.yaml: planning: no .claude/skills/planning folder")
+
+
+def test_a_re_added_skill_needs_its_folder_again(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`add`, `retire`, `add` again: the skill is live, so its missing folder
+    fails `check` even though it was once retired."""
+    cfg = _baseline(tmp_path)
+    _write_skill(cfg, "old")
+    _write_record(cfg, "old", "core", "X", "Coordination")
+    ledger.seal(cfg, "2026-10-14-r")
+    _write_round(
+        cfg,
+        "2026-10-15-g",
+        _ours_event("2026-10-15-g:1", "add", "old"),
+        _ours_event("2026-10-15-g:2", "retire", "old"),
+        _ours_event("2026-10-15-g:3", "add", "old"),
+        date="2026-10-15",
+    )
+    assert cli.cmd_build(cfg, _ns()) == 0
+    assert cli.cmd_check(cfg, _ns()) == 0, capsys.readouterr()
+    shutil.rmtree(cfg.skills_dir / "old")  # type: ignore[attr-defined]
+    assert cli.cmd_build(cfg, _ns()) == 0
+    _fails_with(cfg, capsys, "skills.yaml: old: no .claude/skills/old folder")
+
+
 def test_check_accepts_alias_stub_and_in_progress(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1265,23 +1346,22 @@ def test_skills_yaml_and_generated_records(
     (stray.skill_records_dir / "core" / "planning.md").write_text(text)  # type: ignore[attr-defined]
     _fails_with(stray, capsys, "core/planning.md: no skills.yaml entry generates")
 
-    # (c) two active skills in one domain · sub-stage each need a boundary
+    # (c) two active skills in one sub-stage, in any domain, each need a
+    # boundary; a principle there is another kind and needs none
     two = _baseline(tmp_path / "two")
     _write_skill(two, "slicing")
-    _write_record(two, "slicing", "engineering", "Design", "Decomposition")
+    _write_record(two, "slicing", "core", "Design", "Decomposition")
     assert cli.cmd_build(two, _ns()) == 0
     _fails_with(
-        two, capsys, "planning: shares engineering · Decomposition with slicing"
+        two, capsys, "planning: shares Design · Decomposition with skills slicing"
     )
     _write_record(
         two, "planning", "engineering", "Design", "Decomposition", boundary="P."
     )
-    _write_record(
-        two, "slicing", "engineering", "Design", "Decomposition", boundary="S."
-    )
+    _write_record(two, "slicing", "core", "Design", "Decomposition", boundary="S.")
     assert cli.cmd_build(two, _ns()) == 0
     assert cli.cmd_check(two, _ns()) == 0
-    slicing = two.skill_records_dir / "engineering" / "slicing.md"  # type: ignore[attr-defined]
+    slicing = two.skill_records_dir / "core" / "slicing.md"  # type: ignore[attr-defined]
     assert "A test skill.\n\n**Boundary:** S.\n\n<!--" in slicing.read_text()
 
     # (d) strict schema, duplicate-key-safe
@@ -2812,7 +2892,16 @@ def _steps() -> Any:
 
 def _rename(cfg: object, old: str, new: str) -> int:
     fields = {"kind": "rename", "subject": old, "skill": new, "why": "renamed"}
-    return cli.cmd_record(cfg, _rec_ns(json=json.dumps(fields)))  # type: ignore[arg-type]
+    code = cli.cmd_record(cfg, _rec_ns(json=json.dumps(fields)))  # type: ignore[arg-type]
+    if code == 0:
+        _steps()._set_status(cfg, old, "retired")  # README §3: renamed away
+    return code
+
+
+def _mend() -> str:
+    """The `fix` fixture playbook as `mend`."""
+    fix: str = _steps().FIX
+    return fix.replace("fix#", "mend#").replace("fix/notes", "mend/notes")
 
 
 def _renamed_playbook(base: Path, *, rename: bool = True) -> object:
@@ -2849,8 +2938,8 @@ def _renamed_playbook(base: Path, *, rename: bool = True) -> object:
     folder = cfg.playbooks_dir  # type: ignore[attr-defined]
     (folder / "fix").rename(folder / "mend")
     (folder / "fix.md").unlink()
-    mend = st.FIX.replace("fix#", "mend#").replace("fix/notes", "mend/notes")
-    st._write_playbook(cfg, "mend", mend)
+    st._set_entry(cfg, st.FIX_PATH, None)  # the entry moves with its file
+    st._write_playbook(cfg, "mend", _mend())
     assert st._record(cfg, "add", new) == 0
     if rename:
         assert _rename(cfg, old, new) == 0
@@ -2892,8 +2981,7 @@ def test_a_renamed_playbook_keeps_its_adoptions(
         return str(st.status.provisions(context)[gate])
 
     assert label() == "delivered"
-    mend = (cfg.playbooks_dir / "mend.md").read_text()  # type: ignore[attr-defined]
-    st._write_playbook(cfg, "mend", mend.replace("[gate]", "[]"))
+    st._write_playbook(cfg, "mend", _mend().replace("[gate]", "[]"))
     assert st._record(cfg, "update", new, withdraws=[gate]) == 0
     assert cli.cmd_build(cfg, _ns()) == 0  # type: ignore[arg-type]
     assert cli.cmd_check(cfg, _ns()) == 0, capsys.readouterr().err  # type: ignore[arg-type]
@@ -2998,6 +3086,50 @@ def test_a_renamed_away_playbook_path_is_not_reused(
     assert cli.cmd_check(cfg, _ns()) == 0, capsys.readouterr().err  # type: ignore[arg-type]
 
 
+def test_a_renamed_playbook_can_be_retired_at_its_destination(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`rename old → new`, then the new file removed and `new` retired:
+    `record` and `check` both accept it, and `old` still forwards to `new`.
+    A `retire old` appended after the rename is refused by `check`, as by
+    `record`: the rename, not an `add` or `update`, is old's effective event."""
+    st = _steps()
+    old, new = f"doc:{st.FIX_PATH}", f"doc:{MEND_PATH}"
+    cfg = _renamed_playbook(tmp_path)
+    folder = cfg.playbooks_dir  # type: ignore[attr-defined]
+    (folder / "mend.md").unlink()
+    shutil.rmtree(folder / "mend")
+    assert st._record(cfg, "retire", new) == 0
+    assert cli.cmd_build(cfg, _ns()) == 0  # type: ignore[arg-type]
+    assert cli.cmd_check(cfg, _ns()) == 0, capsys.readouterr().err  # type: ignore[arg-type]
+    events = loaders.load_ledger(cfg)[1]  # type: ignore[arg-type]
+    forward, _ = ledger.build_lifecycle(ledger.live_events(events))
+    assert ledger.resolve_skill(old, forward) == new
+
+    with pytest.raises(SystemExit, match="no effective `add` or `update` to retire"):
+        st._record(cfg, "retire", old)
+    st._append(cfg, st._retire_event(st.FIX_PATH, 900))
+    _fails_with(
+        cfg, capsys, f"2026-10-14-r:900: {old} has no effective `add` or `update`"
+    )
+
+
+def test_check_refuses_a_retire_of_a_never_tracked_playbook(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A hand-appended `retire` on an absent playbook path no event tracked
+    fails `check`, as `record` refuses it."""
+    st = _steps()
+    cfg = st._playbook_cfg(tmp_path)
+    gone = ".claude/skills/mvp-mode/playbooks/gone.md"
+    with pytest.raises(SystemExit, match="no effective `add` or `update` to retire"):
+        st._record(cfg, "retire", f"doc:{gone}")
+    st._append(cfg, st._retire_event(gone, 900))
+    _fails_with(
+        cfg, capsys, f"2026-10-14-r:900: doc:{gone} has no effective `add` or `update`"
+    )
+
+
 def test_plain_name_lifecycle_is_unchanged() -> None:
     """Regression (unchanged code): a skill renamed, then merged into a
     playbook, resolves to it under its plain names, renders with its trait
@@ -3020,3 +3152,22 @@ def test_plain_name_lifecycle_is_unchanged() -> None:
     assert checks_ledger.reuse_errors(events) == [
         "r:4: add reintroduces 'old', retired by rename r:2"
     ]
+
+
+def test_router_parse_reads_routes_md(tmp_path: Path) -> None:
+    """A repo's own route lines live in `mvp-mode/routes.md` beside the router;
+    the registry reads them as router lines."""
+    from curation.registry.views import viewer
+
+    cfg = _make_cfg(tmp_path)
+    cfg.router_path.parent.mkdir(parents=True)  # type: ignore[attr-defined]
+    cfg.router_path.write_text("## Principles\n\n", encoding="utf-8")  # type: ignore[attr-defined]
+    (cfg.router_path.parent / "routes.md").write_text(  # type: ignore[attr-defined]
+        "# Routes\n\n- `principles/local.md`: a local situation.\n\n"
+        "```markdown\n- `principles/ghost.md`: an example only.\n```\n",
+        encoding="utf-8",
+    )
+    assert loaders.skill_description(cfg, "principle-local") == "a local situation."
+    assert loaders.skill_description(cfg, "principle-ghost") == ""
+    router = viewer.build_router(cfg, cfg.router_path.read_text(), {}, {}, {})  # type: ignore[arg-type,attr-defined]
+    assert [p["name"] for p in router["principles"]] == ["local"]

@@ -25,14 +25,12 @@ from curation.registry.loaders import (
     load_reports,
     load_skills,
     load_trait_definitions,
-    load_trait_policy,
     load_traits,
     report_key,
 )
 from curation.registry.models import (
     Event,
     Pairing,
-    PolicyEntry,
     Report,
     ReportAnalysis,
     ReportRow,
@@ -40,7 +38,6 @@ from curation.registry.models import (
     TraitDefinition,
     UpstreamTraitEntry,
 )
-from curation.registry.policy import live_policy
 from curation.registry.steps import load_playbooks
 from curation.registry.traits import (
     _upstream_traits,
@@ -65,11 +62,6 @@ class Context:
     current: dict[str, Event]
     reports: dict[str, Report]
     sealed: dict[str, str]
-    policies: dict[str, PolicyEntry]
-
-    @property
-    def live_policy(self) -> dict[str, PolicyEntry]:
-        return live_policy(self.policies, self.definitions)
 
 
 def load_context(cfg: RegistryConfig) -> Context:
@@ -79,7 +71,6 @@ def load_context(cfg: RegistryConfig) -> Context:
     skills, skill_errors = load_skills(cfg)
     _, events, ledger_errors = load_ledger(cfg)
     reports, report_errors = load_reports(cfg)
-    policies, policy_errors = load_trait_policy(cfg)
     playbooks, playbook_errors = load_playbooks(cfg)
     errors = (
         def_errors
@@ -87,7 +78,6 @@ def load_context(cfg: RegistryConfig) -> Context:
         + skill_errors
         + ledger_errors
         + report_errors
-        + policy_errors
         + playbook_errors
     )
     if errors:
@@ -101,7 +91,6 @@ def load_context(cfg: RegistryConfig) -> Context:
         current=effective_by_subject(live_events(events)),
         reports=reports,
         sealed=manifest_reports(cfg),
-        policies=policies,
     )
 
 
@@ -313,8 +302,7 @@ def draft(
         row = dict(old_rows.get(tid) or _empty_row(scope[tid]))
         row["scope"] = scope[tid]
         row.update(compute_fact(tid, compared, ctx.held, ctx.definitions).model_dump())
-        policy = ctx.live_policy.get(tid)
-        row["policy"] = policy.prefill().model_dump() if policy else None
+        row["policy"] = None
         rows[tid] = row
     overlap, placement, suggested = compute_pairing(
         analysis.traits,

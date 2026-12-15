@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+import functools
 import json
 import re
 from pathlib import Path
@@ -14,7 +16,7 @@ from curation.registry.models import (
     Event,
     Frontmatter,
     OursTraitEntry,
-    PolicyEntry,
+    OwnerEntry,
     Report,
     RoundHeader,
     SharingEntry,
@@ -22,7 +24,12 @@ from curation.registry.models import (
     TraitDefinition,
     UpstreamTraitEntry,
 )
-from curation.registry.vocab import _SLUG_RE, _TRAIT_ID_RE, PRINCIPLE_PREFIX
+from curation.registry.vocab import (
+    _SLUG_RE,
+    _TRAIT_ID_RE,
+    PLAYBOOK_PREFIX,
+    PRINCIPLE_PREFIX,
+)
 
 _FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}(?=[^`]*$)|~{3,})")
 
@@ -52,6 +59,21 @@ _StrictYamlLoader.add_constructor(
 )
 
 
+@functools.lru_cache(maxsize=512)
+def _parse_yaml(text: str, strict: bool) -> Any:
+    """Parse `text` once per distinct content with the pure-Python loader.
+    libyaml is not used: it accepts input this loader rejects (a tab after
+    `key:`), so the result would depend on whether it is installed."""
+    return yaml.load(text, Loader=_StrictYamlLoader if strict else yaml.SafeLoader)
+
+
+def load_yaml(text: str, *, strict: bool = True) -> Any:
+    """`text` parsed by the strict loader (`strict=False`: `yaml.safe_load`).
+    Parses are cached by content and each caller gets its own copy, so loading
+    the same file again in one command costs a copy, not a parse."""
+    return copy.deepcopy(_parse_yaml(text, strict))
+
+
 def load_trait_definitions(
     cfg: RegistryConfig,
 ) -> tuple[dict[str, TraitDefinition], list[str]]:
@@ -60,7 +82,7 @@ def load_trait_definitions(
     if not path.is_file():
         return {}, []
     try:
-        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictYamlLoader)
+        raw = load_yaml(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         return {}, [f"trait-definitions.yaml: {exc}"]
     if raw is None:
@@ -96,12 +118,19 @@ def traits_file_for(key: str) -> str:
 TraitEntry = OursTraitEntry | UpstreamTraitEntry
 
 
+def is_playbook_key(cfg: RegistryConfig, key: str) -> bool:
+    """`doc:<playbook file>`: an `ours.yaml` key holding a playbook's trigger,
+    traits and steps (unit-kinds St2), not a trait entry."""
+    return key.startswith("doc:") and cfg.is_playbook_path(key[len("doc:") :])
+
+
 def load_traits(cfg: RegistryConfig) -> tuple[dict[str, TraitEntry], list[str]]:
     """Parse every `traits/*.yaml`; an absent folder means empty (§2). `ours:`
     and `doc:` keys are ours entries, every other key an upstream entry. Each key
     sits in exactly one file, the one matching its source; a harness file needs
     the harness's catalog (check item 8). Files are read in name order, so
-    `out` keeps every file's key order."""
+    `out` keeps every file's key order. A playbook's `doc:` entry is left out:
+    `steps.load_playbooks` reads it."""
     folder = cfg.traits_dir
     if not folder.is_dir():
         return {}, []
@@ -114,7 +143,7 @@ def load_traits(cfg: RegistryConfig) -> tuple[dict[str, TraitEntry], list[str]]:
         if path.name != OURS_TRAITS_FILE and path.stem not in catalogs:
             errors.append(f"{name}: no catalog for harness {path.stem!r}")
         try:
-            raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictYamlLoader)
+            raw = load_yaml(path.read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:
             errors.append(f"{name}: {exc}")
             continue
@@ -135,6 +164,8 @@ def load_traits(cfg: RegistryConfig) -> tuple[dict[str, TraitEntry], list[str]]:
                 errors.append(
                     f"{name}: {key}: belongs in traits/{traits_file_for(key)}"
                 )
+            if is_playbook_key(cfg, key):
+                continue  # a playbook's entry: `steps.load_playbooks` reads it
             ours = key.startswith(("ours:", "doc:"))
             model: type[TraitEntry] = OursTraitEntry if ours else UpstreamTraitEntry
             try:
@@ -150,7 +181,7 @@ def load_skills(cfg: RegistryConfig) -> tuple[dict[str, SkillEntry], list[str]]:
     if not path.is_file():
         return {}, []
     try:
-        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictYamlLoader)
+        raw = load_yaml(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         return {}, [f"skills.yaml: {exc}"]
     if raw is None:
@@ -170,7 +201,40 @@ def load_skills(cfg: RegistryConfig) -> tuple[dict[str, SkillEntry], list[str]]:
     return out, errors
 
 
-def _load_trait_keyed[M: (PolicyEntry, SharingEntry)](
+OWNERS_FILE = "owners.yaml"
+
+
+def load_owners(cfg: RegistryConfig) -> tuple[dict[str, OwnerEntry], list[str]]:
+    """Parse `owners.yaml`: sub-stage owners that are not units; absent means
+    empty (README §2)."""
+    path = cfg.registry_dir / OWNERS_FILE
+    if not path.is_file():
+        return {}, []
+    try:
+        raw = load_yaml(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        return {}, [f"{OWNERS_FILE}: {exc}"]
+    if raw is None:
+        return {}, []
+    if not isinstance(raw, dict):
+        return {}, [f"{OWNERS_FILE}: top level must be a mapping"]
+    out: dict[str, OwnerEntry] = {}
+    errors: list[str] = []
+    for label, body in raw.items():
+        try:
+            out[str(label)] = OwnerEntry.model_validate(body)
+        except Exception as exc:  # noqa: BLE001 - surfaced as a validation error
+            errors.append(f"{OWNERS_FILE}: {label}: {exc}")
+            continue
+        for rel in out[str(label)].paths:
+            target = (cfg.repo_root / rel).resolve()
+            root = cfg.repo_root.resolve()
+            if target == root or not target.is_relative_to(root) or not target.exists():
+                errors.append(f"{OWNERS_FILE}: {label}: no such path {rel!r}")
+    return out, errors
+
+
+def _load_trait_keyed[M: SharingEntry](
     path: Path, model: type[M]
 ) -> tuple[dict[str, M], list[str]]:
     """A YAML mapping of trait ID → `model`; absent or `{}` means empty."""
@@ -178,7 +242,7 @@ def _load_trait_keyed[M: (PolicyEntry, SharingEntry)](
     if not path.is_file():
         return {}, []
     try:
-        raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictYamlLoader)
+        raw = load_yaml(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         return {}, [f"{name}: {exc}"]
     if raw is None:
@@ -198,13 +262,6 @@ def _load_trait_keyed[M: (PolicyEntry, SharingEntry)](
     return out, errors
 
 
-def load_trait_policy(
-    cfg: RegistryConfig,
-) -> tuple[dict[str, PolicyEntry], list[str]]:
-    """Parse `trait-policy.yaml` (stages-design §Trait policy)."""
-    return _load_trait_keyed(cfg.trait_policy_path, PolicyEntry)
-
-
 def load_trait_sharing(
     cfg: RegistryConfig,
 ) -> tuple[dict[str, SharingEntry], list[str]]:
@@ -217,12 +274,34 @@ def principle_names(cfg: RegistryConfig) -> set[str]:
     return {f"{PRINCIPLE_PREFIX}{p.stem}" for p in cfg.principles_dir.glob("*.md")}
 
 
+def playbook_unit_names(cfg: RegistryConfig) -> set[str]:
+    """Each playbook's unit name, `playbook-<stem>`, from the files directly in
+    `playbooks_dir` (its subfolders hold references, not units)."""
+    return {f"{PLAYBOOK_PREFIX}{p.stem}" for p in cfg.playbooks_dir.glob("*.md")}
+
+
 def unit_file(cfg: RegistryConfig, name: str) -> Path:
-    """The file that defines a `skills.yaml` entry: a principle's own file, or a
-    skill's `SKILL.md`."""
+    """The file of a unit a `skill:<name>` call or a plain ledger name may
+    target: a principle's own file, or a skill's `SKILL.md`. A playbook's
+    placement key is never such a name; see `placement_file`."""
     if name.startswith(PRINCIPLE_PREFIX):
         return cfg.principles_dir / f"{name.removeprefix(PRINCIPLE_PREFIX)}.md"
     return cfg.skills_dir / name / "SKILL.md"
+
+
+def placement_file(cfg: RegistryConfig, name: str) -> Path:
+    """The file a `skills.yaml` entry places: `unit_file`, or for a
+    `playbook-<name>` key the playbook file."""
+    if name.startswith(PLAYBOOK_PREFIX):
+        return cfg.playbooks_dir / f"{name.removeprefix(PLAYBOOK_PREFIX)}.md"
+    return unit_file(cfg, name)
+
+
+def playbook_holder(cfg: RegistryConfig, name: str) -> str:
+    """A `playbook-<name>` key's ledger and trait identity, `doc:<path>`,
+    whether or not the file still exists (README §4b)."""
+    path = placement_file(cfg, name).relative_to(cfg.repo_root)
+    return f"doc:{path.as_posix()}"
 
 
 def _unfenced_lines(text: str) -> list[str]:
@@ -246,32 +325,66 @@ def _unfenced_lines(text: str) -> list[str]:
     return kept
 
 
-def _principle_situation(cfg: RegistryConfig, name: str) -> str:
-    """A principle's situation: its line in the router's live `## Principles`
-    section, the only copy (unit-kinds P1). Comments and fenced examples route
-    nothing, as in the catalog check. Empty when the router has none."""
-    if not cfg.router_path.is_file():
+def routes_text(cfg: RegistryConfig) -> str:
+    """The repo's own route lines, `routes.md` beside the router, with comments
+    and fenced examples removed; any remaining line there in a router entry's
+    form routes, whatever its heading. Empty when absent."""
+    path = cfg.router_path.parent / "routes.md"
+    if not path.is_file():
         return ""
-    stem = re.escape(name.removeprefix(PRINCIPLE_PREFIX))
-    entry = re.compile(rf"- `principles/{stem}\.md`:\s*(.+)")
-    text = re.sub(
-        r"<!--.*?-->", "", cfg.router_path.read_text(encoding="utf-8"), flags=re.DOTALL
-    )
+    return clean_routes(path.read_text(encoding="utf-8"))
+
+
+def clean_routes(text: str) -> str:
+    """`routes.md` text with comments and fenced examples removed."""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    return "\n".join(_unfenced_lines(text)) + "\n"
+
+
+# A unit's router section: principles and playbooks each have one line there.
+_ROUTER_SECTIONS = {
+    PRINCIPLE_PREFIX: ("principles", "Principles"),
+    PLAYBOOK_PREFIX: ("playbooks", "Playbooks"),
+}
+
+
+def router_line_in(router: str, routes: str, name: str) -> str:
+    """A principle's or playbook's line in the router text's live section
+    (`## Principles` or `## Playbooks`) or in the routes text, the only copy of
+    its purpose (unit-kinds P1). Comments and fenced examples route nothing, as
+    in the catalog check. Empty when neither has one or `name` is a skill."""
+    prefix = next((p for p in _ROUTER_SECTIONS if name.startswith(p)), None)
+    if prefix is None:
+        return ""
+    folder, section = _ROUTER_SECTIONS[prefix]
+    stem = re.escape(name.removeprefix(prefix))
+    entry = re.compile(rf"- `{folder}/{stem}\.md`:\s*(.+)")
     in_section = False
-    for line in _unfenced_lines(text):
+    for line in _unfenced_lines(re.sub(r"<!--.*?-->", "", router, flags=re.DOTALL)):
         if line.startswith("## "):
-            in_section = line[3:].strip() == "Principles"
+            in_section = line[3:].strip() == section
         elif in_section and (found := entry.fullmatch(line.rstrip())):
+            return " ".join(found.group(1).split())
+    for line in routes.splitlines():
+        if found := entry.fullmatch(line.rstrip()):
             return " ".join(found.group(1).split())
     return ""
 
 
+def router_line(cfg: RegistryConfig, name: str) -> str:
+    """`router_line_in` over the working tree's router and `routes.md`."""
+    router = (
+        cfg.router_path.read_text(encoding="utf-8") if cfg.router_path.is_file() else ""
+    )
+    return router_line_in(router, routes_text(cfg), name)
+
+
 def skill_description(cfg: RegistryConfig, skill: str) -> str:
     """A skill's `description` from its `SKILL.md` frontmatter, or a principle's
-    situation from the router, whitespace-collapsed; empty when absent or
+    or playbook's router line, whitespace-collapsed; empty when absent or
     unreadable."""
-    if skill.startswith(PRINCIPLE_PREFIX):
-        return _principle_situation(cfg, skill)
+    if skill.startswith((PRINCIPLE_PREFIX, PLAYBOOK_PREFIX)):
+        return router_line(cfg, skill)
     path = unit_file(cfg, skill)
     if not path.is_file():
         return ""
@@ -282,7 +395,7 @@ def skill_description(cfg: RegistryConfig, skill: str) -> str:
     if not sep:
         return ""
     try:
-        data = yaml.safe_load(block)
+        data = load_yaml(block, strict=False)
     except yaml.YAMLError:
         return ""
     desc = data.get("description") if isinstance(data, dict) else None
@@ -412,7 +525,7 @@ def report_files(cfg: RegistryConfig) -> list[Path]:
 
 def load_report(path: Path) -> Report:
     """One report file, strictly; raises on a YAML or schema error."""
-    raw = yaml.load(path.read_text(encoding="utf-8"), Loader=_StrictYamlLoader)
+    raw = load_yaml(path.read_text(encoding="utf-8"))
     return Report.model_validate(raw)
 
 

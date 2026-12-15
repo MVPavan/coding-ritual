@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import re
 from datetime import date as date_cls
+from pathlib import PurePosixPath
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -12,8 +12,10 @@ from curation.registry.vocab import (
     _SLUG_RE,
     _TRAIT_ID_RE,
     ALL_SUBSTAGES,
+    DOMAIN_ORDER,
     OURS_KINDS,
     PLAYBOOK_KINDS,
+    PLAYBOOK_PREFIX,
     SUBSTAGES,
     TRAIT_DOMAINS,
     TRAIT_KINDS,
@@ -102,33 +104,6 @@ class GuideVerdict(StrictModel):
         return self.verdict == "ok" or self.override is not None
 
 
-Stance = Literal["avoid", "reword"]
-
-_RULE_ID_RE = re.compile(r"^[A-Z]+-\d+$")
-_DIGEST_RE = re.compile(r"^[0-9a-f]{12}$")
-
-
-def _check_rules(rules: dict[str, str], where: str) -> None:
-    """GUIDE rule IDs mapped to 12-hex digests (stages-design §Trait policy)."""
-    for rule, digest in rules.items():
-        if not _RULE_ID_RE.fullmatch(rule):
-            raise ValueError(f"{where}: {rule!r} is not a GUIDE rule ID")
-        if not _DIGEST_RE.fullmatch(digest):
-            raise ValueError(f"{where}: {rule} digest {digest!r} is not 12 hex chars")
-
-
-class PolicyBasis(StrictModel):
-    """The trait policy a trait event was recorded under (`policy_basis`)."""
-
-    stance: Stance
-    rules: dict[str, str]
-
-    @model_validator(mode="after")
-    def _check(self) -> PolicyBasis:
-        _check_rules(self.rules, "policy_basis")
-        return self
-
-
 class Event(StrictModel):
     type: Literal["event"]
     id: str
@@ -171,13 +146,19 @@ class Event(StrictModel):
     target_tree_hash: str | None = None
     guide: GuideVerdict | None = None  # a rewording completion's confirmation
     revisit_when: str | None = None  # when a defer is reconsidered (3.5)
-    # --- trait policy (stages-design §Trait policy) ---
     override: str | None = None  # why an `avoid` trait is adopted anyway (3.5a)
-    policy_basis: PolicyBasis | None = None  # the policy the event was recorded under
+    # Trait policy was retired (cr-r2pa.3.33); older events carry `null`.
+    policy_basis: None = None
 
     @model_validator(mode="after")
     def _check(self) -> Event:
         _require_iso(self.date, f"event {self.id}")
+        for name in (self.subject.removeprefix("ours:"), self.skill or ""):
+            if name.startswith(PLAYBOOK_PREFIX):
+                raise ValueError(
+                    f"{self.id}: {name!r} is a playbook's placement key; a playbook's "
+                    f"ledger identity is doc:<path> (README §4b)"
+                )
         self._check_contextual_fields()
         if self.subject.startswith("doc:"):
             self._check_playbook_subject()
@@ -220,7 +201,7 @@ class Event(StrictModel):
 
     def _check_playbook_subject(self) -> None:
         """A playbook is its own subject (§4b); a `rename` names the new path
-        in `skill`. Only the shape is checked here: the playbooks folder is
+        in `skill`, and `add`, `update` and `retire` name the subject itself. Only the shape is checked here: the playbooks folder is
         config, so `record` and `check` decide that a path names a playbook."""
         if self.kind == "rename":
             # subject names the old path; skill names the new one (README §4b)
@@ -230,10 +211,10 @@ class Event(StrictModel):
                     f"{self.id}: rename on a playbook subject: a playbook is renamed "
                     f"only to another `doc:` playbook path, got {self.skill!r}"
                 )
-        elif self.kind not in PLAYBOOK_KINDS:
+        elif self.kind not in PLAYBOOK_KINDS | {"retire"}:
             raise ValueError(
                 f"{self.id}: {self.kind} on a playbook subject: only "
-                f"{sorted(PLAYBOOK_KINDS | {'rename'})}; a playbook has no `retire` yet"
+                f"{sorted(PLAYBOOK_KINDS | {'rename', 'retire'})}"
             )
         elif self.subject != self.skill:
             raise ValueError(
@@ -284,8 +265,6 @@ class Event(StrictModel):
             raise ValueError(f"{self.id}: `rewording` is only for a trait adopt")
         if self.override is not None and not adopt:
             raise ValueError(f"{self.id}: `override` is only for a trait adopt")
-        if self.policy_basis is not None and not trait:
-            raise ValueError(f"{self.id}: `policy_basis` is only for trait events")
         playbook = self.kind in PLAYBOOK_KINDS and self.subject.startswith("doc:")
         if self.target_tree_hash is not None and not (
             playbook or (adopt and self.pending and self.rewording)
@@ -471,9 +450,39 @@ class UpstreamTraitEntry(StrictModel):
         return self.analyses[self.newest_sha]
 
 
+def _check_coordinate(domain: str, stage: str, substage: str) -> None:
+    if domain not in DOMAIN_ORDER:
+        raise ValueError(f"unknown domain {domain!r}")
+    if stage not in SUBSTAGES:
+        raise ValueError(f"unknown stage {stage!r}")
+    if substage not in SUBSTAGES[stage]:
+        raise ValueError(f"{substage!r} is not a sub-stage of {stage}")
+
+
+class OwnerEntry(StrictModel):
+    """One `owners.yaml` entry: an owner of a sub-stage that is not a unit
+    (policy, hooks), listed in `INDEX.md` beside the units (README §2)."""
+
+    domain: str
+    stage: str
+    substage: str
+    paths: list[str]
+
+    @model_validator(mode="after")
+    def _check(self) -> OwnerEntry:
+        _check_coordinate(self.domain, self.stage, self.substage)
+        if not self.paths:
+            raise ValueError("`paths` is empty")
+        for path in self.paths:
+            parts = PurePosixPath(path.strip()).parts
+            if not path.strip() or path.startswith("/") or not parts or ".." in parts:
+                raise ValueError(f"{path!r} is not a repository-relative file path")
+        return self
+
+
 class SkillEntry(StrictModel):
-    """One `skills.yaml` entry: an `.claude/skills/<name>` folder's placement
-    and identity (stages-design §Skills file)."""
+    """One `skills.yaml` entry: a unit's placement and identity (a skill
+    folder, `principle-<name>` or `playbook-<name>`; stages-design §Skills file)."""
 
     domain: str
     stage: str
@@ -486,11 +495,10 @@ class SkillEntry(StrictModel):
 
     @model_validator(mode="after")
     def _check(self) -> SkillEntry:
-        if self.stage not in SUBSTAGES:
-            raise ValueError(f"unknown stage {self.stage!r}")
-        if self.substage not in SUBSTAGES[self.stage]:
-            raise ValueError(f"{self.substage!r} is not a sub-stage of {self.stage}")
+        _check_coordinate(self.domain, self.stage, self.substage)
         _check_secondary(self.secondary)
+        if len(self.secondary) > 2:
+            raise ValueError("at most two secondary tags (GUIDE §1 rule 1)")
         if self.boundary is not None and not self.boundary.strip():
             raise ValueError("boundary is empty")
         return self
@@ -606,13 +614,6 @@ class Pairing(StrictModel):
 Holding = Literal["present", "variant"]
 
 
-class PolicyPrefill(StrictModel):
-    """A row's `policy`: the trait's live trait-policy.yaml stance (2.9)."""
-
-    stance: Stance
-    rules: list[str]
-
-
 class ReportRow(StrictModel):
     """One upstream trait's comparison row (2.2-2.9)."""
 
@@ -630,7 +631,7 @@ class ReportRow(StrictModel):
     modification: str | None
     rewording: str | None
     revisit_when: str | None
-    policy: PolicyPrefill | None  # pre-filled from trait-policy.yaml
+    policy: None  # trait policy, retired (cr-r2pa.3.33); always null
     guide: GuideVerdict | None
     reason: str | None
 
@@ -681,43 +682,7 @@ class Report(StrictModel):
         )
 
 
-# --- trait policy and sharing (stages-design §Trait policy, §Shared traits) -----
-
-
-class PolicyEntry(StrictModel):
-    """One `trait-policy.yaml` entry: a standing stance on a trait."""
-
-    stance: Stance
-    rules: dict[str, str]
-    why: str
-    decided: str
-    reviewed: str
-    ledger: str
-    from_: list[str] = Field(alias="from")
-    # On a retired key only: replacement → `carried` or why not.
-    reconciled: dict[str, str] | None = None
-
-    @model_validator(mode="after")
-    def _check(self) -> PolicyEntry:
-        _check_rules(self.rules, "rules")
-        _require_iso(self.decided, "decided")
-        _require_iso(self.reviewed, "reviewed")
-        for name in ("why", "ledger"):
-            if not getattr(self, name).strip():
-                raise ValueError(f"`{name}` is empty")
-        _check_trait_ids(self.from_, "from")
-        if self.reconciled is not None:
-            _check_trait_ids(self.reconciled, "reconciled")
-            for tid, how in self.reconciled.items():
-                if not how.strip():
-                    raise ValueError(f"reconciled {tid}: empty")
-        return self
-
-    def basis(self) -> PolicyBasis:
-        return PolicyBasis(stance=self.stance, rules=dict(self.rules))
-
-    def prefill(self) -> PolicyPrefill:
-        return PolicyPrefill(stance=self.stance, rules=sorted(self.rules))
+# --- trait sharing (stages-design §Shared traits) ---------------------------------
 
 
 class SharingEntry(StrictModel):

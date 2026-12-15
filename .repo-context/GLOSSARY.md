@@ -49,38 +49,6 @@ requirements that planning and execution consume, usually in `docs/specs/`.
 (the `beads` skill, `references/usage.md` §10). Distinct from `bd ready`, which
 means unblocked.
 
-## Workflow interpreter
-
-**Contractor**: Takes one tracker task through a landed commit and closure;
-CLI command `contract`. Formerly the phase bridge (`bridge/`, `PhaseBridge*`).
-
-**Foreman**: Makes one decision per tick; does not execute the work. Name unchanged.
-
-**Inspector**: Contains and watches an activation, records its exit, and grades
-its claim; CLI command `inspector`. Formerly supervisor (`supervisor/`, `Supervisor*`,
-`supervise`).
-
-**Crew**: The vendor CLI doing work within an activation. Formerly runner
-(`Runner*`, `runner` node key).
-
-**Workflow instance**: One execution of a pinned workflow, with its own durable
-state and execution history.
-
-**Pinned graph**: The resolved workflow definition frozen for an instance and
-identified by its canonical content hash.
-
-**Activation**: One recorded execution attempt of a task node within an instance.
-
-**Gate**: A workflow pause awaiting an authenticated decision. In v1 this is an
-interpreter-managed Bead, distinct from native `bd gate` machinery.
-
-**Carrier**: A typed record carrying interpreter state or a request across
-storage or component boundaries.
-
-The authoritative interpreter semantics are in
-`docs/specs/workflow-interpreter.md`; persisted carriers are defined in
-`workflow_interpreter/bdio/wire.py`.
-
 ## Reference curation
 
 **Registry**: `harness_lifecycle/registry/`: our skill records, rulings on

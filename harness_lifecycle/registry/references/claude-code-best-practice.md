@@ -17,7 +17,7 @@ Catalog: `cd5af1fba246df29318cb151e96557bf6ba39538`, 46 capabilities.
 | `agent:agents/workflows/best-practice/workflow-claude-subagents-agent` | not reviewed | not reviewed |  |  |  |
 | `agent:agents/workflows/best-practice/workflow-concepts-agent` | not reviewed | not reviewed |  |  |  |
 | `agent:agents/workflows/development-workflows-research-agent` | not reviewed | not reviewed |  |  |  |
-| `agent:development-workflows/rpi/.claude/agents/code-reviewer` | present, unruled | not reviewed |  |  |  |
+| `agent:development-workflows/rpi/.claude/agents/code-reviewer` | not reviewed | not reviewed |  |  |  |
 | `agent:development-workflows/rpi/.claude/agents/constitutional-validator` | not reviewed | not reviewed |  |  |  |
 | `agent:development-workflows/rpi/.claude/agents/documentation-analyst-writer` | not reviewed | not reviewed |  |  |  |
 | `agent:development-workflows/rpi/.claude/agents/product-manager` | not reviewed | not reviewed |  |  |  |

@@ -10,7 +10,7 @@ status: active
 ---
 # triage
 
-Evaluate untriaged beads and decide each one — agent-ready under a parent, owner's work, questions for the owner, deferred, or a wontfix close. Use to review what needs attention or to triage a specific bead.
+Decide each untriaged bead (agent-ready under a parent, owner's work, owner questions, deferred, or closed as already built, duplicate or wontfix) and each untracked issue or pull request in the mirror digest; routine tracking of known work is beads. Use to review what needs attention or to triage a specific bead.
 
 <!-- registry:generated traits -->
 - `attention-buckets`: Present the items needing triage attention as named buckets, oldest first. (Four buckets (untriaged, ideas, waiting on the owner, missing acceptance) with counts and one-line summaries.)
@@ -61,6 +61,7 @@ Evaluate untriaged beads and decide each one — agent-ready under a parent, own
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:071): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-23` **adopt** (2026-11-23-adoptions-batch-2:004): Owner ruling 2026-11-22 (conversation), rejections re-review, bead cr-r2pa.3.3; delivered by cr-r2pa.3.8. The mirror's untracked pull request row keeps GitHub'…
 - `2026-11-23` **update** (2026-11-23-adoptions-batch-2:001): Delivers external-author-pr-filter (cr-r2pa.3.8; owner ruling 2026-11-22, rejections re-review, bead cr-r2pa.3.3). The mirror's untracked pull request row now …
 - `2026-11-23` **adopt** (2026-11-23-adoptions-batch-1:023): Owner ruling 2026-11-22 (conversation), rejections re-review, bead cr-r2pa.3.3; delivered by cr-r2pa.3.8. An outside contributor's pull request that needs its …

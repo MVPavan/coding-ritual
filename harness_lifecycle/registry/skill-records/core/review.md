@@ -10,7 +10,7 @@ status: active
 ---
 # review
 
-Use for a critic review of any artifact, a substantive review of code or of a spec or plan, or to verify and act on review findings. Skip routine final diff inspection; to question the author instead, use grilling.
+Use for a critic review of any artifact, a substantive review of code or of a spec or plan, or to verify and act on review findings; attacking a change with runs to break it is `interrogate`. Skip routine final diff inspection; to question the author instead, use grilling.
 
 **Boundary:** An ordinary or critical look, judged by reading, reporting every finding; to break a change and keep only run-proven findings is interrogate.
 
@@ -108,9 +108,12 @@ Use for a critic review of any artifact, a substantive review of code or of a sp
 - **cursor_plugins:skill:pstack/skills/blast-radius#handback-pre-merge-check** `pstack/skills/blast-radius/SKILL.md` @ 4dd1d05818d19792e7cd6e818f1667f95f7e1dbe
 - **mattpocock_skills:skill:skills/engineering/code-review#three-dot-merge-base** `skills/engineering/code-review/SKILL.md` @ 4ae2317ddb22b046e26455e4f9c9b3aaaf62212d
 - **cursor_plugins:skill:pstack/skills/interrogate#merge-base-through-tree-scope** `pstack/skills/interrogate/SKILL.md` @ 4dd1d05818d19792e7cd6e818f1667f95f7e1dbe
+- **agent-skills:agent:agents/code-reviewer** `agents/code-reviewer.md` @ aeac41d4d005999432bb7312f7ff06383a91d59d
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **adopt** (2026-11-27-prose-pass:079): Correction (bead cr-r2pa.3.4): the covering agent:code-reviewer was retired 2026-11-25 (round 2026-11-25-retire-agents); its coverage moved to the review skill…
+- `2026-11-27` **update** (2026-11-27-prose-pass:058): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-23` **update** (2026-11-23-adoptions-batch-1:010): Accompanies cr-r2pa.3.14 (owner ruling 2026-11-22, rejections re-review, bead cr-r2pa.3.3; coordinator ruling 2026-11-23 on the verdict words). The dispatched …
 - `2026-11-20` **adopt** (2026-11-20-deferred-verification-delivery:012): Owner ruling 2026-11-20 (conversation), deferred review, bead cr-r2pa.3.3. Adopted into review as the narrower variant merge-base-default-scope: with no base n…
 - `2026-11-20` **reject** (2026-11-20-deferred-verification-delivery:010): Owner ruling 2026-11-20 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Depends on the smell catalogue, reject…

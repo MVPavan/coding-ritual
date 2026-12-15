@@ -10,7 +10,7 @@ status: retired
 ---
 # implement
 
-Run settled, tracked work through the implement playbook: a bead, a plan, a roadmap phase, all remaining phases, or a spec. Thin entry point.
+Run settled work through the implement playbook: a bead, a plan, a roadmap phase, all remaining phases, or a spec. Thin entry point.
 
 **Boundary:** Became the implement playbook; kept as the manual /implement entry so its lineage and history stay readable. It delivers none of its former traits.
 
@@ -36,6 +36,7 @@ No traits recorded.
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:041): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-12` **adopt** (2026-11-12-pocock-4ae2317-delivery:013): Completes pending 2026-11-09-pocock-4ae2317:161: no-reused-implementer is written at .claude/skills/mvp-mode/playbooks/implement/spec-run.md:45-47, .claude/ski…
 - `2026-11-11` **merge** (2026-11-11-implement-playbook:002): Owner ruling N4 of 2026-11-11 (scratchpad/mvp-stack/13/owner-rulings-2026-11-05.md:126), plan 40 U1 (scratchpad/mvp-stack/40/plan.md): the implement skill beco…
 - `2026-11-11` **update** (2026-11-11-discovery:005): Owner ruling L1 of 2026-11-10 (scratchpad/mvp-stack/13/owner-rulings-2026-11-05.md), plan 20 D1. Its unresolved-scope row names `to-plan` or `discovery`; scope…

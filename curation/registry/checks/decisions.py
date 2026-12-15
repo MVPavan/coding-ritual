@@ -1,6 +1,6 @@
 """Decision checks (stages-design Stage 3; §What `check` adds, items 2-3 and
 10-11): report citation, lifecycle inheritance, reconsideration, rewording,
-each event's own `policy_basis`, membership by sha and analysis immutability.
+membership by sha and analysis immutability.
 Facts are never recomputed here: freshness is checked once, by `record` (3.3),
 so a later delivery never invalidates history."""
 
@@ -82,22 +82,7 @@ def _event_errors(
     pending = lifecycle_pending(event, prior, forward)
     if pending is not None:
         errors += _inheritance_errors(event, pending, reports, sealed)
-        if event.policy_basis != pending.policy_basis:
-            errors.append(
-                f"{event.id}: a lifecycle event must copy `policy_basis` from "
-                f"pending {pending.id}"
-            )
         return errors
-    basis = event.policy_basis
-    if (
-        basis is not None
-        and basis.stance == "avoid"
-        and event.kind == "adopt"
-        and event.override is None
-    ):
-        errors.append(
-            f"{event.id}: adopting a trait whose policy is `avoid` needs `override`"
-        )
     if _round_of(event) in cfg.pre_trait_rounds:
         return errors
     cite_errors, cited = cited_row(event, reports, sealed)
@@ -128,14 +113,6 @@ def _event_errors(
         )
     if event.kind == "adopt":
         errors += _guide_errors(event, key, row)
-    if basis is not None and basis.stance == "reword" and event.kind == "adopt":
-        cited_rules = set(row.guide.rules) if row.guide else set()
-        missing = sorted(set(basis.rules) - cited_rules)
-        if missing:
-            errors.append(
-                f"{event.id}: the trait's policy is `reword` under rules "
-                f"{sorted(basis.rules)}; row {key} omits {missing}"
-            )
     if event.pending and event.rewording and event.target_tree_hash is None:
         errors.append(f"{event.id}: a pending rewording adopt needs `target_tree_hash`")
     return errors

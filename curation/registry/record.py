@@ -14,7 +14,7 @@ from curation.registry.checks.decisions import (
     decision_errors,
     defer_errors,
 )
-from curation.registry.checks.ledger import reuse_errors
+from curation.registry.checks.ledger import add_alternative_errors, reuse_errors
 from curation.registry.checks.traits import doc_holder_kind
 from curation.registry.config import RegistryConfig
 from curation.registry.ledger import (
@@ -91,15 +91,22 @@ def _single(cfg: RegistryConfig, data: dict[str, Any], events: list[Event]) -> E
         _fill_playbook_hash(cfg, data, subject, events)
     elif subject.startswith("doc:") and data.get("kind") == "rename":
         _check_playbook_rename(cfg, subject, data.get("skill"))
+    elif subject.startswith("doc:") and data.get("kind") == "retire":
+        _check_playbook_retire(cfg, subject)
+    # Loading the context refuses any trait event while the registry has errors.
     ctx = report_files.load_context(cfg) if "#" in subject else None
-    if ctx is not None:
-        _set_policy_basis(data, subject, pending, ctx)
-        if pending is None and data.get("kind") == "defer":
-            _copy_revisit_when(data, subject, ctx)
+    if ctx is not None and pending is None and data.get("kind") == "defer":
+        _copy_revisit_when(data, subject, ctx)
     event = Event.model_validate(data)
-    late = defer_errors(cfg, [event]) + [
-        e for e in reuse_errors([*events, event]) if e.startswith(f"{event.id}:")
-    ]
+    # Any reuse error the append introduces, including one it pins on an
+    # earlier event (a correction that leaves a live `retire` with no
+    # predecessor), refuses it; errors already in the ledger do not.
+    present = set(reuse_errors(events))
+    late = (
+        defer_errors(cfg, [event])
+        + add_alternative_errors(cfg, [event])
+        + [e for e in reuse_errors([*events, event]) if e not in present]
+    )
     if late:
         raise SystemExit("refused:\n" + "\n".join(late))
     if ctx is None:
@@ -141,7 +148,7 @@ def _fill_playbook_hash(
             f"refused: {subject} is not a playbook file; a `doc:` subject on `add` "
             f"or `update` names a file directly in {folder}/"
         )
-    now = playbook_tree_hash(cfg, rel)
+    now = _valid_playbook_hash(cfg, rel)
     if data.setdefault("target_tree_hash", now) != now:
         raise SystemExit(
             f"refused: `target_tree_hash` is computed by `record`; it is {now}"
@@ -153,6 +160,17 @@ def _fill_playbook_hash(
         raise SystemExit(
             f"refused: {subject} is unchanged since {prior.id}; nothing to record"
         )
+
+
+def _valid_playbook_hash(cfg: RegistryConfig, rel: str) -> str:
+    """A playbook's tree hash; refused while its entry does not validate."""
+    now = playbook_tree_hash(cfg, rel)
+    if now is None:
+        raise SystemExit(
+            f"refused: doc:{rel}: its traits/ours.yaml entry does not validate; "
+            f"run `check` for the error"
+        )
+    return now
 
 
 def _check_playbook_rename(cfg: RegistryConfig, subject: str, new: object) -> None:
@@ -177,6 +195,22 @@ def _check_playbook_rename(cfg: RegistryConfig, subject: str, new: object) -> No
         )
 
 
+def _check_playbook_retire(cfg: RegistryConfig, subject: str) -> None:
+    """A playbook `retire` (README §4b): the path names a playbook whose file
+    is gone. Its effective event must be an `add` or `update`, which
+    `reuse_errors` decides for `record` and `check` alike. No hash is stored;
+    a later `add` brings it back."""
+    rel = subject[len("doc:") :]
+    folder = cfg.playbooks_dir.relative_to(cfg.repo_root)
+    if doc_holder_kind(cfg, rel) != "playbook":
+        raise SystemExit(
+            f"refused: {subject} is not a playbook file; a retired `doc:` subject "
+            f"names a file directly in {folder}/"
+        )
+    if (cfg.repo_root / rel).is_file():
+        raise SystemExit(f"refused: {subject} still exists; remove the file first")
+
+
 def _inherit(data: dict[str, Any], pending: Event) -> None:
     """Fill `report` and `source` from the pending event; refuse a mismatch."""
     what = "completion" if data.get("kind") == "adopt" else "cancellation"
@@ -188,26 +222,6 @@ def _inherit(data: dict[str, Any], pending: Event) -> None:
     data["source"] = pending.source.model_dump(exclude_none=True)
     if pending.report is not None:
         data["report"] = pending.report
-
-
-def _set_policy_basis(
-    data: dict[str, Any],
-    subject: str,
-    pending: Event | None,
-    ctx: report_files.Context,
-) -> None:
-    """Every new trait event stores the policy it is recorded under: the
-    trait's live entry now, or `null`; a lifecycle event copies its pending
-    event's exactly (stages-design §Trait policy)."""
-    if pending is not None:
-        basis = pending.policy_basis
-    else:
-        entry = ctx.live_policy.get(subject.split("#", 1)[1])
-        basis = entry.basis() if entry else None
-    want = basis.model_dump() if basis else None
-    if "policy_basis" in data and data["policy_basis"] != want:
-        raise SystemExit(f"`policy_basis` is computed by `record`; it is {want}")
-    data["policy_basis"] = want
 
 
 def _copy_revisit_when(
@@ -270,7 +284,7 @@ def _target_hash(cfg: RegistryConfig, target: str, events: list[Event]) -> str:
         if not file.is_file():
             raise SystemExit(f"{target}: no such file to hash")
         if doc_holder_kind(cfg, rel) == "playbook":
-            return playbook_tree_hash(cfg, rel)
+            return _valid_playbook_hash(cfg, rel)
         return _doc_tree_hash(rel, file.read_bytes())
     found = _our_tree_hashes(build_ours(cfg)).get(target)
     if found is None:

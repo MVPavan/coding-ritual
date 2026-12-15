@@ -285,10 +285,14 @@ def render_record(
     dead: set[str],
     ours_traits: dict[str, OursTraitEntry],
     definitions: dict[str, TraitDefinition],
+    ident: str | None = None,
 ) -> str:
     """The whole record (stages-design §Skills file): frontmatter from
     `skills.yaml`, the title, the description (`skill_description`), the boundary when set,
-    then every generated block."""
+    then every generated block. `ident` is the name the ledger and trait files
+    use when it differs from the entry's (a playbook's `doc:<path>`)."""
+    title = skill
+    skill = ident or skill
     live = live_events(events)
     current = effective_by_subject(live)
     forward, retired = build_lifecycle(live)
@@ -318,10 +322,10 @@ def render_record(
         ),
         (DECLINED_OPEN, _declined_block(skill, current, forward), DECLINED_CLOSE),
     ]
-    parts = [f"# {skill}", description or "No description."]
+    parts = [f"# {title}", description or "No description."]
     if entry.boundary:
         parts.append(f"**Boundary:** {entry.boundary.strip()}")
     parts += [
         f"{open_tag}\n{body}\n{close_tag}" for open_tag, body, close_tag in blocks
     ]
-    return _frontmatter_text(skill, entry) + "\n\n".join(parts) + "\n"
+    return _frontmatter_text(title, entry) + "\n\n".join(parts) + "\n"

@@ -10,7 +10,7 @@ status: active
 ---
 # prototype
 
-Use when a runnable throwaway experiment can resolve a specific design, state-model, algorithm, or UI question, or before committing to an interaction or architecture with no precedent in the codebase or a product decision that depends on feel.
+Use when asked to try two or more ways of doing something and say which is better, or when a throwaway runnable experiment can answer a design, state-model, algorithm or UI question, or before committing to an interaction or architecture with no precedent in the codebase or a decision that depends on feel. Building the chosen way is the feature playbook.
 
 **Boundary:** Builds a runnable throwaway experiment that answers one design question; the decision it informs belongs to its caller, such as settle-open-questions, codebase-design or domain-modeling. It recommends among variants it built; building the chosen one is separate work.
 
@@ -100,6 +100,7 @@ Use when a runnable throwaway experiment can resolve a specific design, state-mo
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:053): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-18` **reject** (2026-11-18-deferred-design:020): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Component naming is an implementation …
 - `2026-11-18` **reject** (2026-11-18-deferred-design:019): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Ours has UI variants use realistic con…
 - `2026-11-18` **reject** (2026-11-18-deferred-design:018): Owner ruling 2026-11-18 (conversation), deferred review, bead cr-r2pa.3.3, accepting the report's reject recommendation. Ours asks for a readable state panel; …

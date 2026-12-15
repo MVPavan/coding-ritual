@@ -18,12 +18,14 @@ from curation.registry.loaders import load_traits, unit_file
 from curation.registry.models import Event, TraitDefinition
 from curation.registry.steps import (
     CALL_KINDS,
+    OURS_WHERE,
     Playbook,
+    playbook_entry_paths,
     playbook_files,
     playbook_tree_hash,
 )
 from curation.registry.traits import _trait_satisfied, holders
-from curation.registry.vocab import PLAYBOOK_KINDS
+from curation.registry.vocab import PLAYBOOK_KINDS, PLAYBOOK_PREFIX
 
 _NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
@@ -44,6 +46,12 @@ def _call_errors(
         kinds = ", ".join(f"{k}:<name>" for k in CALL_KINDS)
         return [f"{where}: call {to!r} is not {kinds}; a reference is a load"]
     if kind == "skill":
+        if name.startswith(PLAYBOOK_PREFIX):
+            reserved = (
+                f"{where}: call {to!r}: `{PLAYBOOK_PREFIX}` names a playbook's "
+                f"placement key, never a skill; call `playbook:<name>`"
+            )
+            return [reserved]
         if "/" in name or not unit_file(cfg, name).is_file():
             return [f"{where}: call {to!r}: no skill folder {name!r}"]
     elif name not in playbooks:
@@ -55,7 +63,7 @@ def _callee_traits(
     to: str, playbooks: dict[str, Playbook], held: dict[str, set[str]]
 ) -> set[str] | None:
     """The callee's own trait list: a skill's or principle's `ours:` entry, a
-    playbook's frontmatter list; None when it has none."""
+    playbook's entry; None when it has none."""
     kind, _, name = to.partition(":")
     if kind == "playbook":
         book = playbooks.get(name)
@@ -144,9 +152,12 @@ def playbook_ledger_errors(cfg: RegistryConfig, events: list[Event]) -> list[str
     """Each playbook's hash lives on its effective event (§4b): that event names
     a playbook file that exists and carries `target_tree_hash`, and every
     playbook file has such an event, at its current hash. A renamed-away path's
-    effective event is its `rename`, whose survivor must have such an event.
-    Only effective events are read, so a sealed event is corrected by
-    superseding it."""
+    effective event is its `rename`, whose survivor must have such an event or
+    be retired; a removed playbook's is its `retire`, and its file must be gone
+    (`reuse_errors` checks that the retire follows an `add` or `update`). Only
+    effective events are read, so a sealed event is corrected by superseding
+    it. A playbook's `traits/ours.yaml` entry needs its file, unless the
+    ledger retires the playbook."""
     live = live_events(events)
     current = effective_by_subject(live)
     effective = {
@@ -157,12 +168,23 @@ def playbook_ledger_errors(cfg: RegistryConfig, events: list[Event]) -> list[str
     errors: list[str] = []
     forward, _ = build_lifecycle(live)
     for subject, event in sorted(current.items()):
+        if subject.startswith("doc:") and event.kind == "retire":
+            rel = subject[len("doc:") :]
+            if doc_holder_kind(cfg, rel) != "playbook":
+                errors.append(f"{event.id}: {subject} names no playbook file")
+            elif (cfg.repo_root / rel).is_file():
+                errors.append(
+                    f"{rel}: retired by {event.id}, but the file exists; remove "
+                    f"it, or `record` an `add` to bring it back (README §4b)"
+                )
+            continue
         if not (subject.startswith("doc:") and event.kind == "rename"):
             continue
         survivor = resolve_skill(subject, forward)
+        end = current.get(survivor)
         if doc_holder_kind(cfg, subject[len("doc:") :]) != "playbook":
             errors.append(f"{event.id}: {subject} names no playbook file")
-        elif survivor not in effective:
+        elif survivor not in effective and (end is None or end.kind != "retire"):
             errors.append(
                 f"{event.id}: {subject} is renamed to {survivor}, which has no "
                 f"effective `add` or `update` (README §4b)"
@@ -174,16 +196,29 @@ def playbook_ledger_errors(cfg: RegistryConfig, events: list[Event]) -> list[str
         elif not (cfg.repo_root / rel).is_file():
             errors.append(
                 f"{rel}: no such playbook, but {event.id} is its effective event; "
-                f"removing a playbook has no event yet (README §4b)"
+                f"`record` a `retire` (README §4b)"
             )
         elif event.target_tree_hash is None:
             errors.append(f"{event.id}: {subject} has no `target_tree_hash`")
+    for rel in sorted(playbook_entry_paths(cfg)):
+        if (cfg.repo_root / rel).is_file():
+            continue
+        end = current.get(f"doc:{rel}")
+        if end is None or end.kind != "retire":
+            errors.append(
+                f"{OURS_WHERE}: doc:{rel}: no such playbook file; move the entry "
+                f"with its file, or `record` a `retire` (README §4b)"
+            )
     for file in playbook_files(cfg):
         rel = str(file.relative_to(cfg.repo_root))
         found = effective.get(f"doc:{rel}")
         if found is None:
             errors.append(f"{rel}: no ledger event; `record` an `add` (README §4b)")
-        elif found.target_tree_hash not in (None, playbook_tree_hash(cfg, rel)):
+        elif found.target_tree_hash is None:
+            continue
+        elif (now := playbook_tree_hash(cfg, rel)) is None:
+            continue  # an invalid entry: `load_playbooks` reports it
+        elif found.target_tree_hash != now:
             errors.append(
                 f"{rel}: changed since {found.id}; `record` an `update` (README §4b)"
             )

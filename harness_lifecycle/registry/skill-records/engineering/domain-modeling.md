@@ -10,7 +10,7 @@ status: active
 ---
 # domain-modeling
 
-Build and sharpen a project's domain model. Use when the user wants to pin down domain terminology or a ubiquitous language, record an architectural decision, or when another skill needs to maintain the domain model. Trigger on ADR phrases (record, write, supersede an ADR).
+Build and sharpen a project's domain model: challenge and record its terms, or record a hard-to-reverse architectural decision as an ADR. Merely reading the glossary needs no skill, and a decision tracked with the work is a Beads `decision`.
 
 **Boundary:** Owns domain terminology, the glossary and ADRs; module structure is codebase-design, and revising a design document is design-evolve.
 
@@ -77,6 +77,7 @@ Build and sharpen a project's domain model. Use when the user wants to pin down 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-11-27` **update** (2026-11-27-prose-pass:035): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-20` **adopt** (2026-11-20-deferred-improvement:019): Owner ruling 2026-11-20 (conversation), deferred review, bead cr-r2pa.3.3. Adopted into the glossary: its header tells the reader to treat a concept the glossa…
 - `2026-11-20` **adopt** (2026-11-20-deferred-improvement:018): Owner ruling 2026-11-20 (conversation), deferred review, bead cr-r2pa.3.3. Adopted into the glossary: its header tells the reader to use its terms, never a wor…
 - `2026-11-20` **defer** (2026-11-20-deferred-improvement:017): Owner ruling 2026-11-20 (conversation), deferred review, bead cr-r2pa.3.3: re-deferred with a new revisit condition, replacing the 2026-11-09 defer. The curren…

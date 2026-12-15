@@ -1,10 +1,10 @@
 # Prompting Guides
 
-**Current guide:** [GUIDE.md](GUIDE.md) is the authoritative consolidated guide for this collection. [`sources/`](sources/) holds the verbatim vendor captures; [LEDGER.md](LEDGER.md) records supersessions and unresolved tensions. The older paraphrase notes under `anthropic/` and `openai/` are superseded and kept for history.
+**Current guide:** [GUIDE.md](GUIDE.md) is the authoritative consolidated guide for this collection. [`sources/`](sources/) holds the verbatim vendor captures, plus a citation excerpt for a vendor blog article whose full text is not reproduced; [LEDGER.md](LEDGER.md) records supersessions and unresolved tensions. The older paraphrase notes under `anthropic/` and `openai/` are superseded and kept for history.
 
 **When GUIDE.md changes:** only when a frontier model lab publishes new prompting guidance, or a well-known article reports prompting experiments. Skill reviews and reference harnesses never change it; writing ideas taken from a reference harness go into `.claude/skills/authoring-for-agents/references/writing-principles.md`.
 
-**Where it is used:** upstream curation checks every recommended adoption against GUIDE.md's rule IDs before the owner rules (`../../.claude/skills/mvp-mode/playbooks/skill-curation/upstream-review.md` step 4). Stances that hold for a mechanism in any skill are kept in `../registry/trait-policy.yaml`, which stores each cited rule's digest so a later change to the rule is noticed (`../registry/README.md` §4a).
+**Where it is used:** upstream curation checks every recommended adoption against GUIDE.md's rule IDs before the owner rules (`../../.claude/skills/mvp-mode/playbooks/skill-curation/upstream-review.md` step 4). Standing per-mechanism stances (`trait-policy.yaml`) were retired on 2026-12-10; the rule-digest helper for eval suspects is `../evals/guide_rules.py`.
 
 **Rule IDs are stable:** a rule is never renumbered. A removed rule keeps its line as `- **U-02** Retired <date>; see <ID>.`, so decisions citing it stay resolvable.
 

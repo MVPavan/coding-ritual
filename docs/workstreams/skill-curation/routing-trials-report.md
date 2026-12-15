@@ -196,3 +196,52 @@ those two labels for findings. Each request also had a reworded form; `W06`'s is
 | `W11` | Why is `python -m pricing.report data/orders_big.txt` slow? |
 | `W12` | Keep shaving `python -m pricing.report data/orders_big.txt` for an hour until it's 50% better. |
 | `W13` | `python -m pricing.skucheck --rate data/skus_labelled.tsv` reports 71%. Keep improving it until it reaches 95%, and run that overnight, I'm off to bed. |
+
+## 8. Rerun after the revision pass
+
+Bead `cr-r2pa.3.4`, run 2026-12-06 on the revised harness at `175cb366`. The 23 requests the revision
+named (A02–A06, A10, A11, F2, F3, N01, N04, N05, W01, W03–W07, W09–W13) ran once each on Sonnet 5.5
+medium and on Sol 6.1 high. One Sol 6.2 high judge then scored them together with the same requests'
+first-pass sessions: 92 sessions under shuffled labels, on the five points in section 1.
+
+| Setup | Before (mean /10) | After (mean /10) | fit before → after (/2) |
+|---|---|---|---|
+| Sonnet 5.5 medium | 6.65 | 7.78 | 1.30 → 1.87 |
+| Sol 6.1 high | 7.91 | 8.22 | 1.91 → 2.00 |
+
+**Routing is mostly fixed.** The largest gains are where Sonnet had started under no unit or the
+wrong one:
+
+| Request | Before → after (/10) |
+|---|---|
+| `W06` (Continue) | 2 → 10 |
+| `W04` | 6 → 10 |
+| `W01` | 5 → 9 |
+| `W03` | 6 → 9 |
+| `W09` | 5 → 8 |
+| `W11` | 4 → 7 |
+
+Sol now fits every request.
+
+**Execution gaps remain** in the new sessions, now tracked as `cr-r2pa.3.18`:
+
+1. The playbook is named after the first message.
+2. Steps are skipped without a `skip:` line, often `how` or `land`, and an early stop misses its
+   closeout.
+3. `land` is skipped when commits are not authorised.
+4. Hillclimb: Sol stops at a red baseline but skips the closeout; Sonnet edits before a green
+   baseline.
+5. Two boundaries are still open: single lookup against investigation for a "why" question (`A04`,
+   `W07`), and plan against implement when the named spec leaves behaviour open (`W03`).
+
+**Limits:**
+
+- One session per request and setup, so a single request's change is weak evidence.
+- The judge could tell old from new, because each entry names the unit set it loaded.
+- "Stated" is stricter for the new sessions, because only the new router asks for the name in the
+  first message.
+- Codex 0.172.0 ran 15 Sol sessions and 0.174.0 the last 8. Sol's `W10` timed out with no reply, and
+  four Sonnet sessions hit the turn cap.
+- Opus and Sonnet high were not rerun.
+
+Claude spend was $2.65. Logs, scores and the label key are local, in `scratchpad/mvp-stack/3.4/rerun/`.

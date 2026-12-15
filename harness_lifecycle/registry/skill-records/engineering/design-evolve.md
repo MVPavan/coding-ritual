@@ -10,7 +10,7 @@ status: active
 ---
 # design-evolve
 
-Use when integrating supplied discussions or decisions into a self-contained next version of existing design documents.
+Use when integrating supplied discussions or decisions into a self-contained next version of existing design documents; writing settled decisions up as a new spec is to-spec.
 
 **Boundary:** Folds supplied discussions and decisions into the next self-contained version of existing design documents; it makes no new design decision (codebase-design, domain-modeling).
 
@@ -34,7 +34,7 @@ No adopted lineage recorded.
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
-No ledger history recorded.
+- `2026-11-27` **update** (2026-11-27-prose-pass:034): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 <!-- /registry:generated history -->
 
 <!-- registry:generated reviews -->
