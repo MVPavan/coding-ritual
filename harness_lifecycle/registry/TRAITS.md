@@ -236,6 +236,17 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `observable-outcomes`: Translate vague goals such as scalable or simple into observable outcomes only when the distinction affects the design.
 - `structured-divergence`: Generate only enough distinct options to expose the tradeoff, compare them on value, feasibility, cost and reversibility, test the assumption most likely to reverse the choice first, and keep rejected options with their reasons.
 - `exploration-lenses`: Apply ideation lenses such as SCAMPER or Jobs-to-Be-Done selectively to unlock options, never as a mandatory quota or sequence.
+- `decompose-before-solutions`: Break a problem into its smallest load-bearing parts and their relationships before proposing or judging solutions, stopping once finer splits add no clarity.
+- `deeper-goal-as-hypothesis`: Record a broader or deeper aim that surfaces during problem breakdown as a hypothesis while keeping the stated goal intact until the owner approves changing it.
+- `premise-weight-ranking`: Order key premises by how heavily the choice rests on them.
+- `premise-evidence-classification`: Cite evidence for each material premise and classify it as a verified fact, a convention or unknown, checking primary sources where available and leaving unverified claims unknown.
+- `premise-inversion-test`: Spell out what changes in the problem or choice if each material premise is removed or inverted.
+- `capped-structural-candidates`: Build up to three structurally different candidates from verified parts and binding boundaries without inventing extras to reach the cap.
+- `convention-explicit-options`: For each candidate built from verified parts, name the convention it breaks (or none for a baseline), its backing facts, its main failure mode and any new assumptions it relies on.
+- `novelty-not-a-benefit`: Retain an evidence-supported current approach rather than preferring a redesign solely for novelty.
+- `discriminating-test-criteria`: For each live candidate, define the smallest affordable check of its pivotal assumption with action, observable outcome, rejection cutoff, viability outcome and what either result teaches.
+- `single-check-non-proof`: Treat clearing a single discriminating check as keeping a candidate viable rather than validating the whole design.
+- `all-fail-premise-revisit`: State ahead of testing which premise to re-examine if every live candidate fails its check.
 - `assumption-audit`: For each candidate direction, list its assumptions as must be true (dealbreakers that kill it if wrong), should be true (important but the approach can adjust) or might be true (secondary), validate the dealbreakers before building, and leave the might-be-true ones until the core is proven.
 - `mvp-scope`: Scope the first version of a chosen direction to one user job done well, sized by what can be built and tested in a time box rather than by a feature list, aimed at the riskiest assumption, with a mandatory list of what it is not doing and why, and expect it to feel incomplete to the builder.
 - `judgment-frameworks`: Apply one to three comparison frameworks to sharpen a choice rather than to decorate the report.
@@ -5092,6 +5103,10 @@ When the needed respondent is absent, prepare a questionnaire for them instead o
 - ours: `grilling`
 - `mattpocock_skills:skill:skills/productivity/to-questionnaire` — adopt → grilling#absent-respondent
 
+#### `all-fail-premise-revisit`
+State ahead of testing which premise to re-examine if every live candidate fails its check.
+- ours: `settle-open-questions`
+
 #### `answer-before-next-round`
 Wait for the respondent's answers to a round before asking the next one.
 - ours: `grilling`
@@ -5116,6 +5131,10 @@ For each candidate direction, list its assumptions as must be true (dealbreakers
 Treat a person saying they are stepping away as a signal to stop asking questions.
 - `cursor_plugins:skill:pstack/skills/poteto-help` — defer
 
+#### `capped-structural-candidates`
+Build up to three structurally different candidates from verified parts and binding boundaries without inventing extras to reach the cap.
+- ours: `settle-open-questions`
+
 #### `cast-migration-intake`
 Before migrating, ask which test files hold problem casts, whether large objects with few relevant fields are involved and whether invalid data is needed.
 - `mattpocock_skills:skill:skills/misc/migrate-to-shoehorn` — reject
@@ -5124,6 +5143,10 @@ Before migrating, ask which test files hold problem casts, whether large objects
 Design each part of an automation with the person one at a time, offering the options the repository supports with their trade-offs, recommending one and recording the answer, never mandating a choice.
 - ours: `control-loop`
 - `humanlayer_skills:skill:plugins/design-control-loop/skills/design-control-loop` — adopt → control-loop#component-design-interview
+
+#### `convention-explicit-options`
+For each candidate built from verified parts, name the convention it breaks (or none for a baseline), its backing facts, its main failure mode and any new assumptions it relies on.
+- ours: `settle-open-questions`
 
 #### `decision-frame`
 Establish the outcome, intended user, success criteria, constraints and exclusions before committing to an approach.
@@ -5137,6 +5160,14 @@ Follow a decision sequence matched to the question's domain, handing its fact-fi
 Produce the durable decision log in a fixed template — context, a decision table with rationale and implications, open items, a dependency map and a risk register.
 - ours: `grilling`
 
+#### `decompose-before-solutions`
+Break a problem into its smallest load-bearing parts and their relationships before proposing or judging solutions, stopping once finer splits add no clarity.
+- ours: `settle-open-questions`
+
+#### `deeper-goal-as-hypothesis`
+Record a broader or deeper aim that surfaces during problem breakdown as a hypothesis while keeping the stated goal intact until the owner approves changing it.
+- ours: `settle-open-questions`
+
 #### `depth-not-scope-rewrite`
 Treat improving a task as making it deeper, and refuse to make it merely larger.
 - ours: `sharpen`
@@ -5146,6 +5177,10 @@ Treat improving a task as making it deeper, and refuse to make it merely larger.
 Answer a fixed set of diagnostic questions first, then rewrite the prompt to ask for exactly what they revealed.
 - ours: `sharpen`
 - `cursor_plugins:skill:pstack/skills/sharpen` — adopt → sharpen#diagnose-then-rewrite-prompt
+
+#### `discriminating-test-criteria`
+For each live candidate, define the smallest affordable check of its pivotal assumption with action, observable outcome, rejection cutoff, viability outcome and what either result teaches.
+- ours: `settle-open-questions`
 
 #### `document-during-interview`
 Pair a clarifying interview with live documentation so the glossary and decision records are produced as the interview settles each question.
@@ -5243,6 +5278,10 @@ Finish a questionnaire only when every needed decision or fact is covered by at 
 Run a fact lookup without blocking the interview, holding back only the questions downstream of it.
 - `mattpocock_skills:skill:skills/productivity/grilling` — reject
 
+#### `novelty-not-a-benefit`
+Retain an evidence-supported current approach rather than preferring a redesign solely for novelty.
+- ours: `settle-open-questions`
+
 #### `observable-outcomes`
 Translate vague goals such as scalable or simple into observable outcomes only when the distinction affects the design.
 - ours: `settle-open-questions`
@@ -5269,6 +5308,18 @@ Keep decisions that belong to the user unresolved when rewriting their request.
 Invite partial and don't-know answers, asking the respondent to flag uncertainty rather than skip the question.
 - ours: `grilling`
 - `mattpocock_skills:skill:skills/productivity/to-questionnaire` — adopt → grilling#partial-uncertain-answers-welcome
+
+#### `premise-evidence-classification`
+Cite evidence for each material premise and classify it as a verified fact, a convention or unknown, checking primary sources where available and leaving unverified claims unknown.
+- ours: `settle-open-questions`
+
+#### `premise-inversion-test`
+Spell out what changes in the problem or choice if each material premise is removed or inverted.
+- ours: `settle-open-questions`
+
+#### `premise-weight-ranking`
+Order key premises by how heavily the choice rests on them.
+- ours: `settle-open-questions`
 
 #### `question-batching`
 Batch independent questions whose prerequisites are settled and defer each dependent question until its prerequisites are answered.
@@ -5348,6 +5399,10 @@ Look up available facts yourself rather than asking, leaving only the decisions 
 #### `settled-stop`
 Recompute the unresolved choices after each answer and stop once the needed ones are settled, deferred or blocked, without exhausting every branch.
 - ours: `grilling`
+- ours: `settle-open-questions`
+
+#### `single-check-non-proof`
+Treat clearing a single discriminating check as keeping a candidate viable rather than validating the whole design.
 - ours: `settle-open-questions`
 
 #### `single-idea-questions`

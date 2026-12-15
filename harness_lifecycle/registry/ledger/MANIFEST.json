@@ -116,7 +116,8 @@
     "2026-12-12-remove-workflow-interpreter.jsonl": "f431155baebaa044c5449733658d527e75b43070890c108aea5d16e71878b21e",
     "2026-12-12-review-gate-trivial-decouple.jsonl": "900e6b7a6df0932d7c0f24e177e6d7450b89779d682f809f8de4b85ca939c261",
     "2026-12-13-add-socratic-tutor.jsonl": "b00238dc01c0ded1c45d326663db9e1fcc2b602ff28a37a98a50f2a92f6be9de",
-    "2026-12-13-workshop-skills-overhaul.jsonl": "ddfc5700185e4a6aaa8ab7beec2599d84bff16f8b6f7f97a8982a02823c20d32"
+    "2026-12-13-workshop-skills-overhaul.jsonl": "ddfc5700185e4a6aaa8ab7beec2599d84bff16f8b6f7f97a8982a02823c20d32",
+    "2026-12-15-first-principles-frameworks.jsonl": "006c90036ae46204a442f4ddabd9c1e60132c12c5a02a1c0563722b005e1b015"
   },
   "round_order": [
     "2026-10-14-migration.jsonl",
@@ -234,7 +235,8 @@
     "2026-12-12-remove-workflow-interpreter.jsonl",
     "2026-12-12-pre-publish-overhaul.jsonl",
     "2026-12-13-add-socratic-tutor.jsonl",
-    "2026-12-13-workshop-skills-overhaul.jsonl"
+    "2026-12-13-workshop-skills-overhaul.jsonl",
+    "2026-12-15-first-principles-frameworks.jsonl"
   ],
   "reports": {
     "harness_lifecycle/registry/reviews/2026-10-30-upstream-mattpocock_skills-5beb35b.yaml": "fb413772a75f116bd9baeaa06b6e414fe59978c654a951cb53345f17459d7597",

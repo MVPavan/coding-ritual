@@ -11514,3 +11514,58 @@ owner-ruling-and-record-timing:
   secondary: [Governance]
   distinct_from: [ruling-before-change, adopt-after-state-exists]
   note: "ruling-before-change requires every ruling except adopt/adopt-merged to be recorded before the unit changes; this records non-build rulings and pending trait adopts before building and records hash-bearing state events once the edited files exist, before registry build and check."
+decompose-before-solutions:
+  definition: "Break a problem into its smallest load-bearing parts and their relationships before proposing or judging solutions, stopping once finer splits add no clarity."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [decision-frame, exploration-lenses]
+  note: "decision-frame sets outcome, constraints and exclusions; exploration-lenses chooses ideation lenses; this splits problem structure before generating or judging any solution."
+deeper-goal-as-hypothesis:
+  definition: "Record a broader or deeper aim that surfaces during problem breakdown as a hypothesis while keeping the stated goal intact until the owner approves changing it."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [decision-frame]
+  note: "decision-frame establishes the stated outcome and exclusions; this preserves the stated goal when a deeper objective is suspected during breakdown."
+premise-weight-ranking:
+  definition: "Order key premises by how heavily the choice rests on them."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [assumption-audit]
+  note: "assumption-audit sorts assumptions by consequence tier (must, should or might be true); this orders premises by how much the choice depends on them."
+premise-evidence-classification:
+  definition: "Cite evidence for each material premise and classify it as a verified fact, a convention or unknown, checking primary sources where available and leaving unverified claims unknown."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [assumption-audit, premise-weight-ranking]
+  note: "assumption-audit tiers consequences and premise-weight-ranking orders decision weight; this classifies each premise's evidentiary status while keeping unverified claims unknown."
+premise-inversion-test:
+  definition: "Spell out what changes in the problem or choice if each material premise is removed or inverted."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [assumption-audit, premise-weight-ranking, premise-evidence-classification]
+  note: "assumption-audit tiers consequences, premise-weight-ranking orders decision weight and premise-evidence-classification grades evidentiary status; this tests sensitivity by removing or flipping each premise."
+capped-structural-candidates:
+  definition: "Build up to three structurally different candidates from verified parts and binding boundaries without inventing extras to reach the cap."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [structured-divergence, convention-explicit-options]
+  note: "structured-divergence sets no fixed cap and convention-explicit-options specifies what to record per candidate; this caps rebuilt candidates at three structurally distinct options with no quota."
+convention-explicit-options:
+  definition: "For each candidate built from verified parts, name the convention it breaks (or none for a baseline), its backing facts, its main failure mode and any new assumptions it relies on."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [options-with-tradeoffs, structured-divergence]
+  note: "options-with-tradeoffs presents tradeoffs and structured-divergence compares value, feasibility, cost and reversibility; this ties each rebuilt candidate to the convention it challenges, its backing facts, main failure mode and added assumptions."
+novelty-not-a-benefit:
+  definition: "Retain an evidence-supported current approach rather than preferring a redesign solely for novelty."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [reuse-before-new]
+  note: "reuse-before-new names the closest existing solution before proposing a new one; this guards against preferring a different design merely for novelty when evidence favors the current approach."
+discriminating-test-criteria:
+  definition: "For each live candidate, define the smallest affordable check of its pivotal assumption with action, observable outcome, rejection cutoff, viability outcome and what either result teaches."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [structured-divergence]
+  note: "structured-divergence tests the assumption most likely to reverse the choice first; this requires explicit rejection cutoffs, viability outcomes and learning criteria for each live candidate."
+single-check-non-proof:
+  definition: "Treat clearing a single discriminating check as keeping a candidate viable rather than validating the whole design."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [discriminating-test-criteria]
+  note: "discriminating-test-criteria defines each candidate's check; this bounds what passing one check proves."
+all-fail-premise-revisit:
+  definition: "State ahead of testing which premise to re-examine if every live candidate fails its check."
+  placement: {domain: core, stage: Intake, substage: Clarification}
+  distinct_from: [discriminating-test-criteria]
+  note: "discriminating-test-criteria specifies each candidate's check criteria; this names the fallback premise to re-examine if every candidate fails."

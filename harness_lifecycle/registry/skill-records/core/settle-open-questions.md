@@ -32,6 +32,17 @@ Use when what to build or which way to go is still open ("what should we even bu
 - `observable-outcomes`: Translate vague goals such as scalable or simple into observable outcomes only when the distinction affects the design.
 - `structured-divergence`: Generate only enough distinct options to expose the tradeoff, compare them on value, feasibility, cost and reversibility, test the assumption most likely to reverse the choice first, and keep rejected options with their reasons.
 - `exploration-lenses`: Apply ideation lenses such as SCAMPER or Jobs-to-Be-Done selectively to unlock options, never as a mandatory quota or sequence.
+- `decompose-before-solutions`: Break a problem into its smallest load-bearing parts and their relationships before proposing or judging solutions, stopping once finer splits add no clarity.
+- `deeper-goal-as-hypothesis`: Record a broader or deeper aim that surfaces during problem breakdown as a hypothesis while keeping the stated goal intact until the owner approves changing it.
+- `premise-weight-ranking`: Order key premises by how heavily the choice rests on them.
+- `premise-evidence-classification`: Cite evidence for each material premise and classify it as a verified fact, a convention or unknown, checking primary sources where available and leaving unverified claims unknown.
+- `premise-inversion-test`: Spell out what changes in the problem or choice if each material premise is removed or inverted.
+- `capped-structural-candidates`: Build up to three structurally different candidates from verified parts and binding boundaries without inventing extras to reach the cap.
+- `convention-explicit-options`: For each candidate built from verified parts, name the convention it breaks (or none for a baseline), its backing facts, its main failure mode and any new assumptions it relies on.
+- `novelty-not-a-benefit`: Retain an evidence-supported current approach rather than preferring a redesign solely for novelty.
+- `discriminating-test-criteria`: For each live candidate, define the smallest affordable check of its pivotal assumption with action, observable outcome, rejection cutoff, viability outcome and what either result teaches.
+- `single-check-non-proof`: Treat clearing a single discriminating check as keeping a candidate viable rather than validating the whole design.
+- `all-fail-premise-revisit`: State ahead of testing which premise to re-examine if every live candidate fails its check.
 - `assumption-audit`: For each candidate direction, list its assumptions as must be true (dealbreakers that kill it if wrong), should be true (important but the approach can adjust) or might be true (secondary), validate the dealbreakers before building, and leave the might-be-true ones until the core is proven.
 - `mvp-scope`: Scope the first version of a chosen direction to one user job done well, sized by what can be built and tested in a time box rather than by a feature list, aimed at the riskiest assumption, with a mandatory list of what it is not doing and why, and expect it to feel incomplete to the builder.
 - `judgment-frameworks`: Apply one to three comparison frameworks to sharpen a choice rather than to decorate the report.
@@ -76,6 +87,7 @@ Use when what to build or which way to go is still open ("what should we even bu
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-15` **update** (2026-12-15-first-principles-frameworks:001): Owner ruled to adapt the four D.A.R.E. first-principles mechanisms from the downstream first-principles-thinking skill into settle-open-questions/references/fr…
 - `2026-11-27` **update** (2026-11-27-prose-pass:060): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
 - `2026-11-17` **rename** (2026-11-17-settle-open-questions:001): Owner ruling of 2026-11-17 (conversation), bead cr-r2pa.4. The skill discovery is renamed settle-open-questions: it settles the open questions of one admitted …
 - `2026-11-12` **update** (2026-11-12-discovery-high-check:001): Bead cr-oiyn, plan 58 (scratchpad/mvp-stack/58/plan.md), from Sol critic-57c F1: five fresh trials graded answers assembled from several lines high after three…
