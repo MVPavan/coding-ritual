@@ -22,7 +22,8 @@ Use when handing work to another agent or model (an explorer, implementer, revie
 - `named-council-rosters`: Read optional committed and local-override named council rosters without credentials, validating their shape and vendor lists before dispatch.
 - `cross-family-review`: Have work reviewed by a model from a different family than its author's, and get the owner's explicit approval before a same-family review.
 - `vendor-model-list`: Take the selectable models and efforts from each vendor's own source (its live catalog, or a list generated from its command or API), falling back to a reviewed, sourced seed only when no such source is reachable.
-- `model-list-freshness`: Refuse a generated model list when the vendor fetch behind it is missing or older than the allowed age, timing it by the vendor's fetch rather than by when the list was written.
+- `model-list-freshness`: Refuse a generated model list when the vendor fetch behind it is missing or older than the allowed age, timing it by the vendor's fetch rather than by when the list was written. (Applies to standard generated lists; custom Codex model_provider configs without models_cache.json use custom-provider-cli-catalog.)
+- `custom-provider-cli-catalog`: When a vendor CLI is configured with a custom model provider and writes no server fetch cache, accept its CLI-reported model catalog labelled lower trust and aged from the refresh time.
 - `validate-selection`: Validate every selected spawn dimension deterministically before spawning, rejecting any value the catalog does not declare rather than substituting a nearby one. (Against each vendor's own list; a model or setting it does not list stops the dispatch.)
 - `vendor-owned-dispatch`: Dispatch through the chosen vendor's own tools and follow their rules, adding no process around a vendor's own orchestrator.
 - `capable-native-subagent`: Use the harness's own subagent tool only when it can run the chosen model with its settings.
@@ -69,6 +70,7 @@ Use when handing work to another agent or model (an explorer, implementer, revie
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-15` **update** (2026-12-15-issues-35-37:001): Fix #35 (cr-b5gi): accept Codex CLI-reported catalog labelled lower trust and aged from refresh time when config.toml selects a custom model_provider and no mo…
 - `2026-12-12` **update** (2026-12-12-pre-publish-overhaul:002): Bead cr-r2pa.3.44 (2026-12-12): add optional named council rosters (.delegation/councils.toml and git-ignored .delegation/councils.local.toml), councils.exampl…
 - `2026-12-09` **update** (2026-12-09-delegation-rule:002): Owner ruling 2026-12-09 (decision bead cr-r2pa.3.27, supersedes R15; council consolidation scratchpad/council/delegation-rule/consolidation.md), built under cr…
 - `2026-11-27` **update** (2026-11-27-prose-pass:033): Prose revision pass (bead cr-r2pa.3.4; owner ruling 2026-11-27 approving the ruling sheet as recommended). Wording, exits, conditions and routing lines revised…
