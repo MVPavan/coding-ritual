@@ -11574,3 +11574,18 @@ custom-provider-cli-catalog:
   placement: {domain: core, stage: X, substage: Coordination}
   distinct_from: [model-list-freshness]
   note: "model-list-freshness refuses lists lacking a server fetch timestamp; this permits a custom-provider CLI catalog without a server cache while labelling it lower trust and enforcing refresh-time staleness."
+adopter-reproducer-intake:
+  definition: "Accept an optional, human-reviewed failure reproducer from an adopted repository (never auto-exported), place it under harness_lifecycle/reproducers/<id>/, and validate its schema and sanitization before fixing."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+  distinct_from: [failure-first-update]
+  note: "failure-first-update records a local task failure before editing the owning skill; this accepts and validates sanitized reproducers returned from adopted repositories."
+reproducer-resolution-tracking:
+  definition: "Rerun an adopter reproducer against the candidate package before closing it, cite its path in the fix evidence, and mark it resolved with resolved_in only after verification passes."
+  placement: {domain: core, stage: Improvement, substage: Codification}
+  distinct_from: [adopter-reproducer-intake, failure-first-update]
+  note: "adopter-reproducer-intake covers intake and sanitization; this tracks verification and resolution state on the reproducer record."
+release-reproducer-gate:
+  definition: "Validate adopter reproducers during release acceptance, requiring open and resolved deterministic reproducers to pass against the candidate plugin and warning on open behavioral reproducers that require manual verification."
+  placement: {domain: engineering, stage: Delivery, substage: Release}
+  distinct_from: [deterministic-release-acceptance]
+  note: "deterministic-release-acceptance runs fresh-adoption and legacy-upgrade fixtures on the candidate; this gates release acceptance on validating and rerunning adopter reproducers."

@@ -23,6 +23,7 @@ Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — 
 - `dry-run`: Run the publish script's check mode to preview the gates, neutrality audit and rsync diff while writing nothing, fixing anything it reports in the source repo rather than the shipped plugin.
 - `publish-bump`: Run the publish bump at the level chosen from what changed, with an optional throwaway smoke install and a dirty-tree override only on explicit consent.
 - `deterministic-release-acceptance`: Run deterministic acceptance.sh for both fresh adoption and legacy upgrade on the candidate plugin tree using an isolated temporary directory and fail-fast shell checks before committing a release.
+- `release-reproducer-gate`: Validate adopter reproducers during release acceptance, requiring open and resolved deterministic reproducers to pass against the candidate plugin and warning on open behavioral reproducers that require manual verification.
 - `semver-bump-promise`: Choose each release's semver bump from observable effects on adopters across all shipped inputs since the last release, treating breaking changes as major even before 1.0.
 - `release-changelog-curated`: Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits.
 - `version-changelog-tag-alignment`: Let the publish script alone set version numbers across manifests and publish-info, match the changelog heading to that version, and create plugin-scoped annotated tags when the user chooses to without moving published tags.
@@ -43,6 +44,7 @@ Publish this repo's harness into the mvp-plugin (the mvp-harness submodule) — 
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-16` **update** (2026-12-16-adopter-reproducers:001): cr-q8fv: document acceptance.sh validation and rerunning of adopter reproducers (open and resolved deterministic checks, warning on open behavioral reproducers…
 - `2026-12-13` **update** (2026-12-13-workshop-skills-overhaul:005): Owner ruling (2026-12-13): update preflight gates (sync-codex.py --check, registry.py check, shipped-only publish-manifest.txt expect check with commit authori…
 - `2026-12-12` **update** (2026-12-12-pre-publish-overhaul:001): Bead cr-fxo8 (2026-12-12): add Release contract (semver bump promises across all shipped inputs since last publish-info source-commit plus plugin commits, cura…
 - `2026-12-07` **update** (2026-12-07-review-fixes:005): Defect fixes from an independent harness review (bead cr-r2pa.3.19; owner approval 2026-12-07, 'Go ahead'); coordinator-verified. Describes the current plugin …

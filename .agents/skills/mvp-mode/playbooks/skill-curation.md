@@ -65,7 +65,7 @@ not cover the next, and an instruction not to commit stands.
 |---|---|---|---|
 | Place | a new or moved skill | `skill-curation/placing.md` | the skill's `skills.yaml` entry |
 | Add | a new need; check overlap first (`skill-curation/placing.md`) | `skill-curation/placing.md`, then `skill-curation/candidate-evaluation.md` for any upstream or external source | `add` (citing nearest alternative `path:line`); a `skills.yaml` entry |
-| Update | our own failure or lesson | `skill-curation/failure-update.md` | `update`, with the failure as evidence |
+| Update | our own failure, lesson, or adopter-returned reproducer | `skill-curation/failure-update.md` (plus `skill-curation/plugin-maintenance.md` for plugin-only defects) | `update`, with the failure/reproducer as evidence (plugin-only defects record verification in `reproducer.yaml` + `CHANGELOG.md`) |
 | Upgrade from upstream | a reference release | `skill-curation/upstream-review.md` | one ruling per changed or new trait, citing a sealed report |
 | Compare | two or more skills that may overlap | `skill-curation/skill-review.md` | the skill review; then rulings |
 | Merge or split | overlap, or a skill grown too big | `skill-curation/skill-review.md` | `merge` or `split` (citing the skill review); references fixed in the same change |
@@ -75,14 +75,16 @@ not cover the next, and an instruction not to commit stands.
 ### Plugin-only branch (`Maintain plugin`)
 
 When a change touches only `mvp-harness/plugins/mvp-plugin/` scripts, hooks,
-tests or plugin-owned skills — and changes no registered root skill, playbook
-or `doc:` holder — run Steps 1 (intake), 2 (`skill-curation/plugin-maintenance.md`),
-4 (edit + `[Unreleased]` line in `mvp-plugin/CHANGELOG.md`), 5 (applicable
-plugin/hook test suites and cross-family critic review), 6 (`land` in
-`mvp-harness`, optional pointer bump in `coding-ritual`, push only on approval)
-and 7 (closeout). Explicitly skip Step 3 ledger events, `traits/ours.yaml`,
-`registry.py build`/`check` and round sealing unless a registered root unit
-also changed.
+tests or plugin-owned skills — optionally alongside an adopter reproducer under
+`harness_lifecycle/reproducers/<id>/` — and changes no registered root skill,
+playbook or `doc:` holder, run Steps 1 (intake), 2 (`skill-curation/plugin-maintenance.md`,
+plus `skill-curation/failure-update.md` steps 1–4 when driven by an adopter
+reproducer), 4 (edit + `[Unreleased]` line in `mvp-plugin/CHANGELOG.md`), 5
+(applicable plugin/hook test suites, `run_reproducers.py` / `acceptance.sh`, and
+cross-family critic review), 6 (`land` in `mvp-harness`, optional pointer bump
+in `coding-ritual`, push only on approval) and 7 (closeout). Explicitly skip
+Step 3 ledger events, `traits/ours.yaml`, `registry.py build`/`check` and round
+sealing unless a registered root unit also changed.
 
 ## 3. Close out
 

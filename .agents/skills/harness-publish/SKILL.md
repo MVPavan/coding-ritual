@@ -84,8 +84,12 @@ tests prior to publishing, see
    trips the dirty-tree gate.
 
    Run deterministic release acceptance on the candidate tree (both fresh-B and
-   legacy `196a3ce`) before committing; if plugin scripts also changed since the
-   last publish, run the plugin test suites listed in
+   legacy `196a3ce`) before committing; when `--workshop "$PWD"` is passed and
+   `harness_lifecycle/reproducers/` exists, `acceptance.sh` also validates all
+   reproducers, requires every `open` and `resolved` deterministic reproducer to
+   pass against the candidate, and warns on any `open` behavioral reproducer
+   requiring manual verification. If plugin scripts also changed since the last
+   publish, run the plugin test suites listed in
    `skill-curation/plugin-maintenance.md` too:
 
    ```bash

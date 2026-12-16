@@ -29,6 +29,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `dry-run`: Run the publish script's check mode to preview the gates, neutrality audit and rsync diff while writing nothing, fixing anything it reports in the source repo rather than the shipped plugin.
 - `publish-bump`: Run the publish bump at the level chosen from what changed, with an optional throwaway smoke install and a dirty-tree override only on explicit consent.
 - `deterministic-release-acceptance`: Run deterministic acceptance.sh for both fresh adoption and legacy upgrade on the candidate plugin tree using an isolated temporary directory and fail-fast shell checks before committing a release.
+- `release-reproducer-gate`: Validate adopter reproducers during release acceptance, requiring open and resolved deterministic reproducers to pass against the candidate plugin and warning on open behavioral reproducers that require manual verification.
 - `semver-bump-promise`: Choose each release's semver bump from observable effects on adopters across all shipped inputs since the last release, treating breaking changes as major even before 1.0.
 - `release-changelog-curated`: Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits.
 - `version-changelog-tag-alignment`: Let the publish script alone set version numbers across manifests and publish-info, match the changelog heading to that version, and create plugin-scoped annotated tags when the user chooses to without moving published tags.
@@ -2096,6 +2097,8 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `row-recommendation-rules`: Fill each upstream report row with our file:line citations for a present or variant row and a recommendation set by its presence: present adopts as delivered; a deliberate variant adopts modified, saying how; any other variant adopts pending an edit; absent adopts pending an edit, defers with a revisit condition, rejects with a reason or rule, or is out of scope.
 - `guide-wording-check`: Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection.
 - `failure-first-update`: Record the failure (the task, what the agent did, what it should have done) before changing anything, fix it in the skill that owns it, and keep a rerun of the task or a fresh-context test as the update's evidence.
+- `adopter-reproducer-intake`: Accept an optional, human-reviewed failure reproducer from an adopted repository (never auto-exported), place it under harness_lifecycle/reproducers/<id>/, and validate its schema and sanitization before fixing.
+- `reproducer-resolution-tracking`: Rerun an adopter reproducer against the candidate package before closing it, cite its path in the fix evidence, and mark it resolved with resolved_in only after verification passes.
 - `withdraw-on-local-update`: When a fix from our own failure drops a trait adopted from upstream, name that trait in the update event's withdraws, since an upstream ruling never removes it for us.
 - `plugin-bash32-bsd-portability`: Keep user-facing plugin scripts compatible with stock macOS Bash 3.2 and BSD userland without GNU-only flags, verified by bash32-guard.sh.
 - `plugin-verification-suites`: Verify direct plugin edits with the applicable plugin syntax, build, publish, update-merge and installer integration suites before review and commit.
@@ -6615,6 +6618,10 @@ Place an evaluated candidate on the repository's ADLC coordinate (domain, stage,
 #### `adopt-after-state-exists`
 Record the event that delivers an adoption only after the adopted state exists (a trait adopt's completing event, or a whole capability's one adopt or adopt-merged), passing the adaptation as JSON for a merge, then update the skill's record.
 
+#### `adopter-reproducer-intake`
+Accept an optional, human-reviewed failure reproducer from an adopted repository (never auto-exported), place it under harness_lifecycle/reproducers/<id>/, and validate its schema and sanitization before fixing.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
 #### `agent-conversion`
 Convert source agents into conservative target config scaffolds, inferring a sandbox mode and flagging that model identifiers do not carry over.
 - ours: `migrate-claude-to-codex`
@@ -7039,6 +7046,10 @@ Check every line still bears on the document's task, pruning stale or irrelevant
 #### `repo-local-actuator-skill`
 Capture an automated change's judgement as a discoverable repository-local skill with ordered steps, completion criteria and its templates in references.
 - `humanlayer_skills:skill:plugins/design-control-loop/skills/design-control-loop` — adopt → control-loop#loop-actuator-instructions
+
+#### `reproducer-resolution-tracking`
+Rerun an adopter reproducer against the candidate package before closing it, cite its path in the fix evidence, and mark it resolved with resolved_in only after verification passes.
+- playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
 
 #### `retire-immediate-folder-removal`
 Retire an unused skill by recording retire and removing its folder and repo-owned line directly without keeping a stub release.
@@ -17629,6 +17640,10 @@ Run registry.py check during publish preflight to verify the curation registry i
 
 #### `release-changelog-curated`
 Maintain a curated adopter-facing changelog at the plugin root updated in each release commit, with migration notes for breaking changes and an Unreleased section for direct plugin commits.
+- ours: `harness-publish`
+
+#### `release-reproducer-gate`
+Validate adopter reproducers during release acceptance, requiring open and resolved deterministic reproducers to pass against the candidate plugin and warning on open behavioral reproducers that require manual verification.
 - ours: `harness-publish`
 
 #### `retire-shipped-major-bump`

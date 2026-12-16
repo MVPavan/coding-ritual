@@ -28,6 +28,8 @@ adding, placing, reviewing for a merge, split or retirement, comparing, updating
 - `row-recommendation-rules`: Fill each upstream report row with our file:line citations for a present or variant row and a recommendation set by its presence: present adopts as delivered; a deliberate variant adopts modified, saying how; any other variant adopts pending an edit; absent adopts pending an edit, defers with a revisit condition, rejects with a reason or rule, or is out of scope.
 - `guide-wording-check`: Check the wording each adopted trait will carry against the prompting guide's rule IDs and the writing principles, marking it ok, reword with the new wording, or conflict with a recommended rejection.
 - `failure-first-update`: Record the failure (the task, what the agent did, what it should have done) before changing anything, fix it in the skill that owns it, and keep a rerun of the task or a fresh-context test as the update's evidence.
+- `adopter-reproducer-intake`: Accept an optional, human-reviewed failure reproducer from an adopted repository (never auto-exported), place it under harness_lifecycle/reproducers/<id>/, and validate its schema and sanitization before fixing.
+- `reproducer-resolution-tracking`: Rerun an adopter reproducer against the candidate package before closing it, cite its path in the fix evidence, and mark it resolved with resolved_in only after verification passes.
 - `withdraw-on-local-update`: When a fix from our own failure drops a trait adopted from upstream, name that trait in the update event's withdraws, since an upstream ruling never removes it for us.
 - `plugin-bash32-bsd-portability`: Keep user-facing plugin scripts compatible with stock macOS Bash 3.2 and BSD userland without GNU-only flags, verified by bash32-guard.sh.
 - `plugin-verification-suites`: Verify direct plugin edits with the applicable plugin syntax, build, publish, update-merge and installer integration suites before review and commit.
@@ -68,6 +70,7 @@ adding, placing, reviewing for a merge, split or retirement, comparing, updating
 <!-- /registry:generated lineage -->
 
 <!-- registry:generated history -->
+- `2026-12-16` **update** (2026-12-16-adopter-reproducers:002): cr-q8fv: route adopter-returned reproducers through failure-update.md (separating ledger-capable units, non-playbook root docs with unconditional tree_hash ref…
 - `2026-12-13` **update** (2026-12-13-workshop-skills-overhaul:007): Owner ruling (2026-12-13): add explicit plugin-only branch and plugin-maintenance.md (3 sync-codex hook categories, Bash 3.2/BSD portability, per-file bash -n,…
 - `2026-12-11` **update** (2026-12-11-adlc-placement:026): Building row of the playbook and its reference failure-update.md no longer say a playbook entry holds a trigger: the entry holds traits and steps and the route…
 - `2026-12-11` **update** (2026-12-11-adlc-placement:025): Reference skill-curation/placing.md now places all three unit kinds (ADLC change 3): find the nearest alternative by registry.py overlap, same-kind units in th…
