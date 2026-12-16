@@ -637,6 +637,7 @@ By skill, then by trait. The vocabulary and lists live in `trait-definitions.yam
 - `cross-family-review`: Have work reviewed by a model from a different family than its author's, and get the owner's explicit approval before a same-family review.
 - `vendor-model-list`: Take the selectable models and efforts from each vendor's own source (its live catalog, or a list generated from its command or API), falling back to a reviewed, sourced seed only when no such source is reachable.
 - `model-list-freshness`: Refuse a generated model list when the vendor fetch behind it is missing or older than the allowed age, timing it by the vendor's fetch rather than by when the list was written.
+- `custom-provider-cli-catalog`: When a vendor CLI is configured with a custom model provider and writes no server fetch cache, accept its CLI-reported model catalog labelled lower trust and aged from the refresh time.
 - `validate-selection`: Validate every selected spawn dimension deterministically before spawning, rejecting any value the catalog does not declare rather than substituting a nearby one.
 - `vendor-owned-dispatch`: Dispatch through the chosen vendor's own tools and follow their rules, adding no process around a vendor's own orchestrator.
 - `capable-native-subagent`: Use the harness's own subagent tool only when it can run the chosen model with its settings.
@@ -9754,6 +9755,10 @@ Open each curation change as a typed bead (spike, bug or feature), or start from
 #### `curation-role-separation`
 Split curation into an owner who decides every ruling and approves delivery, an author who gathers evidence and drafts but never approves its own work, and a critic who reviews from a separate context and never edits during review.
 - playbook: `doc:.claude/skills/mvp-mode/playbooks/skill-curation.md`
+
+#### `custom-provider-cli-catalog`
+When a vendor CLI is configured with a custom model provider and writes no server fetch cache, accept its CLI-reported model catalog labelled lower trust and aged from the refresh time.
+- ours: `delegation`
 
 #### `declared-scale`
 Choose and state the council's scale before dispatch, naming membership and whether peer review is included.

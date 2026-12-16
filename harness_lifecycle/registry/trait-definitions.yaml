@@ -11569,3 +11569,8 @@ all-fail-premise-revisit:
   placement: {domain: core, stage: Intake, substage: Clarification}
   distinct_from: [discriminating-test-criteria]
   note: "discriminating-test-criteria specifies each candidate's check criteria; this names the fallback premise to re-examine if every candidate fails."
+custom-provider-cli-catalog:
+  definition: "When a vendor CLI is configured with a custom model provider and writes no server fetch cache, accept its CLI-reported model catalog labelled lower trust and aged from the refresh time."
+  placement: {domain: core, stage: X, substage: Coordination}
+  distinct_from: [model-list-freshness]
+  note: "model-list-freshness refuses lists lacking a server fetch timestamp; this permits a custom-provider CLI catalog without a server cache while labelling it lower trust and enforcing refresh-time staleness."
