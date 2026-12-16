@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import time
@@ -283,8 +284,8 @@ def test_allows_git_text_the_shell_does_not_run(command: str) -> None:
     [
         "$'git\\0ignored' -C /x reset --hard",
         "git -C /x $'reset\\0ignored' --hard",
-        'echo "${x:-\'$(git -C /x reset --hard)\'}"',
-        'echo "${x:-\'$(git reset --hard)\'}"',
+        "echo \"${x:-'$(git -C /x reset --hard)'}\"",
+        "echo \"${x:-'$(git reset --hard)'}\"",
         "cat <<$(printf END); git -C /x reset --hard\ntext\n$(printf END)",
     ],
 )
@@ -337,9 +338,7 @@ def test_without_jq_the_payload_is_decoded_as_json(
 
 
 @pytest.mark.parametrize("colon", [":", ": ", " : ", "\t:\t", "\n:\n"])
-def test_without_jq_and_python_fails_closed(
-    tmp_path: Path, colon: str
-) -> None:
+def test_without_jq_and_python_fails_closed(tmp_path: Path, colon: str) -> None:
     env = path_with(tmp_path, ("cat", "grep", "sed"))
     payload = '{"tool_input": {"command"%s"git %s"}}'
     res_bad = run_payload(payload % (colon, "push --force"), env)
@@ -372,3 +371,120 @@ def test_a_failing_python_blocks(tmp_path: Path) -> None:
     result = hook_result("git -C /x status", env)
     assert result.returncode == 2
     assert "could not parse" in result.stderr
+
+
+# ---- text handed to another shell (both the Claude hook and its Codex copy) ----
+
+HOOKS = [HOOK, HOOK.parents[2] / ".codex/hooks/block-dangerous-commands.sh"]
+WRAPPED_DANGEROUS = [
+    'bash -c "git reset --hard"',
+    '/bin/sh -c "git clean -fd"',
+    'eval "git reset --hard"',
+    'echo "git reset --hard" |\nbash',
+    'echo "git reset --hard" | sh',
+    "printf 'git push --force origin x\\n' | zsh",
+    "bash <<'EOF'\necho EOF\ngit reset --hard\nEOF",
+    'ls -la\neval "git reset --hard"',
+    "cat > notes.md <<'EOF'\nhello\nEOF\nbash <<'EOF'\ngit reset --hard\nEOF",
+    "sudo bash -c 'git clean -fdx'",
+    'bash -lc "git push --force origin x"',
+    "env bash -c 'git restore .'",
+    "bash -euo pipefail -c 'git reset --hard'",
+    "/usr/bin/dash -ec 'git branch -D x'",
+    "command ksh -xc 'git checkout .'",
+    "timeout 5 nohup ash -c 'git reset --hard'",
+    'bash <<< "git reset --hard"',
+    "cat <<'EOF' | bash\ngit reset --hard\nEOF",
+    "bash -s <<'EOF'\ngit reset --hard\nEOF",
+    # printf formatting into a shell (M3)
+    "printf '%s\\n' 'git reset --hard' | bash",
+    "printf '%s %s %s\\n' git reset --hard | bash",
+    "printf '%s\\n' 'echo ok' 'git reset --hard' | bash",
+    "printf '%b\\n' 'echo ok\\ngit reset --hard' | bash",
+    "printf '%z' 'git reset --hard' | bash",  # unsupported specifier fails closed
+    # ordered redirections where last fd-0 heredoc is dangerous (M4)
+    "bash <<'A' <<'B'\necho ok\nA\ngit reset --hard\nB",
+    # nested wrappers
+    "bash -c \"sh -c 'git reset --hard'\"",
+    "sudo env FOO=1 bash -c 'eval \"git clean -fd\"'",
+    "eval 'bash -c \"echo git reset --hard | sh\"'",
+    "echo \"$(bash -c 'git reset --hard')\"",
+]
+WRAPPED_HARMLESS = [
+    'bash -c "git status"',
+    "bash scripts/check.sh",
+    "ls -la",
+    "uv run pytest -q",
+    "git log --oneline -3",
+    "cat > notes.md <<EOF\ngit reset --hard\nEOF",
+    "cat > notes.md <<'EOF'\ngit reset --hard\nEOF",
+    'echo "git reset --hard" | cat',
+    'echo "git reset --hard" > notes.md',
+    "bash scripts/check.sh 'git reset --hard'",
+    'eval "git status"',
+    "bash -c 'echo \"git reset --hard\"'",
+    'grep -c "git reset --hard" notes.md',
+    # harmless formatted printf / echo into a shell (M3)
+    "printf '# %s\\n' 'git reset --hard' | bash",
+    "printf 'echo \"%s\"\\n' 'git reset --hard' | bash",
+    "printf '%q\\n' 'git reset --hard' | bash",
+    "echo 'echo \"git reset --hard\"' | bash",
+    "printf '%b\\n' '\\0043 git reset --hard' | bash",
+    "printf '%b\\n' '\\043 git reset --hard' | bash",
+    "echo -e '\\0043 git reset --hard' | bash",
+    "echo -e '\\043 git reset --hard' | bash",
+    "printf 'echo git %d\\n' 010 | bash",
+    "printf 'echo git %o\\n' 0755 | bash",
+    # non-stdin fd redirections and superseded stdin redirections (M4)
+    "bash 3<<'EOF'\ngit reset --hard\nEOF",
+    'bash 3<<<"git reset --hard"',
+    "bash <<'EOF' < /dev/null\ngit reset --hard\nEOF",
+    "bash <<'EOF' 00</dev/null\ngit reset --hard\nEOF",
+    "bash <<'EOF' 0<&-\ngit reset --hard\nEOF",
+    "bash <<'EOF' 0>&-\ngit reset --hard\nEOF",
+    'echo "git reset --hard" | bash < /dev/null',
+    "bash <<'A' <<'B'\ngit reset --hard\nA\necho ok\nB",
+    *ALLOWED,
+]
+
+
+@pytest.mark.parametrize("hook", HOOKS, ids=lambda p: p.parents[1].name)
+@pytest.mark.parametrize("command", WRAPPED_DANGEROUS)
+def test_blocks_text_handed_to_a_shell(hook: Path, command: str) -> None:
+    payload = json.dumps({"tool_input": {"command": command}})
+    res = subprocess.run(
+        [BASH, str(hook)], input=payload, text=True, capture_output=True, check=False
+    )
+    assert res.returncode == 2, res.stderr
+
+
+@pytest.mark.parametrize("hook", HOOKS, ids=lambda p: p.parents[1].name)
+@pytest.mark.parametrize("command", WRAPPED_HARMLESS)
+def test_allows_harmless_shell_and_heredoc_use(hook: Path, command: str) -> None:
+    payload = json.dumps({"tool_input": {"command": command}})
+    res = subprocess.run(
+        [BASH, str(hook)], input=payload, text=True, capture_output=True, check=False
+    )
+    assert res.returncode == 0, res.stderr
+
+
+def test_nesting_past_the_depth_limit_blocks() -> None:
+    command = "git status"
+    for _ in range(12):
+        command = "eval " + shlex.quote(command)
+    assert run_hook(command) == 2
+
+
+@pytest.mark.parametrize("hook", HOOKS, ids=lambda p: p.parents[1].name)
+def test_unsupported_printf_formatting_reports_printf_diagnostic(hook: Path) -> None:
+    payload = json.dumps(
+        {"tool_input": {"command": "printf '%z' 'git reset --hard' | bash"}}
+    )
+    res = subprocess.run(
+        [BASH, str(hook)], input=payload, text=True, capture_output=True, check=False
+    )
+    assert res.returncode == 2
+    assert (
+        "unsupported or invalid printf formatting" in res.stderr
+        and "ran out of time" not in res.stderr
+    )

@@ -577,7 +577,14 @@ def bd_env(tmp_path: Path, stub: str | None) -> dict[str, str]:
         bd.chmod(0o755)
     empty = tmp_path / "nvm"
     empty.mkdir()
-    return {"PATH": str(bindir), "HOME": str(tmp_path), "NVM_DIR": str(empty)}
+    return {
+        "PATH": str(bindir),
+        "HOME": str(tmp_path),
+        "NVM_DIR": str(empty),
+        "BD_PRIME_EXTRA_DIRS": (
+            f"{tmp_path}/.local/bin:{tmp_path}/bin:{tmp_path}/.cargo/bin:{tmp_path}/go/bin"
+        ),
+    }
 
 
 def test_bd_prime_unwraps_hook_json(tmp_path: Path) -> None:
@@ -604,8 +611,11 @@ def test_bd_prime_wraps_plain_text(tmp_path: Path) -> None:
     }
 
 
-def test_bd_prime_without_bd_is_empty(tmp_path: Path) -> None:
-    assert run("bd-prime", "{}", env=bd_env(tmp_path, None)) == (0, {})
+def test_bd_prime_without_bd_injects_the_note(tmp_path: Path) -> None:
+    rc, data = run("bd-prime", "{}", env=bd_env(tmp_path, None))
+    assert rc == 0
+    text = data["injectSteps"][0]["systemMessage"]["systemMessage"]
+    assert text.startswith("[beads] bd not found") and "\n" not in text
 
 
 @pytest.mark.parametrize(
