@@ -1,0 +1,19 @@
+# Worked example reproducer (resolved in mvp-plugin v2.0.1, PR #38 / #33)
+id: 2026-12-16-nested-sync-remote
+status: resolved
+resolved_in: "mvp-plugin v2.0.1 (PR #38, 3a3e521d)"
+plugin_version: "2.0.0"
+runtime: installer
+kind: deterministic
+issue: "#33"
+bead: cr-ewv9
+request: "Run install-harness.sh on a repository whose .beads/config.yaml already defines sync.remote in nested YAML (sync: / remote:)."
+observed: "ensure_yaml_key appended a flat top-level `sync.remote:` line beside the existing nested `sync:` / `remote:` block, leaving duplicate definitions, and doctor failed to recognize the nested setting."
+expected: "install-harness.sh updates the existing nested `remote:` in place with zero flat `sync.remote:` duplicate, and doctor reports `PASS  beads sync.remote set`."
+check: check.sh
+environment:
+  os: Linux
+  bd: "1.3.0"
+doctor_summary:
+  - "WARN  beads sync.remote not set although the repo has an origin — re-run adopt"
+notes: "Sanitized worked example based on adopter issue #33; runs as a deterministic regression check against candidate plugin packages."
