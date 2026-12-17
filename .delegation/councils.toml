@@ -1,0 +1,14 @@
+# Named councils for the model-council and perspective-council skills.
+# Template: .agents/skills/delegation/councils.example.toml
+# Never put credentials here (keys, tokens, secrets, private endpoints).
+# Check with: python3 .agents/skills/delegation/scripts/models.py councils
+
+default_model = "pro"
+
+[model.pro]
+members = [
+  { label = "astra", vendor = "t3", model = "gpt-6.3-astra", options = { reasoningEffort = "high" } },
+  { label = "opus", vendor = "t3", model = "claude-opus-5-5", options = { effort = "high" } },
+  { label = "neon", vendor = "t3", model = "gemini-4-neon", options = { thought_level = "high" } },
+]
+judge = { vendor = "t3", model = "gpt-6.3-astra", options = { reasoningEffort = "high" } }
