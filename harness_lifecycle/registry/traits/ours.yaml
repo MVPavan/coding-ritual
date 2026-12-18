@@ -288,7 +288,7 @@ doc:.repo-context/coding-style.md:
   tree_hash: "52fa0c84eafd16ae723c903407bc0412fb49af3ae003b38d673c1f882bb966c2"
   traits: [ruff-format, scoped-formatting, ruff-lint, strict-mypy, explicit-signatures, pydantic-models, no-incidental-model-migration, frozen-by-default, closed-schema, per-instance-defaults, plain-serialized-contracts, preserve-config-format, config-injection, no-secrets-in-yaml-git-logs, io-timeouts, bounded-retries, no-blocking-in-async, bounded-concurrency, surface-background-errors, parameterized-queries, untrusted-input-validation, no-dynamic-execution, structured-logging, no-bare-except, public-interface-testing, system-boundary-mocks-only, test-parametrization, shared-test-fixtures, risk-gated-test-first, reuse-test-fixtures, uv-sync-environment, uv-run-tools, uv-add-remove, manifest-lock-consistency, declared-dependencies-only, jsonl-ledger-format, per-round-ledger-files, sealed-rounds, append-only-supersede, ledger-record-fields, ledger-validator, generated-human-view, ledger-view-no-hand-edit]
 doc:.repo-context/verification.md:
-  tree_hash: "802fc31b325d78ab661632c547cf5d34a946a247b3517274eef853d3211cb89f"
+  tree_hash: "aefbc1761e1d90a04510ef79d45fd13d76c3e4216f04e1741606269a23985536"
   traits: [checks-by-changed-material, claim-evidence-table, partial-verification-report, diff-whitespace-check, doc-link-validation, historical-vs-active-guidance, syntax-checks-by-file-type, shell-lint-when-available, harness-code-suite, registry-check-on-change, tracker-cli-health, tracker-export-current, skill-catalog-check, guard-hook-block-proof, plugin-harness-or-unverified]
 ours:wake:
   tree_hash: "22e705930d729fcfde09925f680a3d8679d9313adaf06475346a95474aa19a5f"

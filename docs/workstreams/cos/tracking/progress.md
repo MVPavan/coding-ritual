@@ -1,9 +1,11 @@
 <!-- BD:GENERATED START -->
 # Progress — cos
-_generated from bd @ 2026-12-18T12:04:50Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
+_generated from bd @ 2026-12-18T15:59:53Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
 _Roadmap: [roadmap.md](../roadmap.md) · Brainstorm: [2026-12-18-cos-architecture.md](../../../../docs/specs/2026-12-18-cos-architecture.md)_
 ## [C0] Entry gate closure & governance
-
+- `cr-j91t.1` C0.1: Baseline checks, governance rulings, workshop hygiene gate & committed local Phase 0 probes — C0.1 passed: baseline checks recorded (1497 passed), dated 2026-12-18 unit-kinds ruling + verification.md/traits/ours.yaml hash updated (registry.py check ok), test_public_hygiene.py + test_phase0_local_probes.py 13/13 passed, ruff/mypy strict 0 errors.  (2026-12-18T12:57:16Z)
+- `cr-j91t.2` C0.2: Live multi-provider identity, startup-safety & Lead lifecycle gates (0A, live 0B, 0C) — C0.2 passed in full-access mode: offline 0A + write-ahead reconciler + live 3-provider 0A nested-repo + live pre-launch-isolated 0B (claudeAgent non-writer GO & writer-switch positive control confirmed; writer-switch disabled everywhere; Codex/Antigravity scouts No-Go) + live 3-provider 0C passed; zero residual disposable T3 projects/threads/worktrees verified.  (2026-12-18T14:40:05Z)
+- `cr-j91t.3` C0.3: Interruption/correction gate (0D), real T3 runSetupScript (0W), matrix closure & sanitized Beads tooling sync — C0.3 complete: 0D suite green, real T3 0W verified (No-Go recorded), bd-cli-reference.py hardened, capabilities-1.3.0.md & upgrades.md reconciled and sanitized against digest-verified snapshot  (2026-12-18T15:59:10Z)
 
 ## [C1] Supervised COS MVP
 

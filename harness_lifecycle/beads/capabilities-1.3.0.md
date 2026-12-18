@@ -21,9 +21,9 @@ Sources and labels:
 ## The model in one page
 
 - **Bead (issue).** The unit of work. Its ID is a hash with the project
-  prefix (`vip-8fw`) that grows with the database: 4 characters up to 500
-  beads, 5 up to 1,500, then 6 (reported). `issue_id_mode counter` switches to `vip-1`,
-  `vip-2`. A child gets a dotted ID (`vip-8fw.1`) only when created with
+  prefix (`<cos-bead>`) that grows with the database: 4 characters up to 500
+  beads, 5 up to 1,500, then 6 (reported). `issue_id_mode counter` switches to `<cos-prefix>-1`,
+  `<cos-prefix>-2`. A child gets a dotted ID (`<cos-bead>.1`) only when created with
   `bd create --parent`; children created through `--graph` or attached later
   keep plain IDs (tested).
 - **Fields**, grouped by job:
@@ -698,7 +698,7 @@ interchangeable:
   (tested); infrastructure beads only with `--all` (reported). An interchange format,
   not a backup. `.beads/issues.jsonl` is refreshed by the pre-commit hook only
   when `export.auto` is on, which is off by default, so a tracked copy goes
-  stale (checked on vip-agent).
+  stale (checked on `<cos-home>`).
 - `bd import` — Upsert JSONL into the database. A row replaces a local one
   only when its `updated_at` is strictly newer (ties keep local;
   `--allow-stale` forces), it never deletes, and a re-run is safe.
@@ -706,7 +706,7 @@ interchangeable:
 - `bd backup` — Dolt-native backups that keep full history. Auto-backup runs
   when `backup.enabled` is unset, the mode is not SQL server and a git
   remote exists, although `bd config show` prints `false (default)` (source;
-  vip-agent has fresh `.beads/backup` files).
+  `<cos-home>` has fresh `.beads/backup` files).
   - `bd backup init` — Set a destination (a directory or DoltHub).
   - `bd backup sync` — Take a backup (atomic).
   - `bd backup status` — The last backup.

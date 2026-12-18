@@ -1,6 +1,6 @@
 <!-- BD:GENERATED START -->
 # Workstream Status (global)
-_generated from bd @ 2026-12-18T12:04:50Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
+_generated from bd @ 2026-12-18T15:59:53Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
 
 ### (no anchor)
 - **Adapt five deferred pstack playbooks: Visual parity, Babysit, Shipping, Autopilot-full, Autopilot-stack** — 7/7  ✅ DONE
@@ -40,7 +40,7 @@ _generated from bd @ 2026-12-18T12:04:50Z — DO NOT EDIT (run: BD_RENDER=1 bash
 - **[M4] Live trial and activation guide** — 5/5  ✅ DONE
 
 ### docs/workstreams/cos/roadmap.md
-- **[C0] Entry gate closure & governance** — 0/3  ⏳
+- **[C0] Entry gate closure & governance** — 3/3  ✅ DONE
 - **[C1] Supervised COS MVP** — 0/4  ⏳
 - **[C2] Trustworthy portfolio aggregation** — 0/3  ⏳
 - **[C3] Distribution, <cos-home> cutover & expansion** — 0/3  ⏳
@@ -55,7 +55,7 @@ _generated from bd @ 2026-12-18T12:04:50Z — DO NOT EDIT (run: BD_RENDER=1 bash
 - **Skill registry replaces the curation machinery** — 4/4  ✅ DONE
 
 ## Ready now (top of queue)
-- `cr-j91t.1` C0.1: Baseline checks, governance rulings, workshop hygiene gate & committed local Phase 0 probes
+- `cr-c6hh.1` C1.1: Contracts, validators, authority-boundary guards, durable-effect ledger & safe worktree helper
 - `cr-0r3j` Create mvp-minimal plugin for team day-to-day adoption
 <!-- BD:GENERATED END -->
 

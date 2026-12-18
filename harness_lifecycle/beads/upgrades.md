@@ -6,7 +6,7 @@ fixed procedure. Each upgrade gets its own concrete plan in its Bead, derived
 from these principles and the release's own upgrade notes.
 
 Owner: MVPavan. Written 2026-09-30 while reviewing the 1.1.0 → 1.3.0 plan
-(vip-agent bead vip-8fw.1). Vendor facts below are dated; re-verify them for each upgrade.
+(`<cos-home>` bead `<cos-bead>`). Vendor facts below are dated; re-verify them for each upgrade.
 
 ## Why this needs care
 
