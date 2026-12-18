@@ -208,6 +208,13 @@ class ProducerHoldRecord(BaseModel):
     verified_at: datetime | None = None
     max_age_seconds: int = Field(default=3600, ge=1)
 
+    @field_validator("verified_at")
+    @classmethod
+    def _require_tz_aware(cls, v: datetime | None) -> datetime | None:
+        if v is not None and (v.tzinfo is None or v.utcoffset() is None):
+            raise ValueError("verified_at must be timezone-aware")
+        return v
+
     @field_validator(
         "producer_project",
         "criterion",
@@ -338,10 +345,11 @@ def revalidate_live_target_beads(
     bead_id: str,
     *,
     consumer_project: str,
+    consumer_project_aliases: Sequence[str],
     live_loader: Callable[[str], LiveBeadState | None],
     expected_actor: str,
+    producer_holds: Sequence[ProducerHoldRecord],
     require_acceptance: bool = True,
-    producer_holds: Sequence[ProducerHoldRecord] = (),
     now: datetime,
 ) -> LiveBeadState:
     """Revalidate live target `.beads/` eligibility, claim ownership, and project-qualified holds."""
@@ -368,9 +376,10 @@ def revalidate_live_target_beads(
         raise PreDispatchRevalidationError(
             f"bead {bead_id!r} lacks acceptance criteria in live target .beads/"
         )
+    valid_consumer_keys = {consumer_project, *consumer_project_aliases}
     for hold in producer_holds:
         if (
-            hold.consumer_project == consumer_project
+            hold.consumer_project in valid_consumer_keys
             and hold.consumer_bead_id == bead_id
             and not hold.is_satisfied(now)
         ):

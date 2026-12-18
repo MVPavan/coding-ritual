@@ -511,12 +511,33 @@ def test_persistent_quarantine_pinned_requirement_and_bd_readiness_semantics(tmp
     gate = json.loads(
         run(["bd", "create", "--title", "Gate", "--type", "task", "--json"], cwd=repo, env=env).stdout
     )
+    # Omitting producer_holds or consumer_project_aliases fails with TypeError (M2)
+    with pytest.raises(TypeError):
+        revalidate_live_target_beads(  # type: ignore[call-arg]
+            str(child["id"]),
+            consumer_project="bd-repo",
+            live_loader=lambda bid: load_live_bead_from_bd(repo, bid, env=env),
+            expected_actor="lead:1",
+            now=NOW,
+        )
+    with pytest.raises(TypeError):
+        revalidate_live_target_beads(  # type: ignore[call-arg]
+            str(child["id"]),
+            consumer_project="bd-repo",
+            live_loader=lambda bid: load_live_bead_from_bd(repo, bid, env=env),
+            expected_actor="lead:1",
+            producer_holds=(),
+            now=NOW,
+        )
+
     # Open parent does NOT block child
     state = revalidate_live_target_beads(
         str(child["id"]),
         consumer_project="bd-repo",
+        consumer_project_aliases=(),
         live_loader=lambda bid: load_live_bead_from_bd(repo, bid, env=env),
         expected_actor="lead:1",
+        producer_holds=(),
         now=NOW,
     )
     assert state.unresolved_blockers == ()
@@ -530,8 +551,10 @@ def test_persistent_quarantine_pinned_requirement_and_bd_readiness_semantics(tmp
         revalidate_live_target_beads(
             str(child["id"]),
             consumer_project="bd-repo",
+            consumer_project_aliases=(),
             live_loader=lambda bid: load_live_bead_from_bd(repo, bid, env=env),
             expected_actor="lead:1",
+            producer_holds=(),
             now=NOW,
         )
     run(["bd", "close", str(epic_blocker["id"]), "--reason", "done"], cwd=repo, env=env)
@@ -542,12 +565,14 @@ def test_persistent_quarantine_pinned_requirement_and_bd_readiness_semantics(tmp
         revalidate_live_target_beads(
             str(child["id"]),
             consumer_project="bd-repo",
+            consumer_project_aliases=(),
             live_loader=lambda bid: load_live_bead_from_bd(repo, bid, env=env),
             expected_actor="lead:1",
+            producer_holds=(),
             now=NOW,
         )
 
-    # Project-qualified producer hold check (C11-6)
+    # Project-qualified producer hold check + alias-qualified hold consistency (C11-6, C2 M2)
     hold_other_proj = ProducerHoldRecord(
         producer_project="lib",
         criterion="c1",
@@ -560,11 +585,31 @@ def test_persistent_quarantine_pinned_requirement_and_bd_readiness_semantics(tmp
     revalidate_live_target_beads(
         "b-1",
         consumer_project="my-proj",
+        consumer_project_aliases=(),
         live_loader=lambda _: LiveBeadState(bead_id="b-1", status="open", acceptance_criteria="ok"),
         expected_actor="lead:1",
         producer_holds=(hold_other_proj,),
         now=NOW,
     )
+    hold_on_alias = ProducerHoldRecord(
+        producer_project="lib",
+        criterion="c1",
+        required_artifact_revision="v2",
+        accepted_artifact_revision="v1",
+        consumer_project="aaa-wt",
+        consumer_bead_id="b-1",
+        verified_at=NOW,
+    )
+    with pytest.raises(PreDispatchRevalidationError, match="producer hold"):
+        revalidate_live_target_beads(
+            "b-1",
+            consumer_project="my-proj",
+            consumer_project_aliases=("aaa-wt",),
+            live_loader=lambda _: LiveBeadState(bead_id="b-1", status="open", acceptance_criteria="ok"),
+            expected_actor="lead:1",
+            producer_holds=(hold_on_alias,),
+            now=NOW,
+        )
 
 
 def test_repair_stop_self_mod_symlink_and_serialized_ledger_controls(tmp_path: Path) -> None:

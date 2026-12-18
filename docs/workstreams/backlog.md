@@ -1,6 +1,6 @@
 <!-- BD:GENERATED START -->
 # Backlog (parked, vetted)
-_generated from bd @ 2026-12-18T16:48:57Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
+_generated from bd @ 2026-12-18T18:11:22Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
 - `cr-r2pa.3.37` Delegation study A0/A1/A2 (36 Opus runs) needs spend approval
 - `cr-r2pa.3.36` Activity-gated trait review
 - `cr-q8fv` Let adopted projects return a failure as a reproducer

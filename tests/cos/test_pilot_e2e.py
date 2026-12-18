@@ -302,6 +302,7 @@ def test_phase1_two_project_supervised_pilot_end_to_end(tmp_path: Path) -> None:
         revalidate_live_target_beads(
             bug_id,
             consumer_project="proj-alpha",
+            consumer_project_aliases=(),
             live_loader=lambda bid: load_live_bead_from_bd(alpha, bid, env=env),
             expected_actor="lead:alpha",
             producer_holds=(unsatisfied_hold,),
@@ -312,6 +313,7 @@ def test_phase1_two_project_supervised_pilot_end_to_end(tmp_path: Path) -> None:
     live_state = revalidate_live_target_beads(
         bug_id,
         consumer_project="proj-alpha",
+        consumer_project_aliases=(),
         live_loader=lambda bid: load_live_bead_from_bd(alpha, bid, env=env),
         expected_actor="lead:alpha",
         producer_holds=(satisfied_hold,),
