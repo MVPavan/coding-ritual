@@ -187,3 +187,37 @@ After each upgrade, add what surprised you as a principle or as evidence
 under an existing one. Machine-specific inventories (project paths, clone
 lists) belong in a gitignored `*.local.*` file or `scratchpad/`, never here.
 This repository is public.
+
+## Decoupled `bd 1.3.0` → `1.4.x` (`v66` → `v74`) cutover runbook (2026-12-18)
+
+Status: **Prepared and backed by retained `0I` rehearsal evidence; zero live `bd 1.4.x` migration is executed in COS Phase `C3.3`.**
+Retained evidence: `docs/workstreams/cos/bd14-rehearsal-evidence.md` (verified by `tests/cos/test_bd14_evidence_integrity.py`).
+
+Because `bd 1.4.0` advances the Dolt schema from `v66` to `v74` (one-way across clones and remotes), this upgrade is strictly decoupled from COS distribution (`C3.1`), `<cos-home>` cutover (`C3.2`), and repository enrollment (`C3.3`). Execute it only during its own explicitly owner-authorized maintenance window:
+
+### 1. Preflight & pinned binary verification
+
+1. Enumerate every local `.beads/` directory, its storage mode, `bd where` target, Dolt remote (`bd dolt remote list`), and worktree vs main-clone relationship (Principle 1). Group repositories by shared Dolt remote (**connected-remote groups**).
+2. Confirm every `bd` binary on `PATH` (`which -a bd`), verify the baseline `1.3.0` binary SHA-256 (`fb387d28410390eb9f0ef81f242a0c789c632f0024f58fe6a8b02d3f06ea20ef` for `1.3.0` `f45b249ce`), and confirm no active `bd` processes are running.
+3. Download the pinned target `1.4.x` release archive and verify its SHA-256 against upstream `checksums.txt` before touching any workspace (`beads_1.4.0_linux_amd64.tar.gz` rehearsed at `aa15ed0645ad56ccccfb152d636c88877a3b8715c5c0c4a517da72dab0b81c5d`, binary `f4c1bb234927f58cb591fe581f27187999fad378a7dca11f114cb27ded5c6d06`). Keep the new binary at an explicit non-`PATH` location until all databases are migrated and verified.
+
+### 2. Connected-remote-group coordination & COS Beads Hub pause
+
+1. Pause **all** agent sessions (local and cloud), Git hooks, scheduled jobs, and the **COS Beads Hub refresh job** (plus any `bead-mirror.py` syncs) before migrating any store. Confirm the Hub lock is idle so no read-only export races a schema migration.
+2. For every connected-remote group, converge all clones on `bd 1.3.0` first: pull, push, absorb any committed `issues.jsonl` changes from cloud sessions, and confirm a second pull yields zero new commits (Principle 4).
+3. Capture two `1.3.0` backups per database before any `1.4.x` invocation:
+   - Full `.beads/` directory copy (reversible Dolt + config rollback).
+   - `bd export --all` JSONL + `bd stats --json` baseline (semantic parity audit).
+
+### 3. Canary migration, canonical parity & `recompute-blocked`
+
+1. Migrate one low-stakes canary database first using the explicit non-`PATH` `1.4.x` binary. Do **not** push to the Dolt remote yet.
+2. Run `bd recompute-blocked` with the `1.4.x` binary and compare canonical post-migration `bd export --all` rows against the pre-migration `1.3.0` export (excluding only known non-semantic volatile keys documented in `docs/workstreams/cos/bd14-rehearsal-evidence.md`: row `comment_count`, `compaction_level`, `dependency_count`, `dependent_count`, `updated_at`; dependency `created_at`; comment `created_at`, `id`). Verify custom statuses (`review:wip`) and dependency/comment records survive intact.
+3. Confirm `bd 1.3.0` fails closed on the migrated `v74` store (expected safe refusal) and verify whether `bd hooks install` or `issues.jsonl` format changes produce tracked Git diffs (Principle 9).
+4. Push the canary's Dolt remote only after parity passes, then proceed one connected-remote group at a time. Never use `--force` or `BD_ALLOW_REMOTE_MIGRATE` to bypass a gate (Principle 7).
+
+### 4. Switch `PATH`, resume COS Hub & rollback
+
+1. Only after every local database and connected-remote group passes parity and pushes cleanly, swap `bd` on `PATH` (updating or removing every secondary `bd` installation) and resume the COS Beads Hub refresh job.
+2. Verify COS Hub staged import parity (`bd export` → Hub import; never `bd repo`, which `0I` confirmed writes machine-local absolute paths into tracked `config.yaml`) and confirm zero-spawn portfolio digests render cleanly.
+3. **Rollback (before Dolt remote push):** Stop all `bd` activity, restore the pre-migration `.beads/` backup directory for any unpushed database, keep `bd 1.3.0` active on `PATH`, and verify canonical export parity against the pre-migration `1.3.0` JSONL baseline (verified in `docs/workstreams/cos/bd14-rehearsal-evidence.md`). Once a `v74` migration is pushed to a shared Dolt remote, rollback is no longer local — all sibling clones must upgrade to `1.4.x`.
