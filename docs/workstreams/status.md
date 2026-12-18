@@ -1,6 +1,6 @@
 <!-- BD:GENERATED START -->
 # Workstream Status (global)
-_generated from bd @ 2026-12-18T15:59:53Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
+_generated from bd @ 2026-12-18T16:48:57Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
 
 ### (no anchor)
 - **Adapt five deferred pstack playbooks: Visual parity, Babysit, Shipping, Autopilot-full, Autopilot-stack** — 7/7  ✅ DONE
@@ -41,7 +41,7 @@ _generated from bd @ 2026-12-18T15:59:53Z — DO NOT EDIT (run: BD_RENDER=1 bash
 
 ### docs/workstreams/cos/roadmap.md
 - **[C0] Entry gate closure & governance** — 3/3  ✅ DONE
-- **[C1] Supervised COS MVP** — 0/4  ⏳
+- **[C1] Supervised COS MVP** — 4/4  ✅ DONE
 - **[C2] Trustworthy portfolio aggregation** — 0/3  ⏳
 - **[C3] Distribution, <cos-home> cutover & expansion** — 0/3  ⏳
 
@@ -55,7 +55,8 @@ _generated from bd @ 2026-12-18T15:59:53Z — DO NOT EDIT (run: BD_RENDER=1 bash
 - **Skill registry replaces the curation machinery** — 4/4  ✅ DONE
 
 ## Ready now (top of queue)
-- `cr-c6hh.1` C1.1: Contracts, validators, authority-boundary guards, durable-effect ledger & safe worktree helper
+- `cr-s2i0.1` C2.1: Production generic Beads Hub (hub-sync, hub-query, cross-project holds, bd 1.3.0)
+- `cr-s2i0.2` C2.2: Production read-only metadata-only GitHub Forge Cache adapter
 - `cr-0r3j` Create mvp-minimal plugin for team day-to-day adoption
 <!-- BD:GENERATED END -->
 

@@ -119,7 +119,8 @@
     "2026-12-13-workshop-skills-overhaul.jsonl": "ddfc5700185e4a6aaa8ab7beec2599d84bff16f8b6f7f97a8982a02823c20d32",
     "2026-12-15-first-principles-frameworks.jsonl": "006c90036ae46204a442f4ddabd9c1e60132c12c5a02a1c0563722b005e1b015",
     "2026-12-15-issues-35-37.jsonl": "f3c08017cf54eb93c5ce86cae0c48637c2d8373466c01cf363b0ab02e11ce7e8",
-    "2026-12-16-adopter-reproducers.jsonl": "38bc411376603709a016007f8d1937940602127fc1834ade104acd397159c2e3"
+    "2026-12-16-adopter-reproducers.jsonl": "38bc411376603709a016007f8d1937940602127fc1834ade104acd397159c2e3",
+    "2026-12-18-cos-lead-mode.jsonl": "9b9cd06c504a73a4287e51543221075fb1087ee8fe2eff751213d448c00e5b22"
   },
   "round_order": [
     "2026-10-14-migration.jsonl",
@@ -240,7 +241,8 @@
     "2026-12-13-workshop-skills-overhaul.jsonl",
     "2026-12-15-first-principles-frameworks.jsonl",
     "2026-12-15-issues-35-37.jsonl",
-    "2026-12-16-adopter-reproducers.jsonl"
+    "2026-12-16-adopter-reproducers.jsonl",
+    "2026-12-18-cos-lead-mode.jsonl"
   ],
   "reports": {
     "harness_lifecycle/registry/reviews/2026-10-30-upstream-mattpocock_skills-5beb35b.yaml": "fb413772a75f116bd9baeaa06b6e414fe59978c654a951cb53345f17459d7597",

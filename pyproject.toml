@@ -32,3 +32,6 @@ markers = [
 # `--strict-markers`: a typo'd or unregistered marker is a collection ERROR,
 # not a warning that leaves the test silently passing unfiltered.
 addopts = ["--strict-markers"]
+
+[tool.mypy]
+explicit_package_bases = true

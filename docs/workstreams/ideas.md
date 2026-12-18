@@ -1,6 +1,6 @@
 <!-- BD:GENERATED START -->
 # Ideas (parked, unvetted)
-_generated from bd @ 2026-12-18T15:59:53Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
+_generated from bd @ 2026-12-18T16:48:57Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
 - `cr-r2pa.3.42` Do trait-definitions placement and skills.yaml family earn their upkeep?
 - `cr-r2pa.3.20` Outcome baseline: does the harness beat AGENTS.md plus hooks on real tasks?
 - `cr-1clr` Pilot unit-first rulings on the next upstream release

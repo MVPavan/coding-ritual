@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from .probes.conftest import make_sanitized_env, resolve_verified_bd_130
-from .test_public_hygiene import scan_paths
+from tests.cos.probes.conftest import make_sanitized_env, resolve_verified_bd_130
+from tests.cos.test_public_hygiene import scan_paths
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_PATH = REPO_ROOT / "harness_lifecycle" / "beads" / "bd-cli-reference.py"
