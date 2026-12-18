@@ -1,6 +1,6 @@
 <!-- BD:GENERATED START -->
 # Checklist — cos
-_generated from bd @ 2026-12-18T18:11:22Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
+_generated from bd @ 2026-12-18T21:27:21Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
 _Roadmap: [roadmap.md](../roadmap.md) · Brainstorm: [2026-12-18-cos-architecture.md](../../../../docs/specs/2026-12-18-cos-architecture.md)_
 ## [C0] Entry gate closure & governance
 - [x] `cr-j91t.1` C0.1: Baseline checks, governance rulings, workshop hygiene gate & committed local Phase 0 probes
@@ -21,8 +21,8 @@ _Roadmap: [roadmap.md](../roadmap.md) · Brainstorm: [2026-12-18-cos-architectur
 - [x] `cr-s2i0.3` C2.3: Portfolio digest integration, production 0F-0G fault suite & 0H deferral/exception gate
 
 ## [C3] Distribution, <cos-home> cutover & expansion
-- [ ] `cr-pflu.1` C3.1: mvp-harness two-profile publishing, installer, doctor & scrub guards  ← ready
-- [ ] `cr-pflu.2` C3.2: Live private <cos-home> backup, cutover & rollback proof (owner-gated)  (blocked)
+- [x] `cr-pflu.1` C3.1: mvp-harness two-profile publishing, installer, doctor & scrub guards
+- [ ] `cr-pflu.2` C3.2: Live private <cos-home> backup, cutover & rollback proof (owner-gated)  ← ready
 - [ ] `cr-pflu.3` C3.3: Owner-gated staged repository enrollment & decoupled Beads 1.4.x cutover runbook  (blocked)
 
 

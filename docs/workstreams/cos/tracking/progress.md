@@ -1,6 +1,6 @@
 <!-- BD:GENERATED START -->
 # Progress — cos
-_generated from bd @ 2026-12-18T18:11:22Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
+_generated from bd @ 2026-12-18T21:27:21Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
 _Roadmap: [roadmap.md](../roadmap.md) · Brainstorm: [2026-12-18-cos-architecture.md](../../../../docs/specs/2026-12-18-cos-architecture.md)_
 ## [C0] Entry gate closure & governance
 - `cr-j91t.1` C0.1: Baseline checks, governance rulings, workshop hygiene gate & committed local Phase 0 probes — C0.1 passed: baseline checks recorded (1497 passed), dated 2026-12-18 unit-kinds ruling + verification.md/traits/ours.yaml hash updated (registry.py check ok), test_public_hygiene.py + test_phase0_local_probes.py 13/13 passed, ruff/mypy strict 0 errors.  (2026-12-18T12:57:16Z)
@@ -19,7 +19,7 @@ _Roadmap: [roadmap.md](../roadmap.md) · Brainstorm: [2026-12-18-cos-architectur
 - `cr-s2i0.3` C2.3: Portfolio digest integration, production 0F-0G fault suite & 0H deferral/exception gate — Phase C2 approved by cross-family codex/gpt-6.3-astra high Round 9 review (C2.1/C2.2/C2.3 APPROVE); all C2 pytest/ruff/mypy/hygiene gates pass; 0H explicitly deferred  (2026-12-18T18:11:20Z)
 
 ## [C3] Distribution, <cos-home> cutover & expansion
-
+- `cr-pflu.1` C3.1: mvp-harness two-profile publishing, installer, doctor & scrub guards — Completed C3.1 two-profile mvp-harness distribution (mvp-cos v1.0.0 @ b1c8a38c clean provenance + mvp-plugin v2.0.1 Lead mode; mvp-harness@ea1361c). Verified: acceptance-cos.sh 188/0, Docker clean-room from-zero-cos.sh 182/0, test-publish-cos.sh 57/0, test-publish-plugin.sh 161/0, test-build-template.sh 80/0, claude plugin validate 3/3, pytest hygiene 9/9, ruff/mypy strict clean. Approved by Astra high critic Round 23: [Round 23 micro-delta critic review of COS Phase C3.1 (Astra high)](t3-thread://v2/17054a3e-c1e8-46a1-afad-fe4ebd8b218d/thread:delegated-task:command%3Amcp%3Aa6d9b4a7-c340-4455-a07b-2215507b9df2%3Adelegate-task%3Areview-cos-c31-astra-23).  (2026-12-18T21:27:19Z)
 
 
 <!-- BD:GENERATED END -->
