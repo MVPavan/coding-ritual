@@ -1,6 +1,6 @@
 <!-- BD:GENERATED START -->
 # Checklist — cos
-_generated from bd @ 2026-12-18T22:51:40Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
+_generated from bd @ 2026-12-18T23:55:40Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
 _Roadmap: [roadmap.md](../roadmap.md) · Brainstorm: [2026-12-18-cos-architecture.md](../../../../docs/specs/2026-12-18-cos-architecture.md)_
 ## [C0] Entry gate closure & governance
 - [x] `cr-j91t.1` C0.1: Baseline checks, governance rulings, workshop hygiene gate & committed local Phase 0 probes
@@ -25,7 +25,7 @@ _Roadmap: [roadmap.md](../roadmap.md) · Brainstorm: [2026-12-18-cos-architectur
 - [x] `cr-pflu.2` C3.2: Live private <cos-home> backup, cutover & rollback proof (owner-gated)
   - 📝 Prepared sanitized reversible cutover & rollback runbook in docs/workstreams/cos/cos-home-cutover.md; verified on disposable /tmp fixture (install=24, doctor exit 0, 0 private-state exposure, zero-spawn digest ok, 3/3 rollback SHA-256 match, clean post-rollback git status). Held OPEN pending explicit owner authorization before touching live <cos-home>.
 - [ ] `cr-pflu.3` C3.3: Owner-gated staged repository enrollment & decoupled Beads 1.4.x cutover runbook  ← ready
-  - 📝 Prepared sanitized per-batch enrollment plan (docs/workstreams/cos/rollout.md), retained digest-verified 0I evidence (docs/workstreams/cos/bd14-rehearsal-evidence.md + tests/cos/test_bd14_evidence_integrity.py), and decoupled bd 1.3.0->1.4.x (v66->v74) runbook in harness_lifecycle/beads/upgrades.md. Zero live repo enrollment or bd 1.4.x migration executed; held OPEN pending C3.2 live cutover and per-batch owner authorization.
+  - 📝 Prepared sanitized per-batch enrollment plan (docs/workstreams/cos/rollout.md), retained digest-verified 0I evidence (docs/workstreams/cos/bd14-rehearsal-evidence.md + tests/cos/test_bd14_evidence_integrity.py), and decoupled bd 1.3.0->1.4.x (v66->v74) runbook in harness_lifecycle/beads/upgrades.md. Zero live repo enrollment or bd 1.4.x migration executed; held OPEN pending C3.2 live cutover and per-batch owner authorization.  /  Batch 1 (2 owner-authorized repos) enrolled in <cos-home>/enrollments.local.json (EnrollmentV1 validated): mvp-plugin v2.0.1 Lead mode updated (0 conflicts), 2 pinned Project Lead threads initialized & warm-context read check verified, live Beads Hub atomic sync (gen=1, 1615 rows, 0 source .beads mutations) & live zero-spawn portfolio digest verified (schema=1.0, metadata-only notice clean). Held OPEN pending first owner-directed retained change via a Batch 1 pinned Lead and any Batch 2+ authorization.
 
 
 <!-- BD:GENERATED END -->

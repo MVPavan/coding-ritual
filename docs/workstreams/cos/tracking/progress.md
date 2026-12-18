@@ -1,6 +1,6 @@
 <!-- BD:GENERATED START -->
 # Progress — cos
-_generated from bd @ 2026-12-18T22:51:40Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
+_generated from bd @ 2026-12-18T23:55:40Z — DO NOT EDIT (run: BD_RENDER=1 bash <tracker-skill-dir>/scripts/bd-render-tracking.sh)_
 _Roadmap: [roadmap.md](../roadmap.md) · Brainstorm: [2026-12-18-cos-architecture.md](../../../../docs/specs/2026-12-18-cos-architecture.md)_
 ## [C0] Entry gate closure & governance
 - `cr-j91t.1` C0.1: Baseline checks, governance rulings, workshop hygiene gate & committed local Phase 0 probes — C0.1 passed: baseline checks recorded (1497 passed), dated 2026-12-18 unit-kinds ruling + verification.md/traits/ours.yaml hash updated (registry.py check ok), test_public_hygiene.py + test_phase0_local_probes.py 13/13 passed, ruff/mypy strict 0 errors.  (2026-12-18T12:57:16Z)

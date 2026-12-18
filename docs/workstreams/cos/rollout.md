@@ -1,6 +1,6 @@
 # Owner-Gated Staged Repository Enrollment Plan (`C3.3`)
 
-Status: **Prepared; live repository enrollment HELD pending `C3.2` live `<cos-home>` cutover and explicit per-batch owner authorization (`cr-pflu.3` remains OPEN).**
+Status: **Batch 1 (2 repos) enrolled & live Hub/Lead verified (2026-12-18, owner-authorized); Batch 2+ HELD pending Batch 1 retained-change verification and separate per-batch owner authorization (`cr-pflu.3` remains OPEN).**
 Governing spec: `docs/specs/2026-12-18-cos-architecture.md` (§2 Target project repos & Lead assignment mode; §3 Portfolio Aggregation; §4 Beads `1.3.0` → `1.4.x` Upgrade Policy).
 Governing roadmap: `docs/workstreams/cos/roadmap.md` (`C3.3`, bead `cr-pflu.3`).
 
@@ -35,10 +35,10 @@ Each check below must pass on the live cut-over `<cos-home>` against Batch 1 rep
 3. **Zero-spawn portfolio status check:** COS portfolio status request answers strictly from local Beads Hub + Producer Holds + Forge Cache (`build_portfolio_digest`), spawning **zero** subagents/Leads, surfacing zero raw untrusted GitHub prose, and leaving every source `.beads/` Dolt store untouched.
 4. **Rollback / unenroll check:** Removing a test repo from `EnrollmentV1` drops it cleanly from subsequent Hub/Forge refreshes without touching the target repository's Git or Beads state.
 
-## 4. Per-Batch Owner Authorization Log (Pending Live Execution)
+## 4. Per-Batch Owner Authorization Log
 
 | Batch | Authorized repos (opaque count only; names kept in `<cos-home>`) | Owner authorization | Exit verification status |
 |---|---|---|---|
-| Batch 1 | 2 repos (pending selection) | **PENDING** | **NOT STARTED** |
+| Batch 1 | 2 active repos (recorded in `<cos-home>/enrollments.local.json`) | **AUTHORIZED (2026-12-18)** | **IN PROGRESS** — `mvp-plugin v2.0.1` (`Lead` mode + `worker-brief-v1.md`) updated cleanly (`0 conflicts`), 2 pinned Project Lead threads initialized & warm-context read check verified, live Beads Hub atomic sync (`gen=1`, `1,615` rows, `0` source `.beads/` mutations) & live zero-spawn portfolio digest verified (`schema=1.0`, metadata-only notice clean). Pending first owner-directed retained change via a Batch 1 pinned Lead before requesting Batch 2. |
 | Batch 2 | TBD (3–5 repos) | **PENDING** | **NOT STARTED** |
 | Batch 3+ | TBD (up to 7–15 total) | **PENDING** | **NOT STARTED** |
