@@ -543,7 +543,7 @@ def test_phase1_two_project_supervised_pilot_end_to_end(tmp_path: Path) -> None:
 
     self_brief = _mk_brief(
         task_id="self-mod-1",
-        enrollment_ref="coding-ritual",
+        enrollment_ref="harness-workshop",
         base_sha=reviewed_ref,
         role=RoleKind.project_lead,
         inputs=(InputRef(path_or_ref="AGENTS.md", kind="file", mode=InputMode.readonly, digest="sha256:a"),),

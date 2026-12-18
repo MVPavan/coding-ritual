@@ -16,7 +16,32 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PUBLISH_SCRUB_PATH = REPO_ROOT / "harness_lifecycle" / "publish-scrub.txt"
-DEFAULT_LOCAL_DENYLIST = REPO_ROOT / "scratchpad" / "cos-c0" / "private-denylist.txt"
+DEFAULT_SCRATCHPAD_DIR = REPO_ROOT / "scratchpad"
+
+
+def discover_default_denylists(scratchpad_dir: Path = DEFAULT_SCRATCHPAD_DIR) -> list[Path]:
+    """Discover private-denylist.txt files under scratchpad/ (depth 1 and 2), aligned with genericize.sh."""
+    if scratchpad_dir.is_symlink():
+        raise ValueError(f"refusing symlinked scratchpad directory: {scratchpad_dir}")
+    if not scratchpad_dir.exists():
+        return []
+    if not scratchpad_dir.is_dir():
+        raise ValueError(f"scratchpad path is not a directory: {scratchpad_dir}")
+    found: list[Path] = []
+    top = scratchpad_dir / "private-denylist.txt"
+    if top.exists() or top.is_symlink():
+        found.append(top)
+    for child in sorted(scratchpad_dir.iterdir()):
+        if child.is_symlink():
+            if (child / "private-denylist.txt").exists():
+                raise ValueError(f"refusing symlinked scratchpad subdirectory containing denylist: {child}")
+            continue
+        if not child.is_dir():
+            continue
+        nested = child / "private-denylist.txt"
+        if nested.exists() or nested.is_symlink():
+            found.append(nested)
+    return found
 
 # Labels from harness_lifecycle/publish-scrub.txt that apply inside the public
 # workshop itself (deliberately excluding source-harness repo/path labels).
@@ -73,10 +98,14 @@ def _load_publish_scrub_workshop_rules(scrub_path: Path = PUBLISH_SCRUB_PATH) ->
     return rules
 
 
-def _load_denylist_file(path: Path) -> list[HygieneRule]:
-    rules: list[HygieneRule] = []
+def _load_denylist_file(path: Path, *, required: bool = False) -> list[HygieneRule]:
+    if not path.exists() and not path.is_symlink():
+        if required:
+            raise FileNotFoundError(f"explicit private denylist does not exist: {path}")
+        return []
     if not path.is_file():
-        return rules
+        raise ValueError(f"private denylist is not a regular file: {path}")
+    rules: list[HygieneRule] = []
     for raw_line in path.read_text(encoding="utf-8").splitlines():
         entry = raw_line.strip()
         if not entry or entry.startswith("#"):
@@ -98,12 +127,13 @@ def load_workshop_rules(
     rules.extend(_load_publish_scrub_workshop_rules(scrub_path))
 
     env_path = os.environ.get("COS_PRIVATE_DENYLIST_FILE")
-    resolved_denylist = (
-        denylist_path
-        if denylist_path is not None
-        else (Path(env_path) if env_path else DEFAULT_LOCAL_DENYLIST)
-    )
-    rules.extend(_load_denylist_file(resolved_denylist))
+    if denylist_path is not None:
+        rules.extend(_load_denylist_file(denylist_path, required=True))
+    elif env_path is not None and env_path != "":
+        rules.extend(_load_denylist_file(Path(env_path), required=True))
+    else:
+        for default_path in discover_default_denylists():
+            rules.extend(_load_denylist_file(default_path, required=True))
 
     for token in extra_denylist:
         if token.strip():
@@ -219,6 +249,36 @@ def test_negative_control_loads_denylist_from_env_file(tmp_path: Path) -> None:
     violations = scan_paths([target], base_dir=tmp_path, rules=rules)
     assert len(violations) == 1
     assert violations[0].label == "private denylist"
+
+
+def test_explicit_denylist_missing_or_unreadable_fails_closed(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    import pytest
+
+    missing = tmp_path / "does-not-exist.txt"
+    with pytest.raises(FileNotFoundError):
+        load_workshop_rules(denylist_path=missing)
+
+    as_dir = tmp_path / "a-dir"
+    as_dir.mkdir()
+    with pytest.raises(ValueError, match="not a regular file"):
+        load_workshop_rules(denylist_path=as_dir)
+
+    assert hasattr(monkeypatch, "setenv")
+    monkeypatch.setenv("COS_PRIVATE_DENYLIST_FILE", str(missing))
+    with pytest.raises(FileNotFoundError):
+        load_workshop_rules()
+
+    unreadable = tmp_path / "unreadable.txt"
+    unreadable.write_text("secret-token\n", encoding="utf-8")
+    unreadable.chmod(0o000)
+    try:
+        if os.geteuid() != 0:
+            with pytest.raises(PermissionError):
+                load_workshop_rules(denylist_path=unreadable)
+    finally:
+        unreadable.chmod(0o600)
 
 
 def test_publish_scrub_workshop_subset_excludes_source_repo_labels() -> None:

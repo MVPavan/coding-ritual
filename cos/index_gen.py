@@ -81,12 +81,12 @@ def check_index(profile_dir: Path = DEFAULT_PROFILE_DIR) -> bool:
     expected = render_index(profile_dir)
     if not index_path.is_file():
         return False
-    return index_path.read_text(encoding="utf-8") == expected
+    return index_path.read_bytes() == expected.encode("utf-8")
 
 
 def write_index(profile_dir: Path = DEFAULT_PROFILE_DIR) -> Path:
     index_path = profile_dir / "index.md"
-    index_path.write_text(render_index(profile_dir), encoding="utf-8")
+    index_path.write_bytes(render_index(profile_dir).encode("utf-8"))
     return index_path
 
 

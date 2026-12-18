@@ -32,3 +32,6 @@ leak	reference_harnesses	source-harness path
 leak	harness_learnings	source-harness path
 leak	harness_lifecycle	source-harness path
 leak	harness-staleness	curation hook
+leak	scratchpad/cos	workshop scratchpad path
+leak	cos-phase0	workshop scratchpad path
+leak	cos-c0	workshop scratchpad path

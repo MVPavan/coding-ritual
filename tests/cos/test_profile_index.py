@@ -48,6 +48,13 @@ def test_index_generator_detects_drift_and_missing_when(tmp_path: Path) -> None:
     assert check_index(prof) is True
     assert "`procedures/alpha.md`: alpha condition occurs." in render_index(prof)
 
+    # CRLF line endings must be rejected by strict byte equality
+    idx = prof / "index.md"
+    idx.write_bytes(idx.read_bytes().replace(b"\n", b"\r\n"))
+    assert check_index(prof) is False
+    write_index(prof)
+    assert check_index(prof) is True
+
     # Missing `when:` fails loudly
     (procs / "broken.md").write_text("# Broken\n\nNo trigger here.\n", encoding="utf-8")
     with pytest.raises(IndexErrorViolation, match="missing a `when:"):

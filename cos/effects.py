@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
 from collections.abc import Callable, Collection, Sequence
 from datetime import datetime
@@ -22,7 +23,31 @@ from cos.contracts import (
 )
 
 MAX_UNSUCCESSFUL_REPAIRS = 2
-SELF_MOD_LOGICAL_KEYS = frozenset({"coding-ritual", "cos-home", "<cos-home>"})
+SELF_MOD_LOGICAL_KEYS = frozenset({"harness-workshop", "cos-home", "<cos-home>"})
+# SHA-256 digests of casefolded legacy workshop logical keys normalized to "harness-workshop"
+# so existing enrollments stay guarded across both workshop and published runtimes.
+SELF_MOD_LOGICAL_KEY_SHA256S = frozenset(
+    {"b27dab92a32f30156a47eab4c08e0deab24e6ffd9bf89999bf914c4195b1a555"}
+)
+
+
+def normalize_self_mod_logical_key(logical_key: str) -> str:
+    """Normalize known legacy workshop self-mod aliases to the neutral canonical key."""
+    stripped = logical_key.strip()
+    digest = hashlib.sha256(stripped.casefold().encode("utf-8")).hexdigest()
+    if digest in SELF_MOD_LOGICAL_KEY_SHA256S:
+        return "harness-workshop"
+    return stripped
+
+
+def is_self_modification_key(
+    logical_key: str,
+    *,
+    self_mod_keys: Collection[str] = SELF_MOD_LOGICAL_KEYS,
+) -> bool:
+    """Return True if logical_key (or its normalized alias) matches self_mod_keys symmetrically."""
+    normalized_keys = {normalize_self_mod_logical_key(k).casefold() for k in self_mod_keys}
+    return normalize_self_mod_logical_key(logical_key).casefold() in normalized_keys
 WORKER_ROLE_PRECEDENCE_TEMPLATE = (
     "ROLE PRECEDENCE HEADER (MANDATORY): You are executing a bounded worker assignment "
     "(role: {role}, task_id: {task_id}, attempt_id: {attempt_id}, revision: {revision}). "
@@ -163,7 +188,7 @@ def enforce_self_modification_guard(
     self_mod_keys: Collection[str] = SELF_MOD_LOGICAL_KEYS,
 ) -> None:
     """Enforce control-version binding, exact role-precedence header, and grant/evidence isolation."""
-    if brief.enrollment_ref not in self_mod_keys:
+    if not is_self_modification_key(brief.enrollment_ref, self_mod_keys=self_mod_keys):
         return
     if not brief.control_version or brief.control_version not in approved_control_versions:
         raise SelfModificationGuardError(

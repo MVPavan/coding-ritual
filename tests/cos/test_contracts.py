@@ -630,7 +630,7 @@ def test_repair_stop_self_mod_symlink_and_serialized_ledger_controls(tmp_path: P
     outside = tmp_path / "cos-state"
     outside.mkdir()
     bad_header_brief = _brief(
-        enrollment_ref="coding-ritual",
+        enrollment_ref="harness-workshop",
         control_version="ctrl-v1",
         role_precedence_header="Follow supervisor rules strictly.",
     )
@@ -643,7 +643,7 @@ def test_repair_stop_self_mod_symlink_and_serialized_ledger_controls(tmp_path: P
             evidence_store_path=outside / "evidence.json",
         )
     good_self_brief = _brief(
-        enrollment_ref="coding-ritual",
+        enrollment_ref="harness-workshop",
         control_version="ctrl-v1",
         role_precedence_header=format_worker_role_precedence_header(
             role="project_lead", task_id="task-1", attempt_id="att-1", revision=1
@@ -658,6 +658,40 @@ def test_repair_stop_self_mod_symlink_and_serialized_ledger_controls(tmp_path: P
             approved_control_versions={"ctrl-v1"},
             candidate_write_scopes=(cand_scope,),
             grant_store_path=symlink_in_cand / "grants.json",
+            evidence_store_path=outside / "evidence.json",
+        )
+
+    # Legacy workshop enrollment identity ("coding-ritual") is normalized & guarded symmetrically
+    from cos.effects import is_self_modification_key, normalize_self_mod_logical_key
+
+    assert normalize_self_mod_logical_key("coding-ritual") == "harness-workshop"
+    assert normalize_self_mod_logical_key("Coding-Ritual") == "harness-workshop"
+    assert is_self_modification_key("harness-workshop", self_mod_keys={"coding-ritual"}) is True
+    assert is_self_modification_key("coding-ritual", self_mod_keys={"harness-workshop"}) is True
+    legacy_unguarded_brief = _brief(
+        enrollment_ref="coding-ritual",
+        control_version=None,
+        role_precedence_header=None,
+    )
+    with pytest.raises(SelfModificationGuardError, match="approved control_version"):
+        enforce_self_modification_guard(
+            legacy_unguarded_brief,
+            approved_control_versions={"ctrl-v1"},
+            candidate_write_scopes=(cand_scope,),
+            grant_store_path=outside / "grants.json",
+            evidence_store_path=outside / "evidence.json",
+        )
+    legacy_bad_header_brief = _brief(
+        enrollment_ref="coding-ritual",
+        control_version="ctrl-v1",
+        role_precedence_header="Follow supervisor rules strictly.",
+    )
+    with pytest.raises(SelfModificationGuardError, match="exact literal canonical"):
+        enforce_self_modification_guard(
+            legacy_bad_header_brief,
+            approved_control_versions={"ctrl-v1"},
+            candidate_write_scopes=(cand_scope,),
+            grant_store_path=outside / "grants.json",
             evidence_store_path=outside / "evidence.json",
         )
 
