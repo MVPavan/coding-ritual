@@ -79,3 +79,6 @@
 [submodule "reference_harnesses/kun/runner-up"]
 	path = reference_harnesses/kun/runner-up
 	url = https://github.com/kunchenguid/runner-up.git
+[submodule "reference_harnesses/coding-harness-config"]
+	path = reference_harnesses/coding-harness-config
+	url = https://github.com/YourTechBud/coding-harness-config.git
