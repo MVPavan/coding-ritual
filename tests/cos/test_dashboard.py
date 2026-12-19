@@ -157,8 +157,8 @@ def test_build_dashboard_from_cos_home_and_cli_degraded_state(tmp_path: Path) ->
     assert "Hub unavailable (fail-closed)" in degraded
     (tmp_path / "holds.json").write_text("[]\n", encoding="utf-8")
 
-    rc = main(["--cos-home", str(tmp_path), "--out", "scratchpad/out.html"])
+    rc = main(["--cos-home", str(tmp_path), "--out", "cos-dashboard.local.html"])
     assert rc == 0
-    out_file = tmp_path / "scratchpad" / "out.html"
+    out_file = tmp_path / "cos-dashboard.local.html"
     assert out_file.is_file()
     assert "COS Portfolio Dashboard" in out_file.read_text(encoding="utf-8")

@@ -696,7 +696,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path("scratchpad/cos-dashboard.html"),
+        default=Path("cos-dashboard.local.html"),
         help="Output HTML path (relative to --cos-home if not absolute)",
     )
     args = parser.parse_args(argv)
